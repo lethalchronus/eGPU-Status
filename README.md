@@ -1,4 +1,4 @@
-<img width="330" height="428" alt="{11F08A9F-F3B2-4703-9EE5-D7BF63659779}" src="https://github.com/user-attachments/assets/49174d9f-5654-4440-b67b-ac22873e244e" /># eGPU Status
+# eGPU Status
 
 A small Windows tray app for people who run an external NVIDIA GPU. It shows what the card is doing, lets you eject it without hunting through Windows menus, and lets you choose which apps use it.
 
