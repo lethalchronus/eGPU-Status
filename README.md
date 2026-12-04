@@ -105,7 +105,3 @@ Questions, bug reports or ideas? Join the Discord:
 [![Discord](https://img.shields.io/badge/Discord-Join%20the%20server-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/tTUCbmvF8a)
 
 You can also open an [issue](https://github.com/lethalchronus/eGPU-Status/issues) on GitHub. If you attach `log.txt`, check it first, since it contains your PC model and file paths.
-
-## License
-
-Add your license here (e.g. MIT) and include a `LICENSE` file.
