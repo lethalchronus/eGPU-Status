@@ -1,0 +1,6 @@
+log.txt
+log.old.txt
+config.ini
+pollspeed.txt
+idlepollspeed.txt
+*.exe
