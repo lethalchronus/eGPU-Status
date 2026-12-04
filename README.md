@@ -8,9 +8,9 @@ Current version: **1.2.2 (Stable)**
 ![Stats panel](docs/stats-panel.png)
 -->
 
-<img width="330" height="428" alt="{11F08A9F-F3B2-4703-9EE5-D7BF63659779}" src="https://github.com/user-attachments/assets/df638bd1-fbab-4942-8f01-4ebb6c6c167f" />
+<img width="322" height="348" alt="{C18D2603-3A7D-4E89-AFCC-42792E2EA6A0}" src="https://github.com/user-attachments/assets/b1cd6eba-8e45-4134-975a-ceb4add6428e" />
 
-<img width="291" height="282" alt="{9E5AC117-CF5C-4342-9232-3EF98248C476}" src="https://github.com/user-attachments/assets/e5dea590-79a7-4c0c-a71b-268191c7ce6d" />
+<img width="259" height="281" alt="{58208D80-63C8-420B-9C6D-2AF866073957}" src="https://github.com/user-attachments/assets/8b32c97e-b16a-4782-8ea3-3113d0fa5ed7" />
 
 ## What it does
 
