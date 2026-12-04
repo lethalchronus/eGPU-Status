@@ -2,8 +2,6 @@
 
 A small Windows tray app for people who run an external NVIDIA GPU. It shows what the card is doing, lets you eject it without hunting through Windows menus, and lets you choose which apps use it.
 
-Current version: **1.2.2 (Stable)**
-
 <!-- Add a screenshot of the stats panel here:
 ![Stats panel](docs/stats-panel.png)
 -->
