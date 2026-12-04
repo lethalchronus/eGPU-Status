@@ -1,14 +1,27 @@
+<div align="center">
+
 # eGPU Status
 
-A small Windows tray app for people who run an external NVIDIA GPU. It shows what the card is doing, lets you eject it without hunting through Windows menus, and lets you choose which apps use it.
+**A small Windows tray app for people who run an external NVIDIA GPU.**
+See what the card is doing, eject it safely, and choose which apps use it.
 
-<!-- Add a screenshot of the stats panel here:
-![Stats panel](docs/stats-panel.png)
--->
+[![release](https://img.shields.io/github/v/release/lethalchronus/eGPU-Status?style=flat-square)](https://github.com/lethalchronus/eGPU-Status/releases)
+[![downloads](https://img.shields.io/github/downloads/lethalchronus/eGPU-Status/total?style=flat-square)](https://github.com/lethalchronus/eGPU-Status/releases)
+[![stars](https://img.shields.io/github/stars/lethalchronus/eGPU-Status?style=flat-square)](https://github.com/lethalchronus/eGPU-Status/stargazers)
+[![last commit](https://img.shields.io/github/last-commit/lethalchronus/eGPU-Status?style=flat-square)](https://github.com/lethalchronus/eGPU-Status/commits/main)
+![platform](https://img.shields.io/badge/platform-Windows-0078D4?style=flat-square&logo=windows&logoColor=white)
+![.NET Framework](https://img.shields.io/badge/.NET%20Framework-4.x-512BD4?style=flat-square&logo=dotnet&logoColor=white)
+![NVIDIA](https://img.shields.io/badge/GPU-NVIDIA-76B900?style=flat-square&logo=nvidia&logoColor=white)
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/tTUCbmvF8a)
 
-<img width="322" height="348" alt="{C18D2603-3A7D-4E89-AFCC-42792E2EA6A0}" src="https://github.com/user-attachments/assets/b1cd6eba-8e45-4134-975a-ceb4add6428e" />
+[![Download](https://img.shields.io/badge/Download-eGPU--Status.exe-2ea44f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/lethalchronus/eGPU-Status/releases)
+[![Join our Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/tTUCbmvF8a)
 
-<img width="259" height="281" alt="{58208D80-63C8-420B-9C6D-2AF866073957}" src="https://github.com/user-attachments/assets/8b32c97e-b16a-4782-8ea3-3113d0fa5ed7" />
+<!-- Paste your two screenshot lines from the current README here -->
+
+</div>
+
+---
 
 ## What it does
 
@@ -40,16 +53,16 @@ Developed and tested on an ROG Xbox Ally X with an RTX 5050 over USB4.
 
 ## Download or build
 
-The easiest way is to grab `eGPU-Status.exe` from the [Releases](../../releases) page.
+**Download:** grab `eGPU-Status.exe` from the [Releases](https://github.com/lethalchronus/eGPU-Status/releases) page.
 
-To build it yourself, put `eGPU-Status.cs`, `build.bat` and `egpu-status.ico` in one folder and run `build.bat`. It uses the C# compiler that is already part of Windows, so there is nothing to install.
+**Build it yourself:** put `eGPU-Status.cs`, `build.bat` and `egpu-status.ico` in one folder and run `build.bat`. It uses the C# compiler that is already part of Windows, so there is nothing to install.
 
 ## Using it
 
 Left-click the tray icon for the stats panel. Right-click for the menu:
 
 | Item | What it does |
-| --- | --- |
+|---|---|
 | Refresh | Rescans hardware and rechecks the eGPU |
 | Eject eGPU | Stops the card so you can unplug it |
 | NVIDIA Profile Inspector | Opens it, and offers to download it if it is missing |
@@ -65,7 +78,7 @@ If you move the exe, switch **Start with Windows** off and on again so the task 
 Everything works without a config file. To change defaults, create `config.ini` next to the exe with `Key=Value` lines:
 
 | Key | Default | Meaning |
-| --- | --- | --- |
+|---|---|---|
 | `PollSeconds` | `5` | Seconds between checks while the eGPU is connected |
 | `DisconnectedPollSeconds` | `60` | Seconds between checks while no eGPU is present. Plug-in is detected instantly either way. |
 | `ConfirmEject` | `true` | Ask before ejecting |
@@ -84,3 +97,15 @@ The update speeds you pick in the tray menu are remembered in `pollspeed.txt` an
 ## Stable and experimental
 
 This repository is the Stable line. It aims to stay predictable, so changes are kept small and unrelated code is left alone. Features that are still being tried live in a separate experimental build.
+
+## Community and support
+
+Questions, bug reports or ideas? Join the Discord:
+
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20server-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/tTUCbmvF8a)
+
+You can also open an [issue](https://github.com/lethalchronus/eGPU-Status/issues) on GitHub. If you attach `log.txt`, check it first, since it contains your PC model and file paths.
+
+## License
+
+Add your license here (e.g. MIT) and include a `LICENSE` file.
