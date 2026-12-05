@@ -23,6 +23,10 @@ See what the card is doing, eject it safely, and choose which apps use it.
 
 </div>
 
+<img width="528" height="654" alt="{5873B3A9-30AC-4C7F-8679-1AB2E90E12E6}" src="https://github.com/user-attachments/assets/7ea95918-8531-4c7e-85f5-5ee89756cd3d" />
+
+<img width="465" height="468" alt="{5CBED5B9-E1D0-4A59-B589-3E37E1DB8828}" src="https://github.com/user-attachments/assets/d192306c-7335-40d7-8582-c481f2ac5b1c" />
+
 ---
 
 ## What it does
