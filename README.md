@@ -1,6 +1,6 @@
 <div align="center">
 
-# eGPU Status
+[# eGPU Status](https://github.com/user-attachments/assets/60e57a70-02f6-4b99-b67e-1d820687c595)
 
 **A small Windows tray app for people who run an external NVIDIA GPU.**
 See what the card is doing, eject it safely, and choose which apps use it.
