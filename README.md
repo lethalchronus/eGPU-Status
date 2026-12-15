@@ -25,6 +25,8 @@ See what the card is doing, eject it safely, and choose which apps use it.
 
 ---
 
+It was **built with AI assistance**. I guided the design, tested it on my own ROG Xbox Ally X with an RTX 5050 and decided what stays. If you find anything sloppy, unsafe or wrong, please open an [issue](https://github.com/lethalchronus/eGPU-Status/issues) or tell me on [Discord](https://discord.gg/tTUCbmvF8a).
+
 ## What it does
 
 - Shows the eGPU's name, temperature, fan speed, load, power draw and VRAM use, both in the tray and in a panel that opens when you left-click the icon.
