@@ -19,7 +19,7 @@ See what the card is doing, eject it safely, and choose which apps use it.
 [![Download](https://img.shields.io/badge/Download-eGPU--Status.exe-2ea44f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/lethalchronus/eGPU-Status/releases)
 [![Join our Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/tTUCbmvF8a)
 
-<img width="1500" height="4428" alt="image" src="https://github.com/user-attachments/assets/618f3f35-d8f8-4f84-910c-f9dee9e14816" />
+<img width="2160" height="8846" alt="egpu-status-1080w-tall" src="https://github.com/user-attachments/assets/2d4ab7ec-b1a4-4640-94d6-48b97ca46c84" />
 
 </div>
 
