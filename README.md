@@ -5,6 +5,8 @@
 **A small Windows tray app for people who run an external NVIDIA GPU.**
 See what the card is doing, eject it safely, and choose which apps use it.
 
+<img width="1500" height="4428" alt="image" src="https://github.com/user-attachments/assets/618f3f35-d8f8-4f84-910c-f9dee9e14816" />
+
 [![Buy me a coffee](https://img.shields.io/badge/☕_Buy_me_a_coffee-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white&labelColor=29abe0)](https://ko-fi.com/payaso13th)
 
 [![release](https://img.shields.io/github/v/release/lethalchronus/eGPU-Status?style=flat-square)](https://github.com/lethalchronus/eGPU-Status/releases)
