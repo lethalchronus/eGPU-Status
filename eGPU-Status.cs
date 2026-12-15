@@ -1,9 +1,12 @@
-// eGPU Status (tray app) v1.2.2 (Stable): shows the NVIDIA eGPU's name, temperature, fan speed, load, power and VRAM,
+// eGPU Status (tray app) v1.7.9 (Stable): shows the NVIDIA eGPU's name, temperature, fan speed, load, power and VRAM,
 // and can safely eject the eGPU (same Windows call as "Safely Remove Hardware").
 // Build with build.bat (64-bit Windows, .NET Framework 4.x, NVIDIA driver installed).
 //
 // ===== NOTES FOR ANYONE (HUMAN OR AI) EDITING THIS FILE =====
-// This is the STABLE line, version 1.2.2 (Stable). The owner keeps a separate EXPERIMENTAL build with other features.
+// READ README.txt FIRST (section BUILDER NOTES): background, protected behaviour, checklist and what was never tested.
+// Keep README.txt and the CHANGELOG below in step with every build. Comments and public text stay neutral: describe what the
+// program does and why; background about a request or a log belongs in README.txt.
+// This is the STABLE line, version 1.7.9 (Stable). The owner keeps a separate EXPERIMENTAL build with other features.
 //
 // SUPPORTED SETUP (what this app is for): an EXTERNAL NVIDIA GPU (eGPU) on Windows, connected over USB4 or Thunderbolt 3/4/5
 // (or OCuLink, when Windows treats the GPU as external). The host can be an Intel or an AMD laptop / handheld.
@@ -26,6 +29,27 @@
 //     version there (1.1.1 for a fix, 1.2.0 for a feature) - and only when the owner agrees.
 //  6. If you are unsure whether something is a bug, report it to the owner instead of changing it.
 //  7. Keep the scope above: external NVIDIA eGPU only. Do not "fix" the internal-GPU check by removing it.
+//
+//  CHANGELOG (newest first)
+//   1.7.9 [Highlights] In the "Restart as administrator?" dialog the highlighted (blue) button is now Always instead of Just this time; Enter still presses Not now. The Profile Inspector download dialog now highlights Stable instead of Pre-release (config.ini ProfileInspectorPreRelease=true brings the old highlight back). All buttons stay available. Nothing else changed.
+//   1.7.8 [Quieter Log] "Resizable BAR state not read" is written once per reason instead of on every right-click while no eGPU is connected (the menu read runs each time it opens). Nothing else changed.
+//   1.7.7 [Thank-You Pop-up] Clicking the support item shows a grateful pop-up (a random thank-you with emoji, 201 lines, plus a short note that ko-fi.com is opening and giving is optional), and the item's hover text is now a light-hearted line (51 of them, each ending with the plain note that it is optional and opens ko-fi.com). The click still opens the same page. Nothing else changed.
+//   1.7.6 [Quiet Start] Removed the start-up pop-up about missing administrator rights and the hidden adminhint.txt it wrote; an old adminhint.txt is no longer used. Instead the Refresh item gets a tooltip when the app is not elevated. The Refresh click and the hardware-scan message are unchanged.
+//   1.7.5 [Witty Support] The support item in the right-click menu shows a different light-hearted line each time the menu opens (a coffee, a snack, a pun; about 217 of them, each short enough not to widen the menu). The tooltip still says plainly that it opens ko-fi.com in your browser.
+//   1.7.4 [Hints + Credits] Plain hints where a choice needs one: Apps and GPU says that Windows applies the choice when the app next starts and that some apps ignore it; short tooltips on Game Mode, Resizable BAR and Profile Inspector; the About page now lists credits (NVIDIA Profile Inspector by Orbmu2k, NVIDIA driver libraries, Windows icon font), trademarks, what the app changes on the PC and how the per-app graphics choice works.
+//   1.7.3 [ReBAR Safe] Game Mode and Resizable BAR clicks keep the right-click menu open so the change can be watched (Resizable BAR shows \"Working\" while the driver is changed); both are read back after a change and a warning shows if the value did not stick; Resizable BAR changes only the \"Resizable BAR - Enable\" setting and waits while an eject runs; Profile Inspector sits under Game Mode and Resizable BAR, just above Settings; no \"...\" on Eject eGPU, Settings and Update.
+//   1.7.1 [ReBAR Guard] Resizable BAR item hidden unless the connected card supports it AND the driver offers the setting (no more showing it for an unsupported card because the setting read "Off"); card-name check fixed for RTX 2000 Ada and "4090D"; the left-click readings panel can no longer collapse to a few pixels (fixed size, pop-up pinned to it).
+//   1.7.0 [ReBAR Direct] Resizable BAR off / driver default straight through the NVIDIA driver (no Profile Inspector needed); Game Mode and Resizable BAR sit together above Settings in the right-click menu; the menu shows the state the driver really holds.
+//   1.6.5 [Centred + Game Mode] Windows stay centred on their screen when the scaling changes; the readings panel is drawn as one block that fills the pop-up evenly; Game Mode on/off item at the top of the right-click menu.
+//   1.6.4 [Panel Fix] Readings panel back to its normal width; even spacing in About and dialogs; Settings edges line up.
+//   1.6.3 [Polish] Plainer wording in messages and dialogs, steadier spacing in the readings panel and dialogs, smoother Settings, no layout changes.
+//   1.6.2 [Dot Logo] The header logo is a simple status dot. Tray icon, menu and readings panel are unchanged from 1.6.1.
+//   1.6.1 [Visual Polish] Own-drawn buttons and switch (no jagged or highlighted edges); new About page; new header icon; plainer wording.
+//   1.6.0 [Settings Window] One Settings window replaces the nested menus; duplicate menu items removed; dialogs are borderless cards.
+//   1.5.0 [Instant Popups] The app draws its own pop-ups; instant unplug notice; safety fixes; About and disclaimer.
+//   1.4.0 [Updates] Update check and in-app update from GitHub Releases; Buy me a coffee; tidier menu.
+//   1.3.1 [Sticky Admin] "Always run as administrator", with the reason shown before restarting.
+//   1.3.0 [Eject Apps] Apps using the eGPU listed at eject, "Close and eject", per-screen scaling, new look.
 // =============================================================
 using System;
 using System.Collections;
@@ -52,16 +76,84 @@ using Microsoft.Win32;
 // Version info embedded in the .exe (Explorer > Properties > Details). Keep in step with AppInfo below.
 [assembly: System.Reflection.AssemblyTitle("eGPU Status")]
 [assembly: System.Reflection.AssemblyProduct("eGPU Status (Stable)")]
-[assembly: System.Reflection.AssemblyVersion("1.2.2.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.2.2.0")]
-[assembly: System.Reflection.AssemblyInformationalVersion("1.2.2 (Stable)")]
+[assembly: System.Reflection.AssemblyVersion("1.7.9.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.7.9.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("1.7.9 (Stable)")]
 
 // The ONE place to change the version. Shown in the log and as a dim line at the bottom of the right-click menu (no build date on the GUI).
 static class AppInfo
 {
-    public const string Version = "1.2.2";
+    public const string Version = "1.7.9";
     public const string Channel = "Stable";                       // the experimental build uses "Experimental"
-    public const string Full = "v" + Version + " (" + Channel + ")";     // e.g. "v1.2.2 (Stable)"
+    public const string Full = "v" + Version + " (" + Channel + ")";     // e.g. "v1.4.0 (Stable)"
+}
+
+// ---- updates from GitHub Releases (same approach as SimpleLauncher) ----
+static class Updater
+{
+    public const string Project = "https://github.com/lethalchronus/eGPU-Status";
+    public const string Releases = Project + "/releases";
+    public const string Support = "https://ko-fi.com/payaso13th";
+    const string Api = "https://api.github.com/repos/lethalchronus/eGPU-Status/releases?per_page=15";
+
+    public class Rel { public string Tag, Url, Sha256; public Version Ver; }
+
+    static WebClient Client()
+    {
+        ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072;      // TLS 1.2
+        WebClient w = new WebClient();
+        w.Headers[HttpRequestHeader.UserAgent] = "eGPU-Status/" + AppInfo.Version;
+        return w;
+    }
+
+    public static void Cleanup()      // leftovers of the last update
+    {
+        foreach (string x in new string[] { ".old", ".download" })
+            try { File.Delete(Application.ExecutablePath + x); } catch { }
+    }
+
+    // The newest stable release above this version, or null when up to date. Throws when GitHub cannot be read.
+    public static Rel Check()
+    {
+        string json;
+        using (WebClient w = Client()) json = Encoding.UTF8.GetString(w.DownloadData(Api));
+        Rel best = null;
+        foreach (Dictionary<string, object> r in (IEnumerable)new JavaScriptSerializer().DeserializeObject(json))
+        {
+            if ((bool)r["draft"] || (bool)r["prerelease"]) continue;
+            string tag = Convert.ToString(r["tag_name"]);
+            Match m = Regex.Match(tag, @"^v(\d+\.\d+\.\d+)");
+            if (!m.Success || tag.IndexOf("experimental", StringComparison.OrdinalIgnoreCase) >= 0) continue;
+            Version v = new Version(m.Groups[1].Value);
+            if (v <= new Version(AppInfo.Version) || (best != null && v <= best.Ver)) continue;
+            best = new Rel(); best.Tag = tag; best.Ver = v;
+            foreach (Dictionary<string, object> a in (IEnumerable)r["assets"])
+            {
+                if (Convert.ToString(a["name"]) != "eGPU-Status.exe") continue;
+                string url = Convert.ToString(a["browser_download_url"]);
+                string digest = a.ContainsKey("digest") ? Convert.ToString(a["digest"]) : "";
+                if (url.StartsWith(Project + "/releases/download/", StringComparison.OrdinalIgnoreCase)) best.Url = url;
+                if (digest.StartsWith("sha256:")) best.Sha256 = digest.Substring(7);
+            }
+        }
+        return best;
+    }
+
+    // Downloads, verifies the checksum, then swaps the exe (a running exe can be renamed). Throws on any failure.
+    public static void Install(Rel r)
+    {
+        string exe = Application.ExecutablePath, tmp = exe + ".download", old = exe + ".old";
+        using (WebClient w = Client()) w.DownloadFile(r.Url, tmp);
+        string got;
+        using (SHA256 sha = SHA256.Create())
+        using (FileStream fs = File.OpenRead(tmp))
+            got = BitConverter.ToString(sha.ComputeHash(fs)).Replace("-", "");
+        if (!string.Equals(got, r.Sha256, StringComparison.OrdinalIgnoreCase)) { File.Delete(tmp); throw new IOException("The download failed its checksum."); }
+        File.Delete(old);
+        File.Move(exe, old);
+        try { File.Move(tmp, exe); }
+        catch { File.Move(old, exe); throw; }
+    }
 }
 
 // ---- one reading of the GPU ----
@@ -297,6 +389,165 @@ static class NvApi
     }
 }
 
+// ---- Resizable BAR in the NVIDIA driver's profiles, written straight through NVAPI's driver-settings (DRS) functions in
+// nvapi64.dll: the same functions NVIDIA Profile Inspector uses, so nothing else has to be installed. It runs only in a short-lived
+// helper process (this exe started with --rebar off | default | status), like the NVML reader, and prints one result line.
+// The setting is "Resizable BAR - Enable" (0x000F00BA, a plain number). Off = 0 in the base profile and in every profile that has
+// it switched on (the driver's own game list). Default = the setting is removed from the base profile and put back to NVIDIA's own
+// value in the profiles that were changed. Writing needs administrator rights. The BIOS side of Resizable BAR is not touched. ----
+static class RebarDrs
+{
+    const uint IdEnable = 0x000F00BA;      // "rBAR - Enable". It is the only setting this app reads or writes; Options, Size Limit and the other flags are never touched
+    // NVDRS_SETTING (version 1): version, name (2048 wide chars), id, type, location, isCurrentPredefined, isPredefinedValid,
+    // then two 4100-byte value unions (predefined, current). Total 12320 bytes.
+    const int SettingSize = 12320, OffId = 4100, OffType = 4104, OffCurrentPredefined = 4112, OffValue = 8220;
+    const uint SettingVersion = (uint)(SettingSize | (1 << 16));
+
+    [DllImport("nvapi64.dll", EntryPoint = "nvapi_QueryInterface", CallingConvention = CallingConvention.Cdecl)]
+    static extern IntPtr QueryInterface(uint id);
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int InitFn();
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int CreateFn(out IntPtr session);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int SessionFn(IntPtr session);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int BaseFn(IntPtr session, out IntPtr profile);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int EnumFn(IntPtr session, uint index, out IntPtr profile);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int GetFn(IntPtr session, IntPtr profile, uint id, IntPtr setting);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int SetFn(IntPtr session, IntPtr profile, IntPtr setting);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int IdFn(IntPtr session, IntPtr profile, uint id);
+
+    static CreateFn create; static SessionFn destroy, load, save; static BaseFn getBase; static EnumFn enumProfiles;
+    static GetFn getSetting; static SetFn setSetting; static IdFn deleteSetting, restoreSetting;
+    static IntPtr buf = IntPtr.Zero;
+
+    static T Fn<T>(uint id) where T : class
+    {
+        IntPtr p = QueryInterface(id);
+        return p == IntPtr.Zero ? null : (T)(object)Marshal.GetDelegateForFunctionPointer(p, typeof(T));
+    }
+
+    static void Clear() { Marshal.Copy(new byte[SettingSize], 0, buf, SettingSize); Marshal.WriteInt32(buf, 0, unchecked((int)SettingVersion)); }
+
+    // status 0 = found. value/predefined are only meaningful then.
+    static int Read(IntPtr session, IntPtr profile, uint id, out uint value, out bool userChanged, out int type)
+    {
+        Clear();
+        int st = getSetting(session, profile, id, buf);
+        value = 0; userChanged = false; type = -1;
+        if (st != 0) return st;
+        type = Marshal.ReadInt32(buf, OffType);
+        value = unchecked((uint)Marshal.ReadInt32(buf, OffValue));
+        userChanged = Marshal.ReadInt32(buf, OffCurrentPredefined) == 0;
+        return 0;
+    }
+
+    static int Write(IntPtr session, IntPtr profile, uint id, uint value)
+    {
+        Clear();
+        Marshal.WriteInt32(buf, OffId, unchecked((int)id));
+        Marshal.WriteInt32(buf, OffType, 0);          // plain number
+        Marshal.WriteInt32(buf, OffValue, unchecked((int)value));
+        return setSetting(session, profile, buf);
+    }
+
+    // Looks at the base profile and at every profile in the driver's list. "has" counts the profiles that carry the setting;
+    // if none does and the base profile has none either, this driver does not offer Resizable BAR at all.
+    static void Scan(IntPtr session, IntPtr bp, out bool baseSet, out uint baseValue, out int has, out int nonZero)
+    {
+        uint bv; bool bu; int bt;
+        baseSet = Read(session, bp, IdEnable, out bv, out bu, out bt) == 0 && bt == 0;
+        baseValue = baseSet ? bv : 0;
+        has = 0; nonZero = 0;
+        for (uint i = 0; i < 20000; i++)
+        {
+            IntPtr prof;
+            if (enumProfiles(session, i, out prof) != 0) break;
+            uint v; bool user; int type;
+            if (Read(session, prof, IdEnable, out v, out user, out type) == 0 && type == 0) { has++; if (v != 0) nonZero++; }
+        }
+    }
+
+    // Prints one line (state=off|default|on|mixed|unsupported;changed=N;error=text) and returns 0 when nothing went wrong.
+    // state=unsupported: the driver has no Resizable BAR setting; nothing is written in that case.
+    public static int Run(string action)
+    {
+        IntPtr session = IntPtr.Zero;
+        int changed = 0;
+        string error = "";
+        try
+        {
+            InitFn init = Fn<InitFn>(0x0150E828);
+            create = Fn<CreateFn>(0x0694D52E); destroy = Fn<SessionFn>(0xDAD9CFF8); load = Fn<SessionFn>(0x375DBD6B); save = Fn<SessionFn>(0xFCBC7E14);
+            getBase = Fn<BaseFn>(0xDA8466A0); enumProfiles = Fn<EnumFn>(0xBC371EE0);
+            getSetting = Fn<GetFn>(0x73BF8338); setSetting = Fn<SetFn>(0x577DD202);
+            deleteSetting = Fn<IdFn>(0xE4A26362); restoreSetting = Fn<IdFn>(0x53F0381E);
+            if (init == null || create == null || destroy == null || load == null || save == null || getBase == null || enumProfiles == null
+                || getSetting == null || setSetting == null || deleteSetting == null || restoreSetting == null)
+            { Console.Out.WriteLine("state=unknown;changed=0;error=the driver does not offer the settings functions"); return 2; }
+            int st = init();
+            if (st != 0) { Console.Out.WriteLine("state=unknown;changed=0;error=NvAPI start failed (code " + st + ")"); return 2; }
+            buf = Marshal.AllocHGlobal(SettingSize + 256);
+            st = create(out session);
+            if (st != 0) { session = IntPtr.Zero; Console.Out.WriteLine("state=unknown;changed=0;error=could not open the driver settings (code " + st + ")"); return 2; }
+            st = load(session);
+            if (st != 0) { Console.Out.WriteLine("state=unknown;changed=0;error=could not load the driver settings (code " + st + ")"); return 2; }
+            IntPtr bp;
+            st = getBase(session, out bp);
+            if (st != 0) { Console.Out.WriteLine("state=unknown;changed=0;error=no base profile (code " + st + ")"); return 2; }
+
+            bool baseSet0; uint baseValue0; int has0, nonZero0;
+            Scan(session, bp, out baseSet0, out baseValue0, out has0, out nonZero0);
+            if (!baseSet0 && has0 == 0)
+            {
+                Console.Out.WriteLine("state=unsupported;changed=0" + (action == "status" ? "" : ";error=this NVIDIA driver does not offer the Resizable BAR setting"));
+                return action == "status" ? 0 : 1;
+            }
+
+            if (action == "off" || action == "default")
+            {
+                bool off = action == "off";
+                if (off)
+                {
+                    st = Write(session, bp, IdEnable, 0);
+                    if (st != 0) error = "could not write the base profile (code " + st + ")";
+                }
+                else deleteSetting(session, bp, IdEnable);
+                if (error.Length == 0)
+                {
+                    for (uint i = 0; i < 20000; i++)
+                    {
+                        IntPtr prof;
+                        if (enumProfiles(session, i, out prof) != 0) break;      // end of the list
+                        uint v; bool user; int type;
+                        if (Read(session, prof, IdEnable, out v, out user, out type) != 0 || type != 0) continue;      // this profile does not have it
+                        if (off) { if (v != 0 && Write(session, prof, IdEnable, 0) == 0) changed++; }
+                        else if (user && restoreSetting(session, prof, IdEnable) == 0) changed++;
+                    }
+                    st = save(session);
+                    if (st != 0) error = st == -137 || st == -5 ? "administrator rights are needed (code " + st + ")" : "could not save (code " + st + ")";
+                }
+            }
+
+            // what it looks like now
+            bool baseSet; uint bv; int has, nonZero;
+            Scan(session, bp, out baseSet, out bv, out has, out nonZero);
+            string state = !baseSet ? "default" : (bv == 0 && nonZero == 0 ? "off" : (bv != 0 ? "on" : "mixed"));
+            if (baseSet && bv == 0 && nonZero > 0) state = "mixed";
+            Console.Out.WriteLine("state=" + state + ";changed=" + changed + (error.Length > 0 ? ";error=" + error : ""));
+            return error.Length > 0 ? 1 : 0;
+        }
+        catch (Exception ex)
+        {
+            try { Console.Out.WriteLine("state=unknown;changed=" + changed + ";error=" + ex.Message.Replace(';', ',').Replace('\r', ' ').Replace('\n', ' ')); } catch { }
+            return 2;
+        }
+        finally
+        {
+            try { if (session != IntPtr.Zero && destroy != null) destroy(session); } catch { }
+            try { if (buf != IntPtr.Zero) Marshal.FreeHGlobal(buf); } catch { }
+        }
+    }
+}
+
 // ---- The NVIDIA driver is only ever talked to from a small helper process (this same exe, started with --probe).
 // When the eGPU is pulled out, NVML/NvAPI can crash inside the driver. That used to take the whole tray app with it;
 // now only the helper dies and the tray simply shows "No eGPU detected". ----
@@ -308,6 +559,7 @@ static class Probe
     static Process proc;
     static string lastSaid = "";
     public static Action<string> Log;
+    public static volatile bool Paused;   // true during an eject: no new reader may start
     public static bool AnyGpu;      // ExternalOnly=false in config.ini: the reader helper is started with --any-gpu
 
     static void Say(string msg)
@@ -403,6 +655,7 @@ static class Probe
         {
             try
             {
+                if (Paused) return new Reading();
                 bool dead = false;
                 try { dead = proc == null || proc.HasExited; } catch { dead = true; }
                 if (dead)
@@ -465,6 +718,116 @@ static class ProbeChild
     }
 }
 
+// ---- which apps hold video memory on the NVIDIA adapter (the counters Task Manager uses) ----
+static class GpuUsers
+{
+    [DllImport("dxgi.dll")] static extern int CreateDXGIFactory1(ref Guid iid, out IntPtr factory);
+    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate int EnumFn(IntPtr self, uint i, out IntPtr adapter);
+    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate int DescFn(IntPtr self, out Desc d);
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    struct Desc
+    {
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string Name;
+        public uint Vendor, Device, SubSys, Revision;
+        public UIntPtr Video, System, Shared;
+        public uint LuidLow; public int LuidHigh; public uint Flags;
+    }
+    static T Method<T>(IntPtr obj, int slot) where T : class
+    {
+        IntPtr p = Marshal.ReadIntPtr(Marshal.ReadIntPtr(obj), slot * IntPtr.Size);
+        return (T)(object)Marshal.GetDelegateForFunctionPointer(p, typeof(T));
+    }
+    static List<string> Luids(string gpuName)
+    {
+        List<string> byName = new List<string>(), nvidia = new List<string>();
+        Guid iid = new Guid("770aae78-f26f-4dba-a829-253c83d1b387");
+        IntPtr f, a;
+        if (CreateDXGIFactory1(ref iid, out f) != 0) return byName;
+        try
+        {
+            for (uint i = 0; Method<EnumFn>(f, 12)(f, i, out a) == 0; i++)
+            {
+                Desc d;
+                if (Method<DescFn>(a, 10)(a, out d) == 0 && d.Vendor == 0x10DE)
+                {
+                    string l = "luid_0x" + d.LuidHigh.ToString("X8") + "_0x" + d.LuidLow.ToString("X8");
+                    nvidia.Add(l);
+                    if (string.Equals(d.Name, gpuName, StringComparison.OrdinalIgnoreCase)) byName.Add(l);
+                }
+                Marshal.Release(a);
+            }
+        }
+        finally { Marshal.Release(f); }
+        return byName.Count > 0 ? byName : nvidia;
+    }
+
+    static readonly string[] Skip = { "dwm", "explorer", "csrss", "winlogon", "system", "egpu-status", "textinputhost",
+        "shellexperiencehost", "startmenuexperiencehost", "searchhost", "applicationframehost", "lockapp" };
+
+    // apps = have a window and can be asked to close; background = the others. Throws when Windows has no such counters.
+    public static void Find(string gpuName, List<Process> apps, List<string> background)
+    {
+        List<string> luids = Luids(gpuName);
+        if (luids.Count == 0) return;
+        InstanceDataCollection used = new PerformanceCounterCategory("GPU Process Memory").ReadCategory()["Dedicated Usage"];
+        if (used == null) return;
+        List<int> seen = new List<int>();
+        int me = Process.GetCurrentProcess().Id;
+        foreach (InstanceData d in used.Values)
+        {
+            string n = d.InstanceName;
+            Match m = Regex.Match(n, @"^pid_(\d+)_");
+            if (!m.Success || d.RawValue < 20L * 1048576) continue;
+            if (!luids.Exists(delegate (string l) { return n.IndexOf(l, StringComparison.OrdinalIgnoreCase) >= 0; })) continue;
+            int pid = int.Parse(m.Groups[1].Value);
+            if (pid == me || seen.Contains(pid)) continue;
+            seen.Add(pid);
+            try
+            {
+                Process p = Process.GetProcessById(pid);
+                if (Array.IndexOf(Skip, p.ProcessName.ToLowerInvariant()) >= 0) continue;
+                if (p.MainWindowHandle != IntPtr.Zero) apps.Add(p);
+                else if (!background.Contains(p.ProcessName)) background.Add(p.ProcessName);
+            }
+            catch { }
+        }
+    }
+
+    // A readable name for a program: "steamwebhelper" -> "Steam", "RadeonSoftware" -> "Radeon Software".
+    public static string Nice(string process)
+    {
+        string n = (process ?? "").Trim();
+        if (n.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) n = n.Substring(0, n.Length - 4);
+        switch (n.ToLowerInvariant())
+        {
+            case "steamwebhelper": case "steam": return "Steam";
+            case "msedge": case "msedgewebview2": return "Microsoft Edge";
+            case "chrome": return "Google Chrome";
+            case "radeonsoftware": return "AMD Software";
+            case "obs64": case "obs32": return "OBS Studio";
+        }
+        n = Regex.Replace(n.Replace('_', ' ').Replace('-', ' '), "([a-z0-9])([A-Z])", "$1 $2");
+        return n.Length > 0 ? char.ToUpperInvariant(n[0]) + n.Substring(1) : "An app";
+    }
+
+    // Asks each app to close (like clicking X). Nothing is force-killed. Returns the names still open.
+    public static List<string> Close(List<Process> apps)
+    {
+        foreach (Process p in apps) try { p.CloseMainWindow(); } catch { }
+        List<string> open = new List<string>();
+        DateTime end = DateTime.UtcNow.AddSeconds(10);
+        foreach (Process p in apps)
+        {
+            try { if (!p.WaitForExit(Math.Max(0, (int)(end - DateTime.UtcNow).TotalMilliseconds))) open.Add(p.ProcessName); }
+            catch      // e.g. an app running as administrator: we cannot wait on it, so look it up instead
+            {
+                try { using (Process now = Process.GetProcessById(p.Id)) open.Add(now.ProcessName); } catch (ArgumentException) { }      // it has closed
+            }
+        }
+        return open;
+    }
+}
+
 // ---- eject: the same Windows call the "Safely Remove Hardware" menu uses ----
 static class Eject
 {
@@ -497,6 +860,9 @@ static class Eject
         if ((st & DN_HAS_PROBLEM) != 0 && (pr == 47 || pr == 24 || pr == 45)) return false;   // held for eject / not there / phantom
         return (st & DN_STARTED) != 0;
     }
+
+    // Is the device physically there (running or held for eject)?
+    public static bool IsPlugged(string id) { uint dn; return id != null && Locate(id, out dn); }
 
     public static string State(string id)
     {
@@ -824,7 +1190,7 @@ class Settings
     public bool ConfirmEject = true;
     public bool ExternalOnly = true;           // only a NVIDIA GPU that Windows treats as external counts as the eGPU (false = old behaviour)
     public string ProfileInspectorPath = "";    // empty = nvidiaProfileInspector.exe next to this exe
-    public bool ProfileInspectorPreRelease = true;   // when downloading it: newest release, including pre-releases (what you have now)
+    public bool ProfileInspectorPreRelease = false;   // when downloading it: false = the dialog highlights Stable (newest stable release); true = highlights Pre-release. Both buttons are always there
 
     public static Settings Load(string path)
     {
@@ -882,8 +1248,8 @@ static class UiTheme
     public static bool Dark;
     public static float Scale = 1f;
     public static Color Surface, Hover, Text, Sub, Line, Track, Disabled, DialogBg, Footer, Field, FieldHover;
-    public static readonly Color Accent = Color.FromArgb(0, 120, 212);
-    public static readonly Color AccentHover = Color.FromArgb(16, 110, 190);
+    public static readonly Color Accent = Color.FromArgb(24, 119, 242);
+    public static readonly Color AccentHover = Color.FromArgb(22, 106, 218);
     public static readonly Color Good = Color.FromArgb(46, 160, 67);
     public static readonly Color Warn = Color.FromArgb(214, 140, 0);
     public static readonly Color Bad = Color.FromArgb(205, 49, 37);
@@ -914,24 +1280,110 @@ static class UiTheme
         return (Dark ? "dark" : "light") + " theme, display scale " + Math.Round(Scale * 100) + "%, icon font " + (HasGlyphs ? "ok" : "missing (menu icons hidden)");
     }
 
+    [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr value);
+    [DllImport("user32.dll")] static extern IntPtr MonitorFromPoint(Point p, uint flags);
+    [DllImport("shcore.dll")] static extern int GetDpiForMonitor(IntPtr monitor, int type, out uint x, out uint y);
+    [DllImport("gdi32.dll", CharSet = CharSet.Unicode)] static extern int AddFontResourceEx(string file, uint flags, IntPtr reserved);
+    static PrivateFontCollection inter;
+    public static Action Rescaled;
+
     // Called once at start-up, before any window exists.
     public static void Init()
     {
-        try { SetProcessDPIAware(); } catch { }                 // crisp menus and dialogs instead of a blurry bitmap-scaled look
+        bool perMonitor = false;
+        try { perMonitor = SetProcessDpiAwarenessContext(new IntPtr(-4)); } catch { }
+        if (!perMonitor) try { SetProcessDPIAware(); } catch { }
         try { using (Graphics g = Graphics.FromHwnd(IntPtr.Zero)) Scale = Math.Max(1f, g.DpiX / 96f); } catch { }
-        FTitle = new Font("Segoe UI Semibold", 10f);
-        FSub = new Font("Segoe UI", 8.5f);
-        FLabel = new Font("Segoe UI", 9f);
-        FValue = new Font("Segoe UI Semibold", 9f);
-        FHead = new Font("Segoe UI Semibold", 12f);
-        FBody = new Font("Segoe UI", 9.5f);
-        FButton = new Font("Segoe UI", 9f);
-        FGlyph = new Font("Segoe MDL2 Assets", 10f);
-        HasGlyphs = string.Equals(FGlyph.Name, "Segoe MDL2 Assets", StringComparison.OrdinalIgnoreCase);
+        try      // optional: the same Inter files SimpleLauncher uses, in a Fonts folder next to the exe
+        {
+            string dir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Fonts");
+            PrivateFontCollection c = new PrivateFontCollection();
+            foreach (string n in new string[] { "Inter-Regular.ttf", "Inter-SemiBold.ttf" })
+            {
+                string file = Path.Combine(dir, n);
+                if (File.Exists(file)) { AddFontResourceEx(file, 0x10, IntPtr.Zero); c.AddFontFile(file); }
+            }
+            if (c.Families.Length > 0) inter = c;
+        }
+        catch { }
+        MakeFonts();
         Refresh();
     }
 
+    static Font Make(float points, bool bold)
+    {
+        float px = points * 96f / 72f * Scale;
+        if (inter != null)
+            foreach (FontFamily f in inter.Families)
+                if ((f.Name.IndexOf("Semi", StringComparison.OrdinalIgnoreCase) >= 0) == bold && f.IsStyleAvailable(FontStyle.Regular))
+                    return new Font(f, px, FontStyle.Regular, GraphicsUnit.Pixel);
+        return new Font(bold ? "Segoe UI Semibold" : "Segoe UI", px, GraphicsUnit.Pixel);
+    }
+
+    static void MakeFonts()      // old fonts are left to the GC: an open control may still be using them
+    {
+        FTitle = Make(10f, true); FSub = Make(8.5f, false); FLabel = Make(9f, false); FValue = Make(9f, true);
+        FHead = Make(12f, true); FBody = Make(9.5f, false); FButton = Make(9f, true);
+        FGlyph = new Font("Segoe MDL2 Assets", 10f * 96f / 72f * Scale, GraphicsUnit.Pixel);
+        HasGlyphs = string.Equals(FGlyph.Name, "Segoe MDL2 Assets", StringComparison.OrdinalIgnoreCase);
+    }
+
+    // Follow the scaling of the screen the menu or dialog is about to open on.
+    public static void FitScreen()
+    {
+        try
+        {
+            uint x, y;
+            if (GetDpiForMonitor(MonitorFromPoint(Cursor.Position, 2), 0, out x, out y) != 0) return;
+            float now = Math.Max(1f, x / 96f);
+            if (Math.Abs(now - Scale) < 0.01f) return;
+            Scale = now;
+            MakeFonts();
+            if (Rescaled != null) Rescaled();
+        }
+        catch { }      // older Windows: keep the start-up scale
+    }
+
+    public static void Rescale(ToolStripDropDown dd)
+    {
+        dd.Font = FBody;
+        ToolStripDropDownMenu m = dd as ToolStripDropDownMenu;
+        if (m != null) { m.Padding = new Padding(S(6)); if (m.ShowImageMargin) m.ImageScalingSize = new Size(S(28), S(16)); }
+        foreach (ToolStripItem it in dd.Items)
+        {
+            if (it is ToolStripSeparator) it.Margin = new Padding(0, S(3), 0, S(3));
+            ToolStripMenuItem mi = it as ToolStripMenuItem;
+            if (mi == null) continue;
+            if (mi.Image != null) { Image old = mi.Image; mi.Image = new Bitmap(S(28), S(16)); old.Dispose(); }
+            if (mi.DropDownItems.Count > 0) Rescale(mi.DropDown);
+        }
+        dd.PerformLayout();
+    }
+
     public static int S(int v) { return (int)Math.Round(v * Scale); }
+
+    // Centres a window on the working area of a screen (the area without the taskbar).
+    public static void CenterOn(Form f, Screen screen)
+    {
+        try
+        {
+            Rectangle a = screen.WorkingArea;
+            f.Location = new Point(a.X + Math.Max(0, (a.Width - f.Width) / 2), a.Y + Math.Max(0, (a.Height - f.Height) / 2));
+        }
+        catch { }
+    }
+
+    // Called from the WndProc of every dialog. A window is drawn at one fixed scale, so when Windows announces another
+    // scaling (WM_DPICHANGED) the window is not resized (that would leave the content off-centre or cut off); it is
+    // simply centred again. A change of screens or resolution (WM_DISPLAYCHANGE) centres it again too.
+    // Returns true when the message was handled here.
+    public static bool KeepCentered(Form f, ref Message m)
+    {
+        if (m.Msg == 0x02E0) { CenterOn(f, Screen.FromControl(f)); return true; }
+        if (m.Msg == 0x007E && f.IsHandleCreated)
+            f.BeginInvoke(new MethodInvoker(delegate { CenterOn(f, Screen.FromControl(f)); }));
+        return false;
+    }
 
     // Reads Windows' light/dark choice (one registry value). Called each time a menu or dialog opens, so a theme switch is picked up.
     public static void Refresh()
@@ -949,17 +1401,31 @@ static class UiTheme
         Dark = dark;
         if (dark)
         {
-            Surface = Color.FromArgb(43, 43, 43); Hover = Color.FromArgb(63, 63, 63); Text = Color.FromArgb(255, 255, 255);
-            Sub = Color.FromArgb(171, 171, 171); Line = Color.FromArgb(70, 70, 70); Track = Color.FromArgb(78, 78, 78);
-            Disabled = Color.FromArgb(118, 118, 118); DialogBg = Color.FromArgb(32, 32, 32); Footer = Color.FromArgb(25, 25, 25);
-            Field = Color.FromArgb(55, 55, 55); FieldHover = Color.FromArgb(68, 68, 68);
+            Surface = Color.FromArgb(36, 37, 38);
+            Hover = Color.FromArgb(58, 59, 60);
+            Text = Color.FromArgb(228, 230, 235);
+            Sub = Color.FromArgb(176, 179, 184);
+            Line = Color.FromArgb(58, 59, 60);
+            Track = Color.FromArgb(58, 59, 60);
+            Disabled = Color.FromArgb(138, 141, 145);
+            DialogBg = Color.FromArgb(36, 37, 38);
+            Footer = Color.FromArgb(36, 37, 38);
+            Field = Color.FromArgb(58, 59, 60);
+            FieldHover = Color.FromArgb(78, 79, 80);
         }
         else
         {
-            Surface = Color.FromArgb(252, 252, 252); Hover = Color.FromArgb(237, 237, 237); Text = Color.FromArgb(27, 27, 27);
-            Sub = Color.FromArgb(98, 98, 98); Line = Color.FromArgb(225, 225, 225); Track = Color.FromArgb(224, 224, 224);
-            Disabled = Color.FromArgb(150, 150, 150); DialogBg = Color.FromArgb(255, 255, 255); Footer = Color.FromArgb(243, 243, 243);
-            Field = Color.FromArgb(253, 253, 253); FieldHover = Color.FromArgb(245, 245, 245);
+            Surface = Color.FromArgb(255, 255, 255);
+            Hover = Color.FromArgb(228, 230, 235);
+            Text = Color.FromArgb(5, 5, 5);
+            Sub = Color.FromArgb(101, 103, 107);
+            Line = Color.FromArgb(228, 230, 235);
+            Track = Color.FromArgb(228, 230, 235);
+            Disabled = Color.FromArgb(138, 141, 145);
+            DialogBg = Color.FromArgb(255, 255, 255);
+            Footer = Color.FromArgb(255, 255, 255);
+            Field = Color.FromArgb(228, 230, 235);
+            FieldHover = Color.FromArgb(216, 218, 221);
         }
     }
 
@@ -980,6 +1446,19 @@ static class UiTheme
         return p;
     }
 
+    // Same as Round but with fractional coordinates, so pills and circles stay centred at any scaling.
+    public static GraphicsPath RoundF(RectangleF r, float radius)
+    {
+        float d = Math.Max(1f, Math.Min(radius * 2f, Math.Min(r.Width, r.Height)));
+        GraphicsPath p = new GraphicsPath();
+        p.AddArc(r.X, r.Y, d, d, 180, 90);
+        p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+        p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
+        p.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+        p.CloseFigure();
+        return p;
+    }
+
     // Windows 11: rounded corners for pop-ups and a dark title bar for dialogs. Silently ignored on older Windows.
     public static void Polish(IntPtr handle, bool form)
     {
@@ -988,6 +1467,51 @@ static class UiTheme
         {
             try { int dark = Dark ? 1 : 0; DwmSetWindowAttribute(handle, 20, ref dark, 4); } catch { }
         }
+    }
+
+    // Thin outline around a borderless window (Windows 11).
+    public static void Outline(IntPtr handle)
+    {
+        try { int c = Line.R | (Line.G << 8) | (Line.B << 16); DwmSetWindowAttribute(handle, 34, ref c, 4); } catch { }
+    }
+
+    [DllImport("user32.dll")] static extern bool ReleaseCapture();
+    [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
+
+    // Lets a window without a title bar be moved by dragging this control.
+    public static void Draggable(Control grip, Form f)
+    {
+        grip.MouseDown += delegate (object s, MouseEventArgs e)
+        {
+            if (e.Button != MouseButtons.Left) return;
+            ReleaseCapture();
+            SendMessage(f.Handle, 0xA1, new IntPtr(2), IntPtr.Zero);
+        };
+    }
+
+    public static PillButton Pill(string text, int w, int h, Color back, Color hover, Color fore)
+    {
+        return Pill(text, w, h, back, hover, fore, DialogBg);
+    }
+
+    // under: the colour behind the button, so the rounded corners blend in.
+    public static PillButton Pill(string text, int w, int h, Color back, Color hover, Color fore, Color under)
+    {
+        PillButton b = new PillButton(back, hover, fore, under);
+        b.Text = text;
+        b.Font = FButton;
+        b.Size = new Size(w, h);
+        return b;
+    }
+
+    public static PillButton CloseButton(Form f, Color back)
+    {
+        PillButton x = Pill(HasGlyphs ? "\uE711" : "x", S(30), S(30), back, Hover, Sub, back);
+        if (HasGlyphs) x.Font = FGlyph;
+        x.AccessibleName = "Close";
+        x.TabStop = false;
+        x.Click += delegate { f.Close(); };
+        return x;
     }
 
     public static ToolStripSeparator Sep()
@@ -1062,6 +1586,18 @@ class ModernRenderer : ToolStripProfessionalRenderer
     void RenderSurface(ToolStripRenderEventArgs e)
     {
         using (SolidBrush b = new SolidBrush(UiTheme.Surface)) e.Graphics.FillRectangle(b, e.AffectedBounds);
+        int column = -1;
+        foreach (ToolStripItem it in e.ToolStrip.Items) if (it is ModernMenuItem) { column = it.Bounds.X + UiTheme.S(20); break; }
+        foreach (ToolStripItem it in e.ToolStrip.Items)
+        {
+            HeaderItem h = it as HeaderItem;
+            if (h == null || !h.LogoOutside || column < 0) continue;
+            int d = UiTheme.S(28);
+            SmoothingMode old = e.Graphics.SmoothingMode;
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            HeaderItem.DrawLogo(e.Graphics, new Rectangle(column - d / 2, h.Bounds.Y + (h.Height - d) / 2, d, d), h.Dot);
+            e.Graphics.SmoothingMode = old;
+        }
     }
 
     protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
@@ -1093,7 +1629,7 @@ class ModernRenderer : ToolStripProfessionalRenderer
         if (it.Enabled && (it.Selected || it.Pressed))
         {
             Rectangle r = new Rectangle(0, UiTheme.S(1), it.Width, Math.Max(1, it.Height - UiTheme.S(2)));
-            using (GraphicsPath gp = UiTheme.Round(r, UiTheme.S(5)))
+            using (GraphicsPath gp = UiTheme.Round(r, UiTheme.S(9)))
             using (SolidBrush b = new SolidBrush(UiTheme.Hover))
                 g.FillPath(b, gp);
         }
@@ -1179,6 +1715,246 @@ class ModernRenderer : ToolStripProfessionalRenderer
 }
 
 // A menu row: Windows' own size for it, plus a little extra room around the text and a roomier height.
+// The light-hearted wording of the support item in the right-click menu. One line is picked each time the menu opens (never twice
+// in a row). Keep every line short (28 characters at most) so the menu does not get wider, and keep them friendly: no guilt, no
+// made-up hardship, no brand names. The item still opens the same page and its tooltip says so.
+static class SupportLines
+{
+    static readonly Random Dice = new Random();
+    static int last = -1;
+    static readonly string[] All = new string[] {
+        "Buy me a coffee",
+        "Fuel the developer",
+        "Caffeinate the coder",
+        "Bribe me with espresso",
+        "Espresso some love",
+        "Turn caffeine into code",
+        "One latte, zero bugs",
+        "Bugs run on coffee",
+        "Coffee in, features out",
+        "Decaf? Not on my watch",
+        "Brew me a feature",
+        "Latte love for this app",
+        "Mug refill, please",
+        "Tea works too, honestly",
+        "Chai-p thrills, big thanks",
+        "Beans for the bean counter",
+        "Make my mug less empty",
+        "A cappuccino, a little joy",
+        "Sponsor my morning cup",
+        "I run on beans and hope",
+        "Half-caf, full heart",
+        "Be the cream to my coffee",
+        "Roast me some support",
+        "Grounds for a thank-you",
+        "Feed me a bread",
+        "Toast to this tool",
+        "A bagel for a kind soul",
+        "Slice of pizza, slice of joy",
+        "Carbs for the creator",
+        "Fund my snack drawer",
+        "Noodles power this app",
+        "A tortilla for the cause",
+        "Pay me in pancakes",
+        "A samosa for my soul",
+        "Dumplings equal happiness",
+        "A cookie? Count me in",
+        "Sponsor my second breakfast",
+        "I'm a simple dev: snacks",
+        "Butter me up a little",
+        "Bread winner wanted",
+        "Chips and good vibes",
+        "Waffle you consider it?",
+        "Sprinkle some support on me",
+        "Donut leave me hungry",
+        "Pie on my plate, please",
+        "Share a slice of your day",
+        "Ramen, ramen, tip-top",
+        "Overclock my motivation",
+        "Give my VRAM a hug",
+        "Cool my fan with kindness",
+        "Boost my clock speed",
+        "Thermal paste for my soul",
+        "Plug in some support",
+        "Hot-swap my bad mood",
+        "Safely eject my hunger",
+        "Eject boredom, insert tip",
+        "Ping me a thank-you",
+        "Cache some love here",
+        "Safely remove a few coins",
+        "A bolt of generosity",
+        "Upgrade my snack VRAM",
+        "Teraflops of thanks",
+        "Buffer some kindness",
+        "No lag, just love",
+        "Render me a smile",
+        "Compile some gratitude",
+        "Debug my empty mug",
+        "Ctrl+C, Ctrl+V a tip",
+        "Press any key to tip",
+        "Reboot my motivation",
+        "Patch my snack supply",
+        "Update: dev needs snacks",
+        "Error 404: coffee not found",
+        "Warning: snacks running low",
+        "Memory full of snack ideas",
+        "Tip jar, but digital",
+        "Spare change? Spare joy",
+        "Not required. Much loved",
+        "Your good deed of the day",
+        "A tiny tip, a giant grin",
+        "Make a dev blush today",
+        "App: free. Snacks: not",
+        "Be someone's hero. Mine",
+        "Your kindness, my fuel",
+        "Support small, feel big",
+        "Small app, big dreams",
+        "I blush easily. Tip me",
+        "Smile and send snacks",
+        "Brighten my day, tap here",
+        "A coin for the dev",
+        "Love the app? Show it",
+        "Like the app? Feed the dev",
+        "Treat the maker",
+        "Be my favorite human",
+        "Make my day, and lunch",
+        "Do it for the vibes",
+        "Good karma, low price",
+        "Instant karma, no shipping",
+        "Sponsor a happy dev",
+        "Happy dev, happy tool",
+        "Tiny tips grow big apps",
+        "Plant a tip, grow a feature",
+        "Water the dev, please",
+        "Vote with your snacks",
+        "Thank-you tokens accepted",
+        "Applause is nice. Snacks too",
+        "Say thanks in snack form",
+        "Your tip, my tiny parade",
+        "Gratitude, now in cash",
+        "High-five, wallet edition",
+        "Virtual hug, real snack",
+        "Hugs are free, snacks aren't",
+        "Brew-tiful of you",
+        "You're the best, a-mug-ing",
+        "Don't be a bean counter",
+        "A cup-ful of kindness",
+        "Give me a byte to eat",
+        "Tip-top app, tip-top you",
+        "Dough-nate today",
+        "Fund-amentals: snacks",
+        "Tip of the day: tip me",
+        "Pun-ish me with a tip",
+        "Do-nut ignore this button",
+        "I won't beg. I will pun",
+        "Moo-ve over, boring buttons",
+        "Chai once, chai twice",
+        "Mocha my day",
+        "Matcha made in heaven",
+        "Latte be friends",
+        "Soy sorry to ask",
+        "You're my cup of tea",
+        "Boba for the builder",
+        "Pay me in dumplings",
+        "Tacos fix everything",
+        "An empanada for the dev",
+        "A pad thai for the dev",
+        "Sushi? Don't mind if I do",
+        "Biryani solves bugs",
+        "Curry up and tip",
+        "Baklava, baklava, baklava",
+        "Pierogi for the programmer",
+        "Gelato fixes everything",
+        "A fika for the dev",
+        "A chai break for the maker",
+        "Pho real, thank you",
+        "Ramen budget needs love",
+        "Tapas for the dev",
+        "Churros are a love language",
+        "A pastel de nata, por favor",
+        "Bao-ly good support",
+        "Pizza is a love language",
+        "An arepa for the dev",
+        "A stroopwafel for effort",
+        "Poutine in a good word",
+        "A pretzel for the cause",
+        "Monday needs your help",
+        "Make it a good Monday",
+        "Weekend snack fund",
+        "Adulting is expensive",
+        "Snacks cost more than code",
+        "Procrastinate by tipping",
+        "Nap fund. Nap fund. Nap fund",
+        "Your tip, my tiny victory",
+        "Tip like nobody's watching",
+        "Tip like it's payday",
+        "Boost your karma by one",
+        "Leveling up my snack game",
+        "Achievement unlocked: tipper",
+        "Side quest: feed the dev",
+        "Loot drop: one tip, please",
+        "Spawn a snack, hero",
+        "Press F to fund",
+        "Insert coin to continue",
+        "Extra life: one snack",
+        "Health potion: one coffee",
+        "Respawn my motivation",
+        "Level up my lunch",
+        "Save point: snacks here",
+        "Co-op mode: you and me",
+        "Be player two",
+        "Mana refill, please",
+        "Critical hit of kindness",
+        "Roll for generosity",
+        "New high score: your tip",
+        "Unlock the secret snack",
+        "Skip the cutscene, tip",
+        "Free app, priceless you",
+        "Tip me, I'm shy",
+        "Kindness has no cooldown",
+        "Cheer up a dev",
+        "Warm fuzzy feelings, inside",
+        "Feel good in two taps",
+        "Two taps, one happy dev",
+        "Be the plot twist",
+        "Add a smile to my day",
+        "A thank-you goes far",
+        "Say it with snacks",
+        "Send snacks, get smiles",
+        "Snack diplomacy works",
+        "Join the snack alliance",
+        "Befriend a developer",
+        "Make a maker's day",
+        "Cheers from the tray icon",
+        "Your eGPU says thanks",
+        "Your eGPU says please",
+        "Even my fan is smiling",
+        "Keep the dev in good spirits",
+        "A bigger smile than 4K",
+        "Frames per smile: infinite",
+        "Zero lag between us",
+        "Low latency to my heart",
+        "Wired for kindness",
+        "Streaming gratitude, please",
+        "Download some goodwill",
+        "Backup my good mood",
+        "Sync my snack levels",
+        "Defrag my hunger"
+    };
+
+    public static string Next()
+    {
+        try
+        {
+            int i = Dice.Next(All.Length);
+            if (i == last) i = (i + 1) % All.Length;
+            last = i;
+            return All[i];
+        }
+        catch { return "Buy me a coffee"; }
+    }
+}
+
 class ModernMenuItem : ToolStripMenuItem
 {
     public ModernMenuItem(string text) : base(text) { }
@@ -1196,17 +1972,20 @@ class HeaderItem : ToolStripItem
     string sub = "";
     Color dot = UiTheme.Neutral;
     public bool Rule;           // thin line under the header
+    public bool LogoOutside;    // the renderer draws the logo in the menu's icon column
+    public Action Repaint;      // set when the row is drawn by ReadingsPanel instead of a menu
+    public int PreferredHeight { get { return UiTheme.S(54); } }
 
     public string Sub
     {
         get { return sub; }
-        set { value = value ?? ""; if (value != sub) { sub = value; Invalidate(); } }
+        set { value = value ?? ""; if (value != sub) { sub = value; Invalidate(); if (Repaint != null) Repaint(); } }
     }
 
     public Color Dot
     {
         get { return dot; }
-        set { if (value != dot) { dot = value; Invalidate(); } }
+        set { if (value != dot) { dot = value; Invalidate(); if (Owner != null) Owner.Invalidate(); if (Repaint != null) Repaint(); } }
     }
 
     public override bool CanSelect { get { return false; } }
@@ -1222,33 +2001,55 @@ class HeaderItem : ToolStripItem
         catch (Exception ex) { UiTheme.PaintFailed("header", ex); }
     }
 
-    void PaintHeader(PaintEventArgs e)
+    // One status dot with a soft ring around it. Drawn from simple shapes, so it scales cleanly.
+    public static void DrawLogo(Graphics g, Rectangle logo, Color dot)
     {
-        Graphics g = e.Graphics;
-        int w = Width, h = Height, pad = UiTheme.S(14), dotD = UiTheme.S(10);
+        SmoothingMode oldMode = g.SmoothingMode;
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        float d = logo.Width, core = d * 0.46f, ring = d * 0.80f;
+        float cx = logo.X + d / 2f, cy = logo.Y + logo.Height / 2f;
+        using (SolidBrush b = new SolidBrush(Color.FromArgb(UiTheme.Dark ? 64 : 52, dot)))
+            g.FillEllipse(b, cx - ring / 2f, cy - ring / 2f, ring, ring);
+        using (SolidBrush b = new SolidBrush(dot))
+            g.FillEllipse(b, cx - core / 2f, cy - core / 2f, core, core);
+        g.SmoothingMode = oldMode;
+    }
+
+    void PaintHeader(PaintEventArgs e) { PaintTo(e.Graphics, Width, Height, 0); }
+
+    // Draws the row w pixels wide and h high with its top edge at oy (so ReadingsPanel can stack rows without a transform).
+    public void PaintTo(Graphics g, int w, int h, int oy)
+    {
+        int pad = UiTheme.S(12), dotD = UiTheme.S(32);
         SmoothingMode old = g.SmoothingMode;
         g.SmoothingMode = SmoothingMode.AntiAlias;
-        using (SolidBrush b = new SolidBrush(dot)) g.FillEllipse(b, pad, (h - dotD) / 2, dotD, dotD);
+        if (!LogoOutside) DrawLogo(g, new Rectangle(pad, oy + (h - dotD) / 2, dotD, dotD), dot);
         g.SmoothingMode = old;
 
-        int tx = pad + dotD + UiTheme.S(10), tw = Math.Max(10, w - tx - pad);
+        int tx = LogoOutside ? 0 : pad + dotD + UiTheme.S(10), tw = Math.Max(10, w - tx - pad);
         TextFormatFlags f = TextFormatFlags.Left | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix;
         int th = UiTheme.FTitle.Height, sh = UiTheme.FSub.Height;
         if (sub.Length == 0)
         {
-            TextRenderer.DrawText(g, Text, UiTheme.FTitle, new Rectangle(tx, (h - th) / 2, tw, th), UiTheme.Text, f);
+            TextRenderer.DrawText(g, Text, UiTheme.FTitle, new Rectangle(tx, oy + (h - th) / 2, tw, th), UiTheme.Text, f);
         }
         else
         {
             int top = (h - (th + sh + UiTheme.S(1))) / 2;
-            TextRenderer.DrawText(g, Text, UiTheme.FTitle, new Rectangle(tx, top, tw, th), UiTheme.Text, f);
-            TextRenderer.DrawText(g, sub, UiTheme.FSub, new Rectangle(tx, top + th + UiTheme.S(1), tw, sh), UiTheme.Sub, f);
+            TextRenderer.DrawText(g, Text, UiTheme.FTitle, new Rectangle(tx, oy + top, tw, th), UiTheme.Text, f);
+            TextRenderer.DrawText(g, sub, UiTheme.FSub, new Rectangle(tx, oy + top + th + UiTheme.S(1), tw, sh), UiTheme.Sub, f);
         }
         if (Rule)
         {
-            using (Pen p = new Pen(UiTheme.Line)) g.DrawLine(p, UiTheme.S(10), h - 1, w - UiTheme.S(10), h - 1);
+            using (Pen p = new Pen(UiTheme.Line)) g.DrawLine(p, UiTheme.S(14), oy + h - 1, w - UiTheme.S(14), oy + h - 1);
         }
     }
+}
+
+// A panel that paints without flicker (the Settings and About pages scroll on a screen that is too small).
+class SmoothPanel : Panel
+{
+    public SmoothPanel() { DoubleBuffered = true; ResizeRedraw = true; }
 }
 
 // One reading in the left-click panel: label on the left, value on the right, and an optional thin bar underneath.
@@ -1259,13 +2060,17 @@ class StatItem : ToolStripItem
     float frac = -1f;
     Color barColor = UiTheme.Accent;
 
+    public int Tail;      // extra room under the row (used by the last one, so it does not touch the panel's edge)
+    public Action Repaint;      // set when the row is drawn by ReadingsPanel instead of a menu
+    public int PreferredHeight { get { return UiTheme.S(hasBar ? 44 : 32) + UiTheme.S(Tail); } }
+
     public StatItem(bool bar) { hasBar = bar; }
 
     public override bool CanSelect { get { return false; } }
 
     public override Size GetPreferredSize(Size constrainingSize)
     {
-        return new Size(UiTheme.S(256), UiTheme.S(hasBar ? 44 : 32));
+        return new Size(UiTheme.S(256), UiTheme.S(hasBar ? 44 : 32) + UiTheme.S(Tail));
     }
 
     // frac: 0..1 draws the bar, below 0 draws none. Repaints only when something changed.
@@ -1275,6 +2080,7 @@ class StatItem : ToolStripItem
         if (newLabel == label && newValue == value && newFrac == frac && newColor == barColor) return;
         label = newLabel; value = newValue; frac = newFrac; barColor = newColor;
         Invalidate();
+        if (Repaint != null) Repaint();
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -1283,12 +2089,15 @@ class StatItem : ToolStripItem
         catch (Exception ex) { UiTheme.PaintFailed("stat row", ex); }
     }
 
-    void PaintStat(PaintEventArgs e)
+    void PaintStat(PaintEventArgs e) { PaintTo(e.Graphics, Width, Height, 0); }
+
+    // Draws the row w pixels wide with its top edge at oy. Everything is measured from the row's own width, so the space
+    // left and right of the text and the bar is always the same.
+    public void PaintTo(Graphics g, int w, int fullH, int oy)
     {
-        Graphics g = e.Graphics;
-        int w = Width, h = Height, pad = UiTheme.S(14);
+        int h = fullH - UiTheme.S(Tail), pad = UiTheme.S(14);
         bool bar = hasBar;
-        int rowY = bar ? UiTheme.S(6) : 0, rowH = bar ? UiTheme.S(20) : h;
+        int rowY = oy + (bar ? UiTheme.S(6) : 0), rowH = bar ? UiTheme.S(20) : h;
         TextFormatFlags f = TextFormatFlags.NoPadding | TextFormatFlags.SingleLine | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix;
 
         int vw = TextRenderer.MeasureText(g, value, UiTheme.FValue, new Size(w, rowH), TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Width;
@@ -1301,7 +2110,7 @@ class StatItem : ToolStripItem
         {
             SmoothingMode old = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            Rectangle track = new Rectangle(pad, h - UiTheme.S(12), w - 2 * pad, UiTheme.S(4));
+            Rectangle track = new Rectangle(pad, oy + h - UiTheme.S(12), w - 2 * pad, UiTheme.S(4));
             using (GraphicsPath tp = UiTheme.Round(track, UiTheme.S(2)))
             using (SolidBrush tb = new SolidBrush(UiTheme.Track))
                 g.FillPath(tb, tp);
@@ -1319,6 +2128,83 @@ class StatItem : ToolStripItem
     }
 }
 
+// The left-click readings panel. It is one control that draws all its rows itself, at one fixed width, and the pop-up is
+// exactly as wide as this control plus its equal padding, so the space left and right is the same at every scaling.
+class ReadingsPanel : Control
+{
+    readonly HeaderItem head;
+    readonly StatItem[] rows;
+    bool showRows = true;
+
+    public ReadingsPanel(HeaderItem head, StatItem[] rows)
+    {
+        this.head = head;
+        this.rows = rows;
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        TabStop = false;
+        Action again = delegate { if (IsHandleCreated) Invalidate(); };
+        head.Repaint = again;
+        head.TextChanged += delegate { again(); };
+        foreach (StatItem r in rows) r.Repaint = again;
+        Size = GetPreferredSize(Size.Empty);
+    }
+
+    public void ShowRows(bool on)
+    {
+        if (on == showRows) return;
+        showRows = on;
+        Relayout();
+    }
+
+    public override Size GetPreferredSize(Size constrainingSize)
+    {
+        int h = head.PreferredHeight;
+        if (showRows) foreach (StatItem r in rows) h += r.PreferredHeight;
+        return new Size(UiTheme.S(256), h);
+    }
+
+    // The size is decided only here (GetPreferredSize). Whoever sets Width or Height (the pop-up's layout, a stretch, a leftover
+    // default size) gets the panel's own size back, so the rows can never be squeezed into a few pixels.
+    protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified)
+    {
+        if (head != null && rows != null)
+        {
+            Size want = GetPreferredSize(Size.Empty);
+            width = want.Width;
+            height = want.Height;
+        }
+        base.SetBoundsCore(x, y, width, height, specified);
+    }
+
+    // Called when the scaling or the rows change; the pop-up around it follows.
+    public void Relayout()
+    {
+        Size want = GetPreferredSize(Size.Empty);
+        if (Size != want) Size = want;
+        Invalidate();
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        try
+        {
+            Graphics g = e.Graphics;
+            g.Clear(UiTheme.Surface);
+            int y = 0, hh = head.PreferredHeight;
+            head.PaintTo(g, Width, hh, y);
+            y += hh;
+            if (!showRows) return;
+            foreach (StatItem r in rows)
+            {
+                int rh = r.PreferredHeight;
+                r.PaintTo(g, Width, rh, y);
+                y += rh;
+            }
+        }
+        catch (Exception ex) { UiTheme.PaintFailed("readings panel", ex); }
+    }
+}
+
 // Shared look for the app's dialogs: heading, text, a footer strip with flat buttons, dark/light to match Windows.
 // Picked = index of the button that was chosen, -1 when closed another way.
 class ModernDialog : Form
@@ -1329,20 +2215,22 @@ class ModernDialog : Form
     // def: the button Enter presses. cancel: the button Esc presses (-1 none).
     public ModernDialog(string title, string heading, string body, string[] buttons, int primary, int def, int cancel, bool danger)
     {
+        UiTheme.FitScreen();
         UiTheme.Refresh();
         Text = title;
         Font = UiTheme.FBody;
         AutoScaleMode = AutoScaleMode.None;
-        FormBorderStyle = FormBorderStyle.FixedDialog;
+        FormBorderStyle = FormBorderStyle.None;
         MaximizeBox = false;
         MinimizeBox = false;
         ShowInTaskbar = false;
-        StartPosition = FormStartPosition.CenterScreen;
+        StartPosition = FormStartPosition.Manual;
         TopMost = true;
         BackColor = UiTheme.DialogBg;
         ForeColor = UiTheme.Text;
-        HandleCreated += delegate { UiTheme.Polish(Handle, true); };
-        Shown += delegate { Activate(); };
+        Screen home = Screen.FromPoint(Cursor.Position);
+        HandleCreated += delegate { UiTheme.Polish(Handle, false); UiTheme.Outline(Handle); };
+        Shown += delegate { UiTheme.CenterOn(this, home); Activate(); };
 
         int pad = UiTheme.S(24), gap = UiTheme.S(8), btnH = UiTheme.S(32);
         TextFormatFlags mf = TextFormatFlags.NoPadding | TextFormatFlags.SingleLine;
@@ -1356,10 +2244,9 @@ class ModernDialog : Form
         int clientW = Math.Max(UiTheme.S(460), total + 2 * pad);
         int cw = clientW - 2 * pad;
 
-        TextFormatFlags wf = TextFormatFlags.NoPadding | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix;
-        int headH = TextRenderer.MeasureText(heading, UiTheme.FHead, new Size(cw, int.MaxValue), wf).Height + UiTheme.S(4);
-        int bodyH = TextRenderer.MeasureText(body, UiTheme.FBody, new Size(cw, int.MaxValue), wf).Height + UiTheme.S(6);
-        int footerH = UiTheme.S(68);
+        int headH = TextFit.Height(heading, UiTheme.FHead, cw - UiTheme.S(32)) + UiTheme.S(4);
+        int bodyH = TextFit.Height(body, UiTheme.FBody, cw) + UiTheme.S(6);
+        int footerH = UiTheme.S(64);
         int y = UiTheme.S(3) + UiTheme.S(22);
 
         Panel strip = new Panel();                      // thin colour strip at the top
@@ -1374,8 +2261,13 @@ class ModernDialog : Form
         head.ForeColor = UiTheme.Text;
         head.BackColor = UiTheme.DialogBg;
         head.Text = heading;
-        head.SetBounds(pad, y, cw, headH);
+        head.SetBounds(pad, y, cw - UiTheme.S(32), headH);
         Controls.Add(head);
+        UiTheme.Draggable(head, this);
+        UiTheme.Draggable(this, this);
+        Button closeX = UiTheme.CloseButton(this, UiTheme.DialogBg);
+        closeX.Location = new Point(clientW - UiTheme.S(42), UiTheme.S(14));
+        Controls.Add(closeX);
         y += headH + UiTheme.S(10);
 
         Label text = new Label();
@@ -1387,7 +2279,7 @@ class ModernDialog : Form
         text.Text = body;
         text.SetBounds(pad, y, cw, bodyH);
         Controls.Add(text);
-        y += bodyH + UiTheme.S(24);
+        y += bodyH + UiTheme.S(20);
 
         Panel footer = new Panel();
         footer.BackColor = UiTheme.Footer;
@@ -1399,32 +2291,12 @@ class ModernDialog : Form
         for (int i = buttons.Length - 1; i >= 0; i--)
         {
             x -= bw[i];
-            Button b = new Button();
             int index = i;
             bool red = danger && i == 0, accent = !danger && i == primary;
-            b.Text = buttons[i];
-            b.Font = UiTheme.FButton;
-            b.UseVisualStyleBackColor = false;
-            b.FlatStyle = FlatStyle.Flat;
-            b.Cursor = Cursors.Default;
-            if (red || accent)
-            {
-                b.BackColor = red ? UiTheme.Bad : UiTheme.Accent;
-                b.ForeColor = Color.White;
-                b.FlatAppearance.BorderSize = 0;
-                b.FlatAppearance.MouseOverBackColor = red ? UiTheme.BadHover : UiTheme.AccentHover;
-                b.FlatAppearance.MouseDownBackColor = red ? UiTheme.BadHover : UiTheme.AccentHover;
-            }
-            else
-            {
-                b.BackColor = UiTheme.Field;
-                b.ForeColor = UiTheme.Text;
-                b.FlatAppearance.BorderSize = 1;
-                b.FlatAppearance.BorderColor = UiTheme.Line;
-                b.FlatAppearance.MouseOverBackColor = UiTheme.FieldHover;
-                b.FlatAppearance.MouseDownBackColor = UiTheme.FieldHover;
-            }
-            b.SetBounds(x, (footerH - btnH) / 2, bw[i], btnH);
+            PillButton b = red ? UiTheme.Pill(buttons[i], bw[i], btnH, UiTheme.Bad, UiTheme.BadHover, Color.White, UiTheme.Footer)
+                : (accent ? UiTheme.Pill(buttons[i], bw[i], btnH, UiTheme.Accent, UiTheme.AccentHover, Color.White, UiTheme.Footer)
+                : UiTheme.Pill(buttons[i], bw[i], btnH, UiTheme.Field, UiTheme.FieldHover, UiTheme.Text, UiTheme.Footer));
+            b.Location = new Point(x, (footerH - btnH) / 2);
             b.Click += delegate { Picked = index; Close(); };
             footer.Controls.Add(b);
             made[i] = b;
@@ -1433,6 +2305,19 @@ class ModernDialog : Form
         if (def >= 0 && def < made.Length) { AcceptButton = made[def]; ActiveControl = made[def]; }
         if (cancel >= 0 && cancel < made.Length) CancelButton = made[cancel];
         ClientSize = new Size(clientW, y + footerH);
+        UiTheme.CenterOn(this, home);
+    }
+
+    protected override void WndProc(ref Message m)
+    {
+        if (UiTheme.KeepCentered(this, ref m)) return;
+        base.WndProc(ref m);
+    }
+
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (keyData == Keys.Escape) { Close(); return true; }
+        return base.ProcessCmdKey(ref msg, keyData);
     }
 }
 
@@ -1460,13 +2345,997 @@ class InspectorChoiceForm : ModernDialog
 
     public InspectorChoiceForm(string target, bool preferPreRelease)
         : base("NVIDIA Profile Inspector", "NVIDIA Profile Inspector was not found",
-            "It was not found next to eGPU Status.\n\n"
-            + "Download it from github.com/Orbmu2k/nvidiaProfileInspector and unpack it into:\n" + target + "\n\n"
-            + "Stable = the newest release GitHub marks as the latest.\n"
-            + "Pre-release = the newest build, which may be a test version.\n\n"
-            + "This app runs as administrator, so the downloaded program will too. Only continue if you trust that project.",
+            "It is a free tool for advanced driver settings, made by someone else. eGPU Status can download it for you and put it in its own folder.\n\n"
+            + "Stable is the safe choice. Pre-release is newer but may still have bugs.\n\n"
+            + "Only continue if you trust the project.",
             new string[] { "Stable", "Pre-release", "Open download page", "Cancel" },
-            preferPreRelease ? 1 : 0, preferPreRelease ? 1 : 0, 3, false) { }
+            preferPreRelease ? 1 : 0, 3, 3, false) { }
+}
+
+// The About page: a short intro and a few titled paragraphs in a card, with the project link in the footer.
+// Picked = 0 for "Project page", 1 or -1 for Close.
+static class TextFit
+{
+    // Height of a wrapped text, measured by a label itself so it always matches what the label draws.
+    public static int Height(string text, Font font, int width)
+    {
+        using (Label l = new Label())
+        {
+            l.AutoSize = false;
+            l.UseMnemonic = false;
+            l.Font = font;
+            l.Text = text;
+            return Math.Max(font.Height, l.GetPreferredSize(new Size(width, 0)).Height);
+        }
+    }
+}
+
+class AboutForm : Form
+{
+    public int Picked = -1;
+
+    public AboutForm(string title, string version, string intro, string[] heads, string[] texts)
+    {
+        UiTheme.FitScreen();
+        UiTheme.Refresh();
+        Color card = UiTheme.Dark ? Color.FromArgb(48, 49, 51) : Color.FromArgb(244, 245, 247);
+        Text = "About " + title;
+        Font = UiTheme.FBody;
+        AutoScaleMode = AutoScaleMode.None;
+        FormBorderStyle = FormBorderStyle.None;
+        MaximizeBox = false;
+        MinimizeBox = false;
+        ShowInTaskbar = false;
+        StartPosition = FormStartPosition.Manual;
+        TopMost = true;
+        BackColor = UiTheme.DialogBg;
+        ForeColor = UiTheme.Text;
+        Screen home = Screen.FromPoint(Cursor.Position);
+        HandleCreated += delegate { UiTheme.Polish(Handle, false); UiTheme.Outline(Handle); };
+        Shown += delegate { UiTheme.CenterOn(this, home); Activate(); };
+
+        int w = UiTheme.S(480), pad = UiTheme.S(20), inset = UiTheme.S(14), gap = UiTheme.S(3), vpad = UiTheme.S(12);
+        int cardW = w - 2 * pad, textW = cardW - 2 * inset, footerH = UiTheme.S(64);
+
+        Label t = Line(title, UiTheme.FHead, UiTheme.Text, UiTheme.DialogBg, pad, UiTheme.S(16), w - 2 * pad - UiTheme.S(40));
+        Label v = Line(version, UiTheme.FSub, UiTheme.Sub, UiTheme.DialogBg, pad, t.Bottom + UiTheme.S(1), w - 2 * pad - UiTheme.S(40));
+        Controls.Add(t);
+        Controls.Add(v);
+        UiTheme.Draggable(t, this);
+        UiTheme.Draggable(v, this);
+        UiTheme.Draggable(this, this);
+        Button x = UiTheme.CloseButton(this, UiTheme.DialogBg);
+        x.Location = new Point(w - UiTheme.S(42), UiTheme.S(14));
+        Controls.Add(x);
+
+        int top = v.Bottom + UiTheme.S(14);
+        int introH = TextFit.Height(intro, UiTheme.FBody, w - 2 * pad) + UiTheme.S(4);
+        Label lead = new Label();
+        lead.AutoSize = false;
+        lead.UseMnemonic = false;
+        lead.Font = UiTheme.FBody;
+        lead.ForeColor = UiTheme.Text;
+        lead.BackColor = UiTheme.DialogBg;
+        lead.Text = intro;
+        lead.SetBounds(pad, top, w - 2 * pad, introH);
+        Controls.Add(lead);
+        top = lead.Bottom + UiTheme.S(12);
+
+        // the card: each paragraph is a small bold title over its text, with a thin line between paragraphs
+        Panel body = new SmoothPanel();
+        body.BackColor = UiTheme.DialogBg;
+        List<Rectangle> rules = new List<Rectangle>();
+        int y = vpad / 2;
+        int cardTop = y;
+        for (int i = 0; i < heads.Length; i++)
+        {
+            if (i > 0) rules.Add(new Rectangle(pad + inset, y, textW, 1));
+            y += vpad;
+            int hh = UiTheme.FValue.Height + UiTheme.S(1);
+            int bh = TextFit.Height(texts[i], UiTheme.FBody, textW) + UiTheme.S(2);
+            Label hl = Line(heads[i], UiTheme.FValue, UiTheme.Text, card, pad + inset, y, textW);
+            Label tl = new Label();
+            tl.AutoSize = false;
+            tl.UseMnemonic = false;
+            tl.Font = UiTheme.FBody;
+            tl.ForeColor = UiTheme.Sub;
+            tl.BackColor = card;
+            tl.Text = texts[i];
+            tl.SetBounds(pad + inset, y + hh + gap, textW, bh);
+            body.Controls.Add(hl);
+            body.Controls.Add(tl);
+            y += hh + gap + bh + vpad;
+        }
+        Rectangle cardBox = new Rectangle(pad, cardTop, cardW, y - cardTop);
+        int contentH = y + vpad / 2;
+        body.Paint += delegate (object s, PaintEventArgs e)
+        {
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            e.Graphics.TranslateTransform(body.AutoScrollPosition.X, body.AutoScrollPosition.Y);
+            using (GraphicsPath p = UiTheme.Round(cardBox, UiTheme.S(10)))
+            using (SolidBrush b = new SolidBrush(card))
+                e.Graphics.FillPath(b, p);
+            Color rule = UiTheme.Dark ? Color.FromArgb(62, 63, 66) : Color.FromArgb(230, 232, 236);
+            using (SolidBrush rb = new SolidBrush(rule))
+                foreach (Rectangle r in rules) e.Graphics.FillRectangle(rb, r);
+        };
+
+        Rectangle area = Screen.FromPoint(Cursor.Position).WorkingArea;
+        int bodyH = Math.Min(contentH, area.Height - top - footerH - UiTheme.S(24));
+        body.SetBounds(0, top, w, bodyH);
+        if (bodyH < contentH) { body.AutoScrollMinSize = new Size(0, contentH); body.Scroll += delegate { body.Invalidate(); }; }
+        Controls.Add(body);
+
+        Panel footer = new Panel();
+        footer.BackColor = UiTheme.Footer;
+        footer.SetBounds(0, top + bodyH, w, footerH);
+        Controls.Add(footer);
+        int bh2 = UiTheme.S(32);
+        int closeW = UiTheme.S(88), linkW = Math.Max(UiTheme.S(110), TextRenderer.MeasureText("Project page", UiTheme.FButton) .Width + UiTheme.S(32));
+        PillButton close = UiTheme.Pill("Close", closeW, bh2, UiTheme.Field, UiTheme.FieldHover, UiTheme.Text, UiTheme.Footer);
+        PillButton link = UiTheme.Pill("Project page", linkW, bh2, UiTheme.Accent, UiTheme.AccentHover, Color.White, UiTheme.Footer);
+        close.Location = new Point(w - pad - closeW, (footerH - bh2) / 2);
+        link.Location = new Point(close.Left - UiTheme.S(8) - linkW, (footerH - bh2) / 2);
+        close.Click += delegate { Picked = 1; Close(); };
+        link.Click += delegate { Picked = 0; Close(); };
+        footer.Controls.Add(close);
+        footer.Controls.Add(link);
+        AcceptButton = close;
+        CancelButton = close;
+        ActiveControl = close;
+        ClientSize = new Size(w, top + bodyH + footerH);
+        UiTheme.CenterOn(this, home);
+    }
+
+    protected override void WndProc(ref Message m)
+    {
+        if (UiTheme.KeepCentered(this, ref m)) return;
+        base.WndProc(ref m);
+    }
+
+    static Label Line(string text, Font font, Color fore, Color back, int x, int top, int w)
+    {
+        Label l = new Label();
+        l.AutoSize = false;
+        l.UseMnemonic = false;
+        l.AutoEllipsis = true;
+        l.Font = font;
+        l.ForeColor = fore;
+        l.BackColor = back;
+        l.Text = text;
+        l.SetBounds(x, top, w, font.Height + UiTheme.S(1));
+        return l;
+    }
+
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (keyData == Keys.Escape) { Close(); return true; }
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
+}
+
+// The thank-you pop-up shown when the support item is clicked, and the hover text on that item. Like SupportLines it only picks
+// a string and never repeats one twice in a row. Every thank-you thanks the person for the click, not for a payment, and the body
+// always says plainly that ko-fi.com is opening and that giving is optional. Hover lines are picked when the menu opens and always
+// end with the plain note, so the tooltip stays honest. Source text stays ASCII: emoji are written as \u escapes.
+static class SupportThanks
+{
+    static readonly Random Dice = new Random();
+    static int lastHead = -1, lastBody = -1, lastTip = -1;
+
+    static readonly string[] Heads = new string[] {
+        "You clicked it! Legend!",
+        "Oh my gosh, you clicked!",
+        "Stop it, you're too kind!",
+        "Be still, my beating heart!",
+        "A click! A glorious click!",
+        "You just made my day!",
+        "Best click of the week!",
+        "I'm doing a happy dance!",
+        "You are officially awesome!",
+        "My heart just did a backflip!",
+        "Look at you being wonderful!",
+        "Thank you, thank you, thank you!",
+        "You click like a champion!",
+        "This calls for confetti!",
+        "Cue the confetti cannon!",
+        "You have excellent taste!",
+        "The dev is blushing right now",
+        "I may have teared up a little",
+        "Someone call the party planner!",
+        "That click had style!",
+        "You're a certified good human",
+        "Gold star for you!",
+        "Hall of fame click!",
+        "You make tiny apps feel big",
+        "Applause, applause, applause!",
+        "You, sir or madam, rock!",
+        "High five through the screen!",
+        "Virtual hug incoming!",
+        "You are a ray of sunshine!",
+        "Kindness detected. Wow!",
+        "Warm fuzzies delivered!",
+        "You're the plot twist I needed",
+        "Achievement unlocked: Kind soul",
+        "Level up! You're a good egg",
+        "Player two has entered!",
+        "Bonus points for you!",
+        "New high score in kindness!",
+        "Side quest complete: be nice",
+        "Critical hit of kindness!",
+        "You found the secret button!",
+        "Easter egg: you're lovely",
+        "Insert hug to continue",
+        "Loading gratitude... 100%",
+        "Gratitude buffer: full",
+        "Thank-you compiled, no errors",
+        "Zero bugs, one big thanks",
+        "Ping received. Heart pinged back",
+        "Hot-swapped straight into my heart",
+        "Safely ejecting... joy overflow",
+        "Thermals up, hearts warm",
+        "My fans are spinning for you",
+        "Clock speed: boosted by you",
+        "VRAM full of good vibes",
+        "Framerate of joy: unlimited",
+        "No lag in my thanks",
+        "Rendering a giant smile",
+        "Ray tracing a thank-you",
+        "Cache hit: you're awesome",
+        "Download complete: happiness",
+        "Update installed: more joy",
+        "Connection stable. Love strong",
+        "You plugged into my heart",
+        "External GPU, internal joy",
+        "Hot plug, hotter gratitude",
+        "Overclocked with happiness",
+        "Fan RPM: pure excitement",
+        "Bandwidth of thanks: maximum",
+        "That click had great latency",
+        "Kernel panic... from joy",
+        "Stack overflow of thank-yous",
+        "Syntax error: too much love",
+        "Merge conflict? None. Just love",
+        "Ship it! Ship the thanks!",
+        "Commit message: you rock",
+        "Pushed to main: my gratitude",
+        "Deployed: one grateful dev",
+        "Tests passed. You're awesome",
+        "Build succeeded. Heart too",
+        "All green. All thankful",
+        "Warm toast, served fresh!",
+        "This toast is for you!",
+        "Toast to your kindness!",
+        "Buttery thanks, fresh toast",
+        "You're the jam to my toast",
+        "Fresh out of the oven: thanks",
+        "Thanks, you absolute legend",
+        "Cheers, mate!",
+        "Cheers, my friend!",
+        "Bravo! Encore!",
+        "Muchas gracias, amigo!",
+        "Merci beaucoup!",
+        "Danke sch\u00F6n!",
+        "Grazie mille!",
+        "Arigato gozaimasu!",
+        "Obrigado, friend!",
+        "Salamat po!",
+        "Dank je wel!",
+        "Tack s\u00E5 mycket!",
+        "Dzi\u0119kuj\u0119 bardzo!",
+        "Terima kasih!",
+        "Shukran, shukran!",
+        "Gracias, compadre!",
+        "Xi\u00E8xie, friend!",
+        "Kamsahamnida!",
+        "Dhanyavaad, friend!",
+        "Takk, takk, takk!",
+        "Mahalo, friend!",
+        "Cheers, you absolute star!",
+        "Top-notch human spotted",
+        "Rare kind soul detected",
+        "A wild kind person appeared!",
+        "Not all heroes wear capes",
+        "Capes optional, you're a hero",
+        "You've got main-character energy",
+        "Okay, show-off, so generous!",
+        "You make small projects glow",
+        "Indie dev joy, unlocked by you",
+        "One small click for you",
+        "One giant leap for my morale",
+        "Houston, we have a smile",
+        "Mission accomplished: thanks",
+        "You're out of this world",
+        "Stellar choice, friend",
+        "You sparkle brighter than RGB",
+        "More colourful than RGB lights",
+        "You just lit up my RGB",
+        "My RGB turned heart-shaped",
+        "Your click is pure gold",
+        "Click of the century!",
+        "That was smooth, thank you",
+        "Smooth like butter. Thanks!",
+        "Sweet as pie, you are",
+        "Pancakes would be proud",
+        "My snack drawer salutes you",
+        "My mug salutes you",
+        "Coffee fairy approves",
+        "Tea fairy approves too",
+        "Cookie-level kindness",
+        "You're the sprinkles on my donut",
+        "You're the cherry on top",
+        "Extra cheese for you!",
+        "Taco-lly awesome of you!",
+        "You're one in a melon!",
+        "Olive you very much!",
+        "You're berry nice!",
+        "Thanks a latte!",
+        "Thanks a bunch, bunch of thanks",
+        "Thanks a million, really",
+        "Thanks a ton, friend",
+        "Thanks for stopping by!",
+        "Thanks for being you!",
+        "Thanks for the lovely click",
+        "Thanks for caring about tiny apps",
+        "Thanks for being kind",
+        "Thanks, truly and deeply",
+        "Wow, just wow. Thank you!",
+        "Whoa! A real person clicked!",
+        "It's not a drill: thanks!",
+        "Breaking news: you're great",
+        "Alert: awesomeness detected",
+        "Weather report: sunny with you",
+        "Forecast: 100% chance of thanks",
+        "Today's forecast: gratitude",
+        "Plot twist: you're amazing",
+        "Spoiler: you're the best",
+        "Fun fact: you're awesome",
+        "Fun fact: you made me smile",
+        "Roses are red, you're kind, thanks!",
+        "Violets are blue, thanks to you",
+        "Knock knock. Who's there? Joy!",
+        "Why so kind? We love it",
+        "Do you bake? You're a keeper",
+        "Did someone say kindness?",
+        "Is that a halo I see?",
+        "Hold on, wiping a happy tear",
+        "Sniff... onions? No, just joy",
+        "Happy dance mode: engaged",
+        "Victory lap, coming right up",
+        "Moonwalking across my desk",
+        "Doing cartwheels (virtually)",
+        "Pinky promise: I'll keep improving",
+        "I'll keep polishing this app",
+        "More updates, thanks to you",
+        "Fuel for the next feature",
+        "Features powered by kindness",
+        "Your kindness is my update",
+        "Great things start with a click",
+        "Little clicks, big hearts",
+        "Tiny click, huge smile",
+        "Small act, big warm feeling",
+        "Gentle high five, from afar",
+        "Fist bump, digital edition",
+        "Squeezing you in a pixel hug",
+        "A bear hug in 4K",
+        "Sending good vibes your way",
+        "Good vibes: sent and received",
+        "May your frame rates stay high",
+        "May your fans stay quiet",
+        "May your drivers never crash",
+        "May all your games run smooth",
+        "Go game on, you wonderful human",
+    };
+
+    static readonly string[] Bodies = new string[] {
+        "Opening ko-fi.com in your browser. Giving is optional, the smile is free.",
+        "Your browser is opening ko-fi.com. A kind thought counts just as much.",
+        "Taking you to ko-fi.com now. No pressure, only appreciation.",
+        "ko-fi.com is opening. Whatever you decide, thanks for stopping by.",
+        "Heading to ko-fi.com in your browser. Thanks for caring about small apps.",
+        "Opening ko-fi.com. Totally optional, and totally appreciated.",
+        "One click, one page: ko-fi.com is loading in your browser.",
+        "ko-fi.com is on its way. Enjoy the app, that already makes me happy.",
+        "Your browser is loading ko-fi.com. Thank you for the kindness.",
+        "Opening the tip jar at ko-fi.com. Looking is free, too.",
+        "Sending you to ko-fi.com. Thanks for making a small project feel seen.",
+        "ko-fi.com coming up. Using the app is already a great way to say hi.",
+        "Opening ko-fi.com. Every bit of support, big or small, is wonderful.",
+        "Your browser is opening ko-fi.com. Thanks for being here.",
+        "Loading ko-fi.com. Even just the click made my day.",
+        "Heading to ko-fi.com. Support is a gift, never a duty.",
+        "ko-fi.com is opening now. Thanks for giving this app a thought.",
+        "Opening ko-fi.com in your browser. You are the best part of this project.",
+        "Taking you to ko-fi.com. Thank you for being so kind.",
+        "ko-fi.com is opening. Hope your eGPU treats you well today.",
+        "Opening ko-fi.com. Thanks for supporting independent tools.",
+        "Loading ko-fi.com in your browser. Thanks for the good vibes.",
+        "Your page at ko-fi.com is opening. Thank you, really.",
+        "ko-fi.com coming right up. Thanks for being awesome.",
+    };
+
+    static readonly string[] Tips = new string[] {
+        "Psst. This button is 100% bug-free and 0% evil",
+        "Click me. I dare you. I double dare you",
+        "Pressing this may cause spontaneous happiness",
+        "Side effects: smiling, warm fuzzies, one very happy dev",
+        "This button has never bitten anyone. Probably",
+        "Free to hover, priceless to click",
+        "The dev's snack drawer is judging this tooltip",
+        "No pressure, but this button looks lonely",
+        "A tiny click for you, a giant leap for my snacks",
+        "Your click powers the next update",
+        "Warning: contains traces of gratitude",
+        "Hover achieved. Click for bonus points",
+        "You are one click away from being a legend",
+        "Fun fact: developers also run on snacks",
+        "Nobody has ever regretted clicking a friendly button",
+        "This button is powered by good vibes",
+        "Click for a surprise. It is a thank-you",
+        "Behind this button: one very grateful human",
+        "Make a developer do a happy dance",
+        "The button says: pick me, pick me",
+        "Totally optional. Totally appreciated",
+        "Be the hero this tiny app deserves",
+        "Click to unlock the secret thank-you screen",
+        "Your future self will thank you for clicking",
+        "A click a day keeps the bugs away",
+        "Cooler than your GPU on idle",
+        "Your eGPU is fed. How about its dev?",
+        "Your GPU has VRAM. Your dev has snacks. Fair?",
+        "Warning: may cause confetti",
+        "Press to receive a heartfelt thank-you",
+        "This is the good button. Trust me",
+        "One small click, one big smile",
+        "Go on, make my day. Make it a good one",
+        "I promise nothing explodes. Only gratitude",
+        "Hovering is nice. Clicking is nicer",
+        "Plot twist: clicking is really fun",
+        "Help keep this little app alive and kicking",
+        "Even tiny apps need a little love",
+        "Free app, optional love",
+        "Support indie tools. Be someone's favourite",
+        "The dev will remember this. Fondly",
+        "Click me and I'll say something nice",
+        "Not a trap. Pinky promise",
+        "Your click equals one very happy dev",
+        "The button is shy. Give it a nudge",
+        "A friendly nudge from a friendly tooltip",
+        "Hint: this is the fun button",
+        "Join the kind-hearted click club",
+        "Be a legend. It takes one click",
+        "Make a small app's day",
+        "Free hugs not included, but thank-yous are",
+    };
+
+    static readonly string[] Marks = new string[] {
+        "\uD83C\uDF89",
+        "\uD83E\uDD73",
+        "\uD83E\uDD29",
+        "\uD83D\uDE0D",
+        "\uD83E\uDD79",
+        "\uD83D\uDE4F",
+        "\uD83D\uDC96",
+        "\u2728",
+        "\uD83D\uDE80",
+        "\uD83C\uDF8A",
+        "\uD83E\uDD17",
+        "\uD83D\uDE0E",
+        "\uD83C\uDF1F",
+        "\uD83D\uDCAB",
+        "\uD83D\uDE4C",
+        "\uD83D\uDC4F",
+        "\uD83D\uDC8C",
+        "\uD83E\uDEF6",
+        "\uD83E\uDDE1",
+        "\uD83C\uDF40",
+        "\uD83D\uDD25",
+        "\uD83C\uDF88",
+        "\uD83C\uDFC6",
+        "\uD83C\uDF6A",
+        "\u2615",
+        "\uD83E\uDD70",
+    };
+
+    static string Pick(string[] all, ref int last)
+    {
+        int i = Dice.Next(all.Length);
+        if (i == last) i = (i + 1) % all.Length;
+        last = i;
+        return all[i];
+    }
+
+    // Two different emoji around a thank-you line.
+    public static string Head()
+    {
+        try
+        {
+            int a = Dice.Next(Marks.Length), b = (a + 1 + Dice.Next(Marks.Length - 1)) % Marks.Length;
+            return Marks[a] + " " + Pick(Heads, ref lastHead) + " " + Marks[b];
+        }
+        catch { return "Thank you!"; }
+    }
+
+    public static string Body()
+    {
+        try { return Pick(Bodies, ref lastBody); }
+        catch { return "Opening ko-fi.com in your browser. Giving is optional."; }
+    }
+
+    public static string Tip()
+    {
+        try { return Pick(Tips, ref lastTip) + "  (optional, opens ko-fi.com)"; }
+        catch { return "Optional. Opens ko-fi.com in your browser"; }
+    }
+}
+
+// ---- instant pop-up, drawn by the app itself (Windows queues and delays its own notifications).
+// Nothing exists while no pop-up is on screen: one window and one timer, both freed when it closes.
+// It never takes focus, so a game or an app keeps the keyboard and controller.
+class Toast : Form
+{
+    [DllImport("shell32.dll")] static extern int SHQueryUserNotificationState(out int state);
+
+    static Toast current;
+    readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
+    readonly string head, body;
+    readonly ToolTipIcon kind;
+    readonly Action action;
+    readonly Rectangle closeBox;
+
+    // True while a full-screen exclusive game or presentation mode hides normal windows.
+    static bool Covered()
+    {
+        try { int s; return SHQueryUserNotificationState(out s) == 0 && (s == 3 || s == 4); }
+        catch { return false; }
+    }
+
+    public static void Close_() { if (current != null) current.Close(); }
+
+    // False = could not be shown; the caller then uses a Windows notification instead.
+    public static bool Pop(int ms, string head, string body, ToolTipIcon kind, Action action)
+    {
+        try
+        {
+            if (Covered()) return false;
+            Close_();
+            current = new Toast(ms, head, body, kind, action);
+            current.Show();
+            return true;
+        }
+        catch (Exception ex) { UiTheme.PaintFailed("pop-up", ex); return false; }
+    }
+
+    Toast(int ms, string head, string body, ToolTipIcon kind, Action action)
+    {
+        UiTheme.FitScreen();
+        UiTheme.Refresh();
+        this.head = head; this.body = body; this.kind = kind; this.action = action;
+        FormBorderStyle = FormBorderStyle.None;
+        ShowInTaskbar = false;
+        StartPosition = FormStartPosition.Manual;
+        AutoScaleMode = AutoScaleMode.None;
+        DoubleBuffered = true;
+        BackColor = UiTheme.Surface;
+
+        int w = UiTheme.S(360), tw = w - UiTheme.S(96);
+        TextFormatFlags wf = TextFormatFlags.NoPadding | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix;
+        int hh = TextRenderer.MeasureText(head, UiTheme.FTitle, new Size(tw, int.MaxValue), wf).Height;
+        int bh = TextRenderer.MeasureText(body, UiTheme.FBody, new Size(tw, int.MaxValue), wf).Height;
+        int h = Math.Max(UiTheme.S(72), hh + bh + UiTheme.S(30));
+        Rectangle area = Screen.FromPoint(Cursor.Position).WorkingArea;
+        Bounds = new Rectangle(area.Right - w - UiTheme.S(16), area.Bottom - h - UiTheme.S(16), w, h);
+        closeBox = new Rectangle(w - UiTheme.S(34), UiTheme.S(8), UiTheme.S(26), UiTheme.S(26));
+        if (action != null) Cursor = Cursors.Hand;
+
+        timer.Interval = ms;
+        timer.Tick += delegate { Close(); };
+        timer.Start();
+        HandleCreated += delegate { UiTheme.Polish(Handle, false); };
+    }
+
+    protected override bool ShowWithoutActivation { get { return true; } }
+
+    protected override CreateParams CreateParams
+    {
+        get
+        {
+            CreateParams p = base.CreateParams;
+            p.ExStyle |= 0x08000000 | 0x00000080 | 0x00000008;      // no activate, not in Alt+Tab, on top
+            return p;
+        }
+    }
+
+    protected override void OnMouseEnter(EventArgs e) { timer.Stop(); base.OnMouseEnter(e); }          // stays while you read it
+    protected override void OnMouseLeave(EventArgs e) { timer.Start(); base.OnMouseLeave(e); }
+
+    protected override void OnMouseUp(MouseEventArgs e)
+    {
+        Action a = closeBox.Contains(e.Location) || e.Button != MouseButtons.Left ? null : action;
+        Close();
+        if (a != null) a();
+    }
+
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        timer.Dispose();
+        if (current == this) current = null;
+        base.OnFormClosed(e);
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        try
+        {
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            Color tint = kind == ToolTipIcon.Warning ? UiTheme.Warn : (kind == ToolTipIcon.Error ? UiTheme.Bad : UiTheme.Accent);
+            Rectangle ic = new Rectangle(UiTheme.S(16), (Height - UiTheme.S(32)) / 2, UiTheme.S(32), UiTheme.S(32));
+            using (SolidBrush b = new SolidBrush(Color.FromArgb(48, tint))) g.FillEllipse(b, ic);
+            TextFormatFlags mid = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding;
+            if (UiTheme.HasGlyphs)
+            {
+                TextRenderer.DrawText(g, kind == ToolTipIcon.Info ? "\uE946" : "\uE7BA", UiTheme.FGlyph, ic, tint, mid);
+                TextRenderer.DrawText(g, "\uE711", UiTheme.FGlyph, closeBox, UiTheme.Sub, mid);
+            }
+            else TextRenderer.DrawText(g, "x", UiTheme.FBody, closeBox, UiTheme.Sub, mid);
+            int tx = UiTheme.S(60), tw = Width - UiTheme.S(96);
+            TextFormatFlags wf = TextFormatFlags.NoPadding | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix;
+            int hh = TextRenderer.MeasureText(head, UiTheme.FTitle, new Size(tw, int.MaxValue), wf).Height;
+            int bh = TextRenderer.MeasureText(body, UiTheme.FBody, new Size(tw, int.MaxValue), wf).Height;
+            int y = (Height - hh - bh - UiTheme.S(3)) / 2;
+            TextRenderer.DrawText(g, head, UiTheme.FTitle, new Rectangle(tx, y, tw, hh), UiTheme.Text, wf);
+            TextRenderer.DrawText(g, body, UiTheme.FBody, new Rectangle(tx, y + hh + UiTheme.S(3), tw, bh), UiTheme.Sub, wf);
+            using (Pen p = new Pen(UiTheme.Line))
+            using (GraphicsPath edge = UiTheme.Round(new Rectangle(0, 0, Width - 1, Height - 1), UiTheme.S(8)))
+                g.DrawPath(p, edge);
+        }
+        catch (Exception ex) { UiTheme.PaintFailed("pop-up", ex); }
+    }
+}
+
+// A flat pill button painted by the app. Windows' own button drawing adds a border to the default button and a clipped
+// region has jagged edges; painting it here gives clean, anti-aliased edges and a hover colour, nothing else.
+class PillButton : Button
+{
+    readonly Color fill, hot, ink, under;
+    bool over, down;
+
+    public PillButton(Color fill, Color hot, Color ink, Color under)
+    {
+        this.fill = fill; this.hot = hot; this.ink = ink; this.under = under;
+        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        FlatStyle = FlatStyle.Flat;
+        UseVisualStyleBackColor = false;
+        Cursor = Cursors.Default;
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        Graphics g = e.Graphics;
+        g.Clear(under);
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        using (GraphicsPath p = UiTheme.RoundF(new RectangleF(0, 0, Width, Height), Height / 2f))
+        using (SolidBrush b = new SolidBrush(over || down ? hot : fill))
+            g.FillPath(b, p);
+        TextRenderer.DrawText(g, Text, Font, new Rectangle(0, 0, Width, Height), Enabled ? ink : UiTheme.Disabled,
+            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
+        if (Focused && ShowFocusCues)      // only after the keyboard was used
+            using (Pen pen = new Pen(Color.FromArgb(150, ink), 1.5f))
+            using (GraphicsPath p = UiTheme.RoundF(new RectangleF(2.5f, 2.5f, Width - 5f, Height - 5f), (Height - 5f) / 2f))
+                g.DrawPath(pen, p);
+    }
+
+    protected override void OnMouseEnter(EventArgs e) { over = true; Invalidate(); base.OnMouseEnter(e); }
+    protected override void OnMouseLeave(EventArgs e) { over = false; down = false; Invalidate(); base.OnMouseLeave(e); }
+    protected override void OnMouseDown(MouseEventArgs e) { down = true; Invalidate(); base.OnMouseDown(e); }
+    protected override void OnMouseUp(MouseEventArgs e) { down = false; Invalidate(); base.OnMouseUp(e); }
+    protected override void OnGotFocus(EventArgs e) { Invalidate(); base.OnGotFocus(e); }
+    protected override void OnLostFocus(EventArgs e) { Invalidate(); base.OnLostFocus(e); }
+    protected override void OnEnabledChanged(EventArgs e) { Invalidate(); base.OnEnabledChanged(e); }
+}
+
+// ---- on / off switch and segmented choice, drawn like SimpleLauncher's settings. They only paint when shown or changed. ----
+// Both are drawn from their own size with fractional coordinates, so the knob and the choices stay centred at any scaling.
+class Toggle : Control
+{
+    readonly Func<bool> on;
+
+    public Toggle(Func<bool> isOn)
+    {
+        on = isOn;
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.Selectable, true);
+        Size = new Size(UiTheme.S(44), UiTheme.S(24));
+        Cursor = Cursors.Hand;
+        AccessibleRole = AccessibleRole.CheckButton;
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        Graphics g = e.Graphics;
+        g.Clear(BackColor);
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        bool isOn = on();
+        Color off = UiTheme.Dark ? Color.FromArgb(100, 102, 106) : Color.FromArgb(182, 185, 190);
+        using (GraphicsPath p = UiTheme.RoundF(new RectangleF(0, 0, Width, Height), Height / 2f))
+        using (SolidBrush b = new SolidBrush(!Enabled ? UiTheme.Disabled : (isOn ? UiTheme.Accent : off)))
+            g.FillPath(b, p);
+        int m = UiTheme.S(3), d = Height - 2 * m;
+        float x = isOn ? Width - m - d : m;
+        using (SolidBrush b = new SolidBrush(Enabled ? Color.White : Color.FromArgb(236, 236, 236)))
+            g.FillEllipse(b, x, m, d, d);
+        if (Focused && ShowFocusCues)
+            using (Pen pen = new Pen(UiTheme.Text, 1.5f))
+            using (GraphicsPath p = UiTheme.RoundF(new RectangleF(1f, 1f, Width - 2f, Height - 2f), (Height - 2f) / 2f))
+                g.DrawPath(pen, p);
+    }
+
+    protected override void OnMouseDown(MouseEventArgs e) { Focus(); base.OnMouseDown(e); }
+    protected override void OnGotFocus(EventArgs e) { Invalidate(); base.OnGotFocus(e); }
+    protected override void OnLostFocus(EventArgs e) { Invalidate(); base.OnLostFocus(e); }
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        if (e.KeyCode == Keys.Space || e.KeyCode == Keys.Enter) { e.Handled = true; OnClick(EventArgs.Empty); }
+        base.OnKeyDown(e);
+    }
+}
+
+class Segments : Control
+{
+    readonly string[] keys, names;
+    readonly Func<string> get;
+    readonly Action<string> set;
+
+    public Segments(string[] keys, string[] names, Func<string> get, Action<string> set)
+    {
+        this.keys = keys; this.names = names; this.get = get; this.set = set;
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.Selectable, true);
+        Size = new Size(UiTheme.S(52) * keys.Length, UiTheme.S(30));
+        Cursor = Cursors.Hand;
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        Graphics g = e.Graphics;
+        g.Clear(BackColor);
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        using (GraphicsPath p = UiTheme.RoundF(new RectangleF(0, 0, Width, Height), Height / 2f))
+        using (SolidBrush b = new SolidBrush(UiTheme.Field))
+            g.FillPath(b, p);
+        int m = UiTheme.S(3);
+        float cell = (Width - 2f * m) / keys.Length;
+        string now = get();
+        for (int i = 0; i < keys.Length; i++)
+        {
+            RectangleF r = new RectangleF(m + i * cell, m, cell, Height - 2f * m);
+            bool sel = keys[i] == now;
+            if (sel)
+                using (GraphicsPath p = UiTheme.RoundF(r, r.Height / 2f))
+                using (SolidBrush b = new SolidBrush(UiTheme.Accent))
+                    g.FillPath(b, p);
+            TextRenderer.DrawText(g, names[i], UiTheme.FButton, Rectangle.Round(r), sel ? Color.White : UiTheme.Text,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
+        }
+        if (Focused && ShowFocusCues)
+            using (Pen pen = new Pen(UiTheme.Text, 1.5f))
+            using (GraphicsPath p = UiTheme.RoundF(new RectangleF(1f, 1f, Width - 2f, Height - 2f), (Height - 2f) / 2f))
+                g.DrawPath(pen, p);
+    }
+
+    void Pick(int i)
+    {
+        if (i < 0 || i >= keys.Length || keys[i] == get()) return;
+        set(keys[i]);
+        Invalidate();
+    }
+
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        Focus();
+        int m = UiTheme.S(3);
+        float cell = (Width - 2f * m) / keys.Length;
+        if (e.Button == MouseButtons.Left) Pick(Math.Max(0, Math.Min(keys.Length - 1, (int)((e.X - m) / cell))));
+        base.OnMouseDown(e);
+    }
+
+    protected override bool IsInputKey(Keys k) { return k == Keys.Left || k == Keys.Right || base.IsInputKey(k); }
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        int i = Array.IndexOf(keys, get());
+        if (e.KeyCode == Keys.Left) Pick(i - 1);
+        else if (e.KeyCode == Keys.Right) Pick(i + 1);
+        base.OnKeyDown(e);
+    }
+    protected override void OnGotFocus(EventArgs e) { Invalidate(); base.OnGotFocus(e); }
+    protected override void OnLostFocus(EventArgs e) { Invalidate(); base.OnLostFocus(e); }
+}
+
+// The Settings window: titled sections, each a rounded card of rows (name, one-line hint, control). Changes apply at once.
+class SettingsForm : Form
+{
+    readonly Panel body = new SmoothPanel();
+    readonly List<Rectangle> cards = new List<Rectangle>();
+    readonly List<Rectangle> rules = new List<Rectangle>();
+    readonly List<MethodInvoker> detach = new List<MethodInvoker>();
+    readonly Color card;
+    readonly int width;
+    int y, cardTop = -1;
+
+    public SettingsForm()
+    {
+        UiTheme.FitScreen();
+        UiTheme.Refresh();
+        card = UiTheme.Dark ? Color.FromArgb(48, 49, 51) : Color.FromArgb(244, 245, 247);
+        width = UiTheme.S(480);
+        Text = "eGPU Status settings";
+        Font = UiTheme.FBody;
+        AutoScaleMode = AutoScaleMode.None;
+        FormBorderStyle = FormBorderStyle.None;
+        StartPosition = FormStartPosition.Manual;
+        DoubleBuffered = true;
+        BackColor = UiTheme.DialogBg;
+        ForeColor = UiTheme.Text;
+        HandleCreated += delegate { UiTheme.Polish(Handle, false); UiTheme.Outline(Handle); };
+
+        Label title = Words("Settings", UiTheme.FHead, UiTheme.Text, UiTheme.DialogBg, UiTheme.S(20), UiTheme.S(12), width - UiTheme.S(80));
+        Label version = Words("eGPU Status " + AppInfo.Full, UiTheme.FSub, UiTheme.Sub, UiTheme.DialogBg, UiTheme.S(20), title.Bottom, width - UiTheme.S(80));
+        Controls.Add(title);
+        Controls.Add(version);
+        UiTheme.Draggable(title, this);
+        UiTheme.Draggable(version, this);
+        UiTheme.Draggable(this, this);
+        Button x = UiTheme.CloseButton(this, UiTheme.DialogBg);
+        x.Location = new Point(width - UiTheme.S(42), UiTheme.S(14));
+        Controls.Add(x);
+
+        body.BackColor = UiTheme.DialogBg;
+        body.Paint += delegate (object s, PaintEventArgs e)
+        {
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            e.Graphics.TranslateTransform(body.AutoScrollPosition.X, body.AutoScrollPosition.Y);
+            foreach (Rectangle r in cards)
+                using (GraphicsPath p = UiTheme.Round(r, UiTheme.S(10)))
+                using (SolidBrush b = new SolidBrush(card))
+                    e.Graphics.FillPath(b, p);
+            Color rule = UiTheme.Dark ? Color.FromArgb(62, 63, 66) : Color.FromArgb(230, 232, 236);
+            using (SolidBrush rb = new SolidBrush(rule))
+                foreach (Rectangle r in rules) e.Graphics.FillRectangle(rb, r);
+        };
+    }
+
+    static Label Words(string text, Font font, Color fore, Color back, int x, int top, int w)
+    {
+        Label l = new Label();
+        l.AutoSize = false;
+        l.UseMnemonic = false;
+        l.AutoEllipsis = true;
+        l.Font = font;
+        l.ForeColor = fore;
+        l.BackColor = back;
+        l.Text = text;
+        l.SetBounds(x, top, w, font.Height + UiTheme.S(1));
+        return l;
+    }
+
+    void EndCard()
+    {
+        if (cardTop < 0) return;
+        cards.Add(new Rectangle(UiTheme.S(20), cardTop, width - UiTheme.S(40), y - cardTop));
+        cardTop = -1;
+    }
+
+    public void Section(string name)
+    {
+        EndCard();
+        y += UiTheme.S(8);
+        body.Controls.Add(Words(name, UiTheme.FSub, UiTheme.Sub, UiTheme.DialogBg, UiTheme.S(20), y, width - UiTheme.S(40)));
+        y += UiTheme.S(22);
+        cardTop = y;
+    }
+
+    Label Row(string name, string hint, Control control)
+    {
+        int h = UiTheme.S(52), left = UiTheme.S(34), right = width - UiTheme.S(34);
+        if (y > cardTop) rules.Add(new Rectangle(left, y, right - left, 1));      // thin line between rows of a card
+        control.Location = new Point(right - control.Width, y + (h - control.Height) / 2);
+        control.AccessibleName = name;
+        int w = control.Left - left - UiTheme.S(10);
+        int top = y + (h - (UiTheme.FValue.Height + UiTheme.FSub.Height + UiTheme.S(3))) / 2;
+        Label n = Words(name, UiTheme.FValue, UiTheme.Text, card, left, top, w);
+        Label s = Words(hint, UiTheme.FSub, UiTheme.Sub, card, left, n.Bottom + UiTheme.S(1), w);
+        body.Controls.Add(n);
+        body.Controls.Add(s);
+        body.Controls.Add(control);
+        y += h;
+        return s;
+    }
+
+    // item: the menu item that owns the switch. fix: when available, a "Fix" button is shown beside the switch.
+    public void Switch(string name, Func<string> hint, ToolStripMenuItem item, ToolStripMenuItem fix)
+    {
+        Toggle t = new Toggle(delegate { return item.Checked; });
+        t.BackColor = card;
+        int rowTop = y;
+        Label sub = Row(name, hint(), t);
+        t.Enabled = item.Enabled;
+        t.Click += delegate { item.PerformClick(); };
+        Button repair = null;
+        if (fix != null)
+        {
+            repair = UiTheme.Pill("Fix", UiTheme.S(56), UiTheme.S(28), UiTheme.Accent, UiTheme.AccentHover, Color.White, card);
+            repair.Location = new Point(t.Left - repair.Width - UiTheme.S(8), rowTop + (UiTheme.S(52) - repair.Height) / 2);
+            repair.Visible = fix.Available;
+            sub.Width = repair.Left - sub.Left - UiTheme.S(8);
+            repair.Click += delegate { fix.PerformClick(); };
+            body.Controls.Add(repair);
+            repair.BringToFront();      // above the row's text
+        }
+        EventHandler sync = delegate
+        {
+            t.Enabled = item.Enabled;
+            t.Invalidate();
+            sub.Text = hint();
+            if (repair != null) repair.Visible = fix.Available;
+        };
+        item.CheckedChanged += sync;
+        item.EnabledChanged += sync;
+        if (fix != null) fix.AvailableChanged += sync;
+        detach.Add(delegate
+        {
+            item.CheckedChanged -= sync;
+            item.EnabledChanged -= sync;
+            if (fix != null) fix.AvailableChanged -= sync;
+        });
+    }
+
+    public void Choice(string name, string hint, string[] keys, string[] names, Func<string> get, Action<string> set)
+    {
+        Segments s = new Segments(keys, names, get, set);
+        s.BackColor = card;
+        Row(name, hint, s);
+    }
+
+    public void Action(string name, string hint, string button, MethodInvoker run)
+    {
+        Button b = UiTheme.Pill(button, UiTheme.S(76), UiTheme.S(30), UiTheme.Field, UiTheme.FieldHover, UiTheme.Text, card);
+        b.Click += delegate { run(); };
+        Row(name, hint, b);
+    }
+
+    // Sizes and centres the window; scrolls on a screen too small to hold every row.
+    public void Finish()
+    {
+        EndCard();
+        y += UiTheme.S(16);
+        Rectangle area = Screen.FromPoint(Cursor.Position).WorkingArea;
+        int top = UiTheme.S(60), h = Math.Min(y, area.Height - top - UiTheme.S(16));
+        body.SetBounds(0, top, width, h);
+        if (h < y) { body.AutoScrollMinSize = new Size(0, y); body.Scroll += delegate { body.Invalidate(); }; }
+        Controls.Add(body);
+        ClientSize = new Size(width, top + h);
+        Screen home = Screen.FromPoint(Cursor.Position);
+        UiTheme.CenterOn(this, home);
+        Shown += delegate { UiTheme.CenterOn(this, home); };
+    }
+
+    protected override void WndProc(ref Message m)
+    {
+        if (UiTheme.KeepCentered(this, ref m)) return;
+        base.WndProc(ref m);
+    }
+
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (keyData == Keys.Escape) { Close(); return true; }
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
+
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        foreach (MethodInvoker d in detach) d();
+        detach.Clear();
+        base.OnFormClosed(e);
+    }
 }
 
 // Hidden window that receives Windows' "the device list changed" broadcast (plug, unplug, wake from sleep).
@@ -1771,10 +3640,19 @@ class TrayApp : ApplicationContext
     readonly StatItem sTemp = new StatItem(true), sFan = new StatItem(true), sLoad = new StatItem(true),
         sPower = new StatItem(false), sVram = new StatItem(true);
     readonly ContextMenuStrip statsMenu = new ContextMenuStrip();
+    ToolStripMenuItem rebarItem;
+    volatile string rebarState = "";      // "", "off", "default", "on", "mixed" or "unsupported" (the driver has no such setting), as last read from the driver
+    volatile bool rebarBusy;
+    string rebarErrLogged = "";      // the last "state not read" reason written to the log, so the same reason is not repeated on every menu open
+    volatile bool rebarChanging;      // a change (not just a read) is running: the item shows \"Working\" and is greyed out
+    int keepOpenStamp = -100000;      // Environment.TickCount of the last click on Game Mode / Resizable BAR (see menu.Closing)
+    volatile bool rebarGpu;      // the connected eGPU is a model that can use Resizable BAR (see RebarCapable)
+    ReadingsPanel statsPanel;
+    ToolStripControlHost statsHost;
     readonly ContextMenuStrip gpuChoiceMenu = new ContextMenuStrip();      // the "which GPU for this app" pop-up (opens on click, so there is no hover race)
     string lastTip = "";
-    readonly ToolStripMenuItem refreshItem = new ModernMenuItem("Refresh (scan for hardware changes)");
-    readonly ToolStripMenuItem ejectItem = new ModernMenuItem("Eject eGPU...");
+    readonly ToolStripMenuItem refreshItem = new ModernMenuItem("Refresh");
+    readonly ToolStripMenuItem ejectItem = new ModernMenuItem("Eject eGPU");
     readonly ToolStripMenuItem logItem = new ModernMenuItem("Open log");
     readonly ToolStripMenuItem inspectorItem = new ModernMenuItem("NVIDIA Profile Inspector");
     readonly ToolStripMenuItem programsItem = new ModernMenuItem("Apps and GPU");
@@ -1822,9 +3700,7 @@ class TrayApp : ApplicationContext
     // Update speeds (seconds). Picked in the tray menu, saved next to the exe, and they win over config.ini.
     volatile int pollSeconds, idlePollSeconds;
     static readonly string[] SpeedKeys = { "2", "5", "15" };
-    static readonly string[] SpeedNames = { "Fast (2 s)", "Normal (5 s)", "Slow (15 s)" };
     static readonly string[] IdleKeys = { "2", "5", "15", "60" };      // plug-in is detected instantly, so slow safety-net checks are fine
-    static readonly string[] IdleNames = { "Fast (2 s)", "Normal (5 s)", "Slow (15 s)", "Very slow (60 s)" };
 
     public TrayApp()
     {
@@ -1836,7 +3712,17 @@ class TrayApp : ApplicationContext
 
         ToolStripManager.Renderer = new ModernRenderer();      // flat, rounded pop-up menus (drawn only while a menu is open)
         sTitle.Rule = true;
-        refreshItem.Click += delegate { RefreshNow(); };
+        sVram.Tail = 6;
+        if (!IsAdmin())
+        {
+            refreshItem.Text = "Refresh (needs administrator)";
+            refreshItem.ToolTipText = "Windows only lets administrators scan for hardware changes. Click to be asked about restarting as administrator, or turn on Always run as administrator in Settings. The readings keep updating either way";
+        }
+        refreshItem.Click += delegate
+        {
+            if (IsAdmin()) RefreshNow();
+            else if (!AskForAdmin("Refresh scans for hardware changes, and Windows only lets administrators do that.")) wake.Set();      // still re-read the status
+        };
         ejectItem.Click += delegate { OnEject(); };
         logItem.Click += delegate { OpenLog(); };
         inspectorItem.Click += delegate { OpenProfileInspector(); };
@@ -1854,6 +3740,7 @@ class TrayApp : ApplicationContext
         startupItem.Click += delegate
         {
             bool want = !startupItem.Checked;
+            if (!IsAdmin() && AskForAdmin("As administrator, eGPU Status can start with Windows with full rights and no permission prompt. Not now keeps the current rights. After a restart, choose Start with Windows again.")) return;
             startupItem.Enabled = false;
             ThreadPool.QueueUserWorkItem(delegate
             {
@@ -1866,39 +3753,182 @@ class TrayApp : ApplicationContext
                     {
                         startupItem.Checked = on;
                         startupItem.Enabled = true;
-                        if (msg != null) tray.ShowBalloonTip(8000, "Start with Windows", msg, ToolTipIcon.Warning);
+                        if (msg != null) Notify(8000, "Start with Windows", msg, ToolTipIcon.Warning);
                     }));
                 }
                 catch { }
             });
         };
+        ToolStripMenuItem alwaysItem = new ModernMenuItem("Always run as administrator");
+        alwaysItem.Checked = File.Exists(AdminFlag);
+        alwaysItem.Click += delegate
+        {
+            if (alwaysItem.Checked)
+            {
+                SaveAlways(false);
+                alwaysItem.Checked = false;
+                ThreadPool.QueueUserWorkItem(delegate { string o; if (RunSchtasks("/Delete /TN \"" + AdminTask + "\" /F", out o) != 0) Log("Could not remove the administrator task: " + o); });
+            }
+            else if (IsAdmin())
+            {
+                SaveAlways(true);
+                alwaysItem.Checked = true;
+                ThreadPool.QueueUserWorkItem(delegate { string err = CreateTask(true, AdminTask, false, "--elevated"); if (err != null) Log("Could not create the administrator task: " + err); });
+            }
+            else AskForAdmin("To always open as administrator, eGPU Status has to set that up once with administrator rights.");
+        };
+        if (IsAdmin() && File.Exists(AdminFlag))      // create it, or repair it after the folder moved
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                if (AdminTaskReady()) return;
+                string err = CreateTask(true, AdminTask, false, "--elevated");
+                Log(err == null ? "Always run as administrator is set up." : "Could not create the administrator task: " + err);
+            });
+        ToolStripMenuItem fixItem = new ModernMenuItem("Fix Start with Windows");
+        fixItem.Tag = new Glyph("\uE90F");
+        fixItem.Available = false;
+        fixItem.Click += delegate
+        {
+            if (!IsAdmin()) { AskForAdmin("Fixing Start with Windows needs administrator rights, because the startup task runs elevated. After the restart, choose Fix Start with Windows again."); return; }
+            fixItem.Available = false;
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                string msg = SetStartup(true);
+                Log("Start with Windows repaired" + (msg != null ? " with a problem: " + msg : "") + ".");
+                try { sync.BeginInvoke(new MethodInvoker(delegate { startupItem.Checked = true; Notify(5000, "Start with Windows", msg ?? "Fixed. It now starts this copy.", ToolTipIcon.Info); })); } catch { }
+            });
+        };
+        ThreadPool.QueueUserWorkItem(delegate
+        {
+            string xml;
+            if (RunSchtasks("/Query /TN \"" + TaskName + "\" /XML", out xml) != 0 || PointsHere(xml)) return;
+            try { sync.BeginInvoke(new MethodInvoker(delegate { fixItem.Available = true; })); } catch { }
+        });
         ToolStripMenuItem exit = new ModernMenuItem("Exit");
         exit.Click += delegate { Quit(); };
-
-        ToolStripMenuItem speedMenu = new ModernMenuItem("Update speed");
-        speedMenu.DropDownItems.Add(ChoiceMenu("Status Report", SpeedKeys, SpeedNames,
-            delegate () { return pollSeconds.ToString(); }, delegate (string k) { SetPollSeconds(k, false); }));
-        speedMenu.DropDownItems.Add(ChoiceMenu("Connection Check", IdleKeys, IdleNames,
-            delegate () { return idlePollSeconds.ToString(); }, delegate (string k) { SetPollSeconds(k, true); }));
 
         ContextMenuStrip menu = new ContextMenuStrip();
         refreshItem.Tag = new Glyph("\uE72C");
         ejectItem.Tag = new Glyph("\uE74A");
         inspectorItem.Tag = new Glyph("\uE713");
         programsItem.Tag = new Glyph("\uE71D");
-        speedMenu.Tag = new Glyph("\uE916");
         logItem.Tag = new Glyph("\uE8A5");
         exit.Tag = new Glyph("\uE711");
+        title.LogoOutside = true;
+        ToolStripMenuItem updateItem = new ModernMenuItem("Check for updates  \u00B7  v" + AppInfo.Version);
+        updateItem.Tag = new Glyph("\uE895");
+        ToolStripMenuItem coffeeItem = new ModernMenuItem("Buy me a coffee");
+        coffeeItem.Tag = new Glyph("\uEB51");
+        coffeeItem.ToolTipText = "Optional. Opens ko-fi.com in your browser";
+        coffeeItem.Click += delegate
+        {
+            try { Notify(7000, SupportThanks.Head(), SupportThanks.Body(), ToolTipIcon.Info); }      // a grateful pop-up, drawn by the app
+            catch (Exception ex) { Log("Thank-you pop-up failed: " + ex.Message); }
+            OpenWeb(Updater.Support);
+        };
+        menu.Opening += delegate { coffeeItem.Text = SupportLines.Next(); coffeeItem.ToolTipText = SupportThanks.Tip(); };      // a fresh line and hover text every time the menu opens
+        string noAuto = Path.Combine(exeDir, "noautoupdate.txt");
+        ToolStripMenuItem autoItem = new ModernMenuItem("Check for updates daily");
+        autoItem.Checked = !File.Exists(noAuto);
+        autoItem.Click += delegate
+        {
+            try { if (autoItem.Checked) File.WriteAllText(noAuto, "1"); else File.Delete(noAuto); autoItem.Checked = !autoItem.Checked; }
+            catch (Exception ex) { Log("Could not save the update setting: " + ex.Message); }
+        };
+        SetupUpdates(updateItem, noAuto);
+        ToolStripMenuItem settingsItem = new ModernMenuItem("Settings");
+        settingsItem.Tag = new Glyph("\uE713");
+        fixItem.AvailableChanged += delegate { settingsItem.Text = fixItem.Available ? "Settings  \u00B7  1 to fix" : "Settings"; };
+        settingsItem.Click += delegate { ShowSettings(startupItem, fixItem, alwaysItem, autoItem); };
+        inspectorItem.Tag = new Glyph("\uE9E9");
+        inspectorItem.ToolTipText = "Optional separate tool to look at or change NVIDIA driver settings. The two items above do not need it";
+        ToolStripMenuItem gameItem = new ModernMenuItem("Game Mode");      // Windows' own Game Mode setting (current user, no administrator rights needed)
+        gameItem.Tag = new Glyph("\uE7FC");
+        gameItem.ToolTipText = "Windows' own Game Mode setting (Settings > Gaming > Game Mode). Click to switch it";
+        const string gameKey = @"Software\Microsoft\GameBar";
+        Func<bool> gameOn = delegate
+        {
+            try
+            {
+                using (RegistryKey k = Registry.CurrentUser.OpenSubKey(gameKey))
+                {
+                    object v = k == null ? null : k.GetValue("AutoGameModeEnabled");
+                    return !(v is int) || (int)v != 0;      // Windows has it on unless the value says 0
+                }
+            }
+            catch { return true; }
+        };
+        MethodInvoker gameText = delegate { gameItem.Text = "Game Mode  \u00B7  " + (gameOn() ? "On" : "Off"); };
+        gameText();
+        gameItem.Click += delegate
+        {
+            keepOpenStamp = Environment.TickCount;      // the menu stays open so the change can be watched
+            bool target = !gameOn();
+            bool wrote = false;
+            try
+            {
+                using (RegistryKey k = Registry.CurrentUser.CreateSubKey(gameKey))
+                {
+                    k.SetValue("AutoGameModeEnabled", target ? 1 : 0, RegistryValueKind.DWord);
+                    if (target) k.SetValue("AllowAutoGameMode", 1, RegistryValueKind.DWord);
+                }
+                wrote = true;
+            }
+            catch (Exception ex)
+            {
+                Log("Could not change Game Mode: " + ex.Message);
+                Notify(6000, "Game Mode", "It could not be changed. Details are in the log.", ToolTipIcon.Warning);
+            }
+            if (wrote)
+            {
+                bool now = gameOn();      // read back: the menu shows what Windows holds, not what was asked for
+                if (now == target) Log("Game Mode turned " + (target ? "on" : "off") + ".");
+                else
+                {
+                    Log("Game Mode: asked for " + (target ? "on" : "off") + " but Windows reports " + (now ? "on" : "off") + ".");
+                    Notify(6000, "Game Mode", "Windows did not keep the change (a policy may control it). The menu shows the real state.", ToolTipIcon.Warning);
+                }
+            }
+            gameText();
+        };
+        menu.Opening += delegate { gameText(); RebarRefresh(); };      // read when the menu opens; nothing is polled
+        rebarItem = new ModernMenuItem("Resizable BAR");
+        rebarItem.Tag = new Glyph("\uE772");
+        rebarItem.ToolTipText = "Turns Resizable BAR off for all games in the NVIDIA driver, or back to NVIDIA's own setting. Needs administrator. Games read it when they start. The BIOS is not changed";
+        rebarItem.Click += delegate { keepOpenStamp = Environment.TickCount; RebarToggle(); };
+        RebarRefresh();
+        // Clicking Game Mode or Resizable BAR keeps the menu open. Every other item, Esc and a click elsewhere close it as usual.
+        // The item under the pointer is checked as well as the click time, so this does not depend on which event Windows raises first.
+        menu.Closing += delegate(object cs, ToolStripDropDownClosingEventArgs ce)
+        {
+            if (ce.CloseReason != ToolStripDropDownCloseReason.ItemClicked) return;
+            bool recent = unchecked(Environment.TickCount - keepOpenStamp) < 600;
+            ToolStripItem hit = null;
+            try { hit = menu.GetItemAt(menu.PointToClient(Cursor.Position)); } catch { }
+            if (recent || hit == gameItem || hit == rebarItem) ce.Cancel = true;
+        };
         menu.Items.AddRange(new ToolStripItem[] { title,
-            UiTheme.Sep(), refreshItem, ejectItem, UiTheme.Sep(), inspectorItem, programsItem, speedMenu, logItem, UiTheme.Sep(), startupItem, exit,
-            UiTheme.Sep(), DisabledItem("Version " + AppInfo.Version + " (" + AppInfo.Channel + ")") });      // dim, not clickable
+            UiTheme.Sep(), ejectItem, refreshItem, UiTheme.Sep(), programsItem, UiTheme.Sep(), gameItem, rebarItem, inspectorItem, UiTheme.Sep(), settingsItem,
+            UiTheme.Sep(), updateItem, coffeeItem, UiTheme.Sep(), exit });
         UiTheme.StyleDropDown(menu);
         UiTheme.Style(menu.Items);
-        menu.Opening += delegate { UiTheme.Refresh(); wake.Set(); };      // right-click always shows fresh numbers (and follows Windows' light/dark setting)
+        UiTheme.Rescaled = delegate
+        {
+            foreach (ContextMenuStrip c in new ContextMenuStrip[] { menu, statsMenu, gpuChoiceMenu }) UiTheme.Rescale(c);
+        };
+        menu.Opening += delegate { UiTheme.FitScreen(); UiTheme.Refresh(); wake.Set(); };      // right-click always shows fresh numbers (and follows Windows' light/dark setting)
         tray.ContextMenuStrip = menu;
-        statsMenu.Items.AddRange(new ToolStripItem[] { sTitle, sTemp, sFan, sLoad, sPower, sVram });
+        statsPanel = new ReadingsPanel(sTitle, new StatItem[] { sTemp, sFan, sLoad, sPower, sVram });
+        statsHost = new ToolStripControlHost(statsPanel);
+        statsHost.AutoSize = false;
+        statsHost.Margin = Padding.Empty;
+        statsHost.Padding = Padding.Empty;
+        statsHost.Size = statsPanel.Size;
+        statsMenu.Items.Add(statsHost);
+        statsMenu.AutoSize = false;      // the size is set (and pinned) by SizeStatsMenu, so Windows cannot add or take room on one side
         UiTheme.StyleDropDown(statsMenu, false);
         UiTheme.StyleDropDown(gpuChoiceMenu);
+        UiTheme.Rescaled();
         ThreadPool.QueueUserWorkItem(delegate       // read once, in the background: nothing is polled
         {
             string hostText = "";
@@ -1906,7 +3936,12 @@ class TrayApp : ApplicationContext
             if (hostText.Length == 0) return;
             try { sync.BeginInvoke(new MethodInvoker(delegate { sTitle.Sub = hostText; })); } catch { }
         });
-        statsMenu.Opening += delegate { UiTheme.Refresh(); wake.Set(); };      // the panel opens with fresh numbers too
+        statsMenu.Opening += delegate
+        {
+            UiTheme.FitScreen(); UiTheme.Refresh(); wake.Set();
+            try { SizeStatsMenu(); } catch (Exception ex) { UiTheme.PaintFailed("readings panel size", ex); }
+        };      // the panel opens with fresh numbers too
+        statsMenu.Opened += delegate { try { if (statsMenu.Width != statsPanel.Width + statsMenu.Padding.Horizontal) SizeStatsMenu(); } catch { } };      // safety net: re-pin if anything changed the size while opening
         tray.MouseUp += delegate (object sender, MouseEventArgs args) { if (args.Button == MouseButtons.Left) ShowStats(); };
         ShowNotConnected("Starting...");
         tray.Visible = true;
@@ -1933,6 +3968,7 @@ class TrayApp : ApplicationContext
     // ---- instant detection ----
     void OnDeviceChange()
     {
+        CheckUnplugged();
         devChanged = true;
         if (!wasPresent) fastRetries = 3;      // a plugged-in eGPU needs a few seconds before its driver answers
         wake.Set();
@@ -1975,7 +4011,8 @@ class TrayApp : ApplicationContext
             {
                 try
                 {
-                    if (scanRequested) { scanRequested = false; RescanHardware(); }
+                    bool scanned = false;
+                    if (scanRequested) { scanRequested = false; scanned = RescanHardware(); }
                     Reading r = Probe.Read();
                     // After a replug the reader's driver connection can report wrong video memory (stuck at "full"). Once the
                     // card has had a few seconds to settle, the reader is restarted one time so it opens a fresh connection.
@@ -1994,7 +4031,16 @@ class TrayApp : ApplicationContext
                     r.Held = !r.Present && r.Error.Length == 0 && Eject.IsStopped(knownGpuId);
                     latest = r;
                     LogChanges(r);
-                    sync.BeginInvoke(new MethodInvoker(delegate { Show(r); }));
+                    sync.BeginInvoke(new MethodInvoker(delegate
+                    {
+                        bool wasGone = link == Link.Gone;
+                        Show(r);
+                        if (scanned && !(wasGone && r.Present))      // a new connection already has its own pop-up
+                            Notify(5000, "Scan finished", r.Present ? r.Name + " is connected."
+                                : r.Held ? "The eGPU is still ejected. Unplug and replug it to use it again."
+                                : r.Error.Length > 0 ? r.Error
+                                : "No eGPU found. Check the cable and the eGPU's power.", r.Present ? ToolTipIcon.Info : ToolTipIcon.Warning);
+                    }));
                     if (r.Present) autoScansLeft = 0;       // found: no more automatic scans (re-armed after a wake)
                     if (!r.Present && !r.Held && r.Error.Length == 0 && autoScansLeft > 0 && DateTime.UtcNow >= nextAutoScan)
                     {
@@ -2077,16 +4123,16 @@ class TrayApp : ApplicationContext
             try { using (Process me = Process.GetCurrentProcess()) lastMemMb = me.WorkingSet64 / 1048576; } catch { }      // baseline for the memory trail
 
             string inspector = FindProfileInspector();
-            Rep(true, inspector != null ? "NVIDIA Profile Inspector found (" + inspector + ", version " + FileVer(inspector) + ")" : "NVIDIA Profile Inspector not found (optional menu item)");
+            Rep(true, inspector != null ? "NVIDIA Profile Inspector found (" + inspector + ", version " + FileVer(inspector) + ")" : "NVIDIA Profile Inspector not found (optional tool)");
 
             string xml;
             int rc = RunSchtasks("/Query /TN \"" + TaskName + "\" /XML", out xml);
             if (rc == 0)
             {
                 bool elevated = xml.IndexOf("HighestAvailable", StringComparison.OrdinalIgnoreCase) >= 0;
-                bool samePath = xml.IndexOf(Application.ExecutablePath, StringComparison.OrdinalIgnoreCase) >= 0;
+                bool samePath = PointsHere(xml);
                 Rep(samePath, "startup task present, " + (elevated ? "runs elevated" : "normal rights")
-                    + (samePath ? "" : ", but it points to a different exe location (tick Start with Windows off and on again)"));
+                    + (samePath ? "" : ", but it points to a different exe location (right-click > Settings > Fix)"));
                 Info("startup task history", delegate { return TaskHistoryText(); });
             }
             else if (RunKeyHas()) Rep(false, "Start with Windows uses the basic Run-key entry, which may not start an exe that needs administrator rights (tick it off and on again as administrator)");
@@ -2334,38 +4380,175 @@ class TrayApp : ApplicationContext
         wake.Set();    // apply right away
     }
 
-    ToolStripMenuItem ChoiceMenu(string title, string[] keys, string[] names, Func<string> get, Action<string> set)
+    // ---- settings window ----
+    // The menu items stay the single owners of each switch and its logic; the window only shows and clicks them.
+    SettingsForm settings;
+
+    void ShowSettings(ToolStripMenuItem startup, ToolStripMenuItem fix, ToolStripMenuItem always, ToolStripMenuItem auto)
     {
-        ToolStripMenuItem m = new ModernMenuItem(title);
-        for (int i = 0; i < keys.Length; i++)
+        if (settings != null) { settings.Activate(); return; }
+        try
         {
-            string key = keys[i];
-            ToolStripMenuItem it = new ModernMenuItem(names[i]);
-            it.Tag = key;
-            it.Click += delegate { set(key); };
-            m.DropDownItems.Add(it);
+            SettingsForm f = new SettingsForm();
+            f.Section("General");
+            f.Switch("Start with Windows", delegate { return fix.Available ? "Windows starts another copy. Press Fix to use this one." : "Opens in the tray when you sign in"; }, startup, fix);
+            f.Switch("Always run as administrator", delegate { return IsAdmin() ? "Already running as administrator" : "Lets Refresh and the automatic scan work"; }, always, null);
+            f.Section("Readings");
+            f.Choice("While connected", "How often the readings refresh", SpeedKeys, new string[] { "2 s", "5 s", "15 s" },
+                delegate { return pollSeconds.ToString(); }, delegate (string k) { SetPollSeconds(k, false); });
+            f.Choice("While no eGPU", "Plugging in is noticed at any speed", IdleKeys, new string[] { "2 s", "5 s", "15 s", "60 s" },
+                delegate { return idlePollSeconds.ToString(); }, delegate (string k) { SetPollSeconds(k, true); });
+            f.Section("Updates");
+            f.Switch("Check for new versions", delegate { return "Once a day, using GitHub"; }, auto, null);
+            f.Section("Help");
+            f.Action("Log file", "A record of what the app did", "Open", delegate { OpenLog(); });
+            f.Action("About eGPU Status", "Credits, disclaimer, privacy and project page", "View", delegate { ShowDisclaimer(); });
+            f.FormClosed += delegate { settings = null; };
+            settings = f;
+            f.Finish();
+            f.Show();
+            f.Activate();
         }
-        m.DropDownOpening += delegate
+        catch (Exception ex) { settings = null; Log("Could not open Settings: " + ex.Message); }
+    }
+
+    // ---- updates ----
+    volatile Updater.Rel newer;
+    volatile bool updating;
+    volatile bool checking;
+
+    void OpenWeb(string url)
+    {
+        OpenInBrowser(url);
+    }
+
+    void Ui(MethodInvoker a) { try { sync.BeginInvoke(a); } catch { } }
+
+    // UI thread only. The app's own pop-up appears at once; a Windows notification is the fallback in full-screen.
+    void Notify(int ms, string head, string body, ToolTipIcon kind) { Notify(ms, head, body, kind, null); }
+
+    void Notify(int ms, string head, string body, ToolTipIcon kind, Action action)
+    {
+        if (!Toast.Pop(ms, head, body, kind, action)) tray.ShowBalloonTip(ms, head, body, kind);
+    }
+
+    // ---- connect / disconnect pop-ups ----
+    enum Link { Unknown, Connected, Gone }
+    Link link = Link.Unknown;          // UI thread only; Unknown = nothing to announce yet (start-up)
+    string unpluggedId;
+    bool firstSeenAbsent;              // one empty reading at start-up is not proof that no eGPU is there
+
+    // Right after Windows reports a device change: has the eGPU been pulled out? One cheap look-up, no waiting for the poll.
+    void CheckUnplugged()
+    {
+        string id = knownGpuId;
+        if (ejecting || id == null || (link != Link.Connected && !safeToUnplug) || Eject.IsPlugged(id)) return;
+        bool wasEjected = safeToUnplug;
+        unpluggedId = id;
+        safeToUnplug = false;
+        wasPresent = false;            // the next reading looks the card up again
+        link = Link.Gone;
+        ShowNotConnected("No eGPU detected");
+        if (wasEjected) Toast.Close_();      // expected after an eject: just clear "safe to unplug"
+        else Notify(5000, "eGPU disconnected", lastName.Length > 0 ? lastName + " was unplugged or lost power." : "It was unplugged or lost power.", ToolTipIcon.Warning);
+    }
+
+    void SetupUpdates(ToolStripMenuItem item, string noAuto)
+    {
+        Updater.Cleanup();
+        item.Click += delegate
         {
-            foreach (ToolStripItem x in m.DropDownItems)
+            if (updating) return;
+            if (newer != null) OfferUpdate(newer);
+            else if (!checking)
             {
-                ToolStripMenuItem mi = x as ToolStripMenuItem;
-                if (mi != null) mi.Checked = ((string)mi.Tag == get());
+                checking = true;
+                Notify(20000, "Checking for updates...", "Asking GitHub.", ToolTipIcon.Info);
+                ThreadPool.QueueUserWorkItem(delegate { CheckUpdates(item, true); checking = false; });
             }
         };
-        return m;
+        tray.BalloonTipClicked += delegate { if (newer != null && tray.BalloonTipTitle == "Update available") OfferUpdate(newer); };
+        Thread t = new Thread((ThreadStart)delegate
+        {
+            string stamp = Path.Combine(exeDir, "lastupdatecheck.txt");
+            for (int wait = 30000; !stop.WaitOne(wait); wait = 3600000)
+                if (!File.Exists(noAuto) && (!File.Exists(stamp) || (DateTime.UtcNow - File.GetLastWriteTimeUtc(stamp)).TotalHours >= 24))
+                    if (CheckUpdates(item, false)) try { File.WriteAllText(stamp, "1"); } catch { }
+        });
+        t.IsBackground = true;
+        t.Start();
+    }
+
+    // Background thread. asked = the person clicked, so also say "up to date" or what went wrong.
+    bool CheckUpdates(ToolStripMenuItem item, bool asked)
+    {
+        try
+        {
+            Updater.Rel r = Updater.Check();
+            Log("Update check: " + (r == null ? "up to date." : r.Tag + " is available."));
+            Ui(delegate
+            {
+                newer = r;
+                if (r != null)
+                {
+                    item.Text = "Update to " + r.Tag;
+                    if (asked) OfferUpdate(r);
+                    else Notify(8000, "Update available", "eGPU Status " + r.Tag + ". Click here or use the right-click menu.", ToolTipIcon.Info, delegate { OfferUpdate(r); });
+                }
+                else if (asked) Notify(4000, "eGPU Status", "You have the latest version (" + AppInfo.Version + ").", ToolTipIcon.Info);
+            });
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Log("Update check failed: " + ex.Message);
+            if (asked) Ui(delegate { Notify(6000, "Could not check for updates", "Check your internet connection and try again.", ToolTipIcon.Warning); });
+            return false;
+        }
+    }
+
+    void OfferUpdate(Updater.Rel r)
+    {
+        bool direct = r.Url != null && r.Sha256 != null;      // never install a file that cannot be verified
+        using (ModernDialog d = new ModernDialog("Update", "eGPU Status " + r.Tag + " is available",
+            "You have v" + AppInfo.Version + "." + (direct ? " Update downloads it, checks it and restarts the app." : " Get it from the release page."),
+            direct ? new string[] { "Update", "What's new", "Not now" } : new string[] { "Open release page", "Not now" }, 0, 0, direct ? 2 : 1, false))
+        {
+            d.ShowDialog();
+            if (d.Picked == (direct ? 1 : 0)) OpenWeb(Updater.Releases);
+            if (!direct || d.Picked != 0) return;
+        }
+        if (updating || ejecting) return;
+        updating = true;
+        Notify(4000, "eGPU Status", "Downloading " + r.Tag + "...", ToolTipIcon.Info);
+        ThreadPool.QueueUserWorkItem(delegate
+        {
+            try
+            {
+                Updater.Install(r);
+                Log("Updated to " + r.Tag + ", restarting.");
+                Ui(delegate { Process.Start(Application.ExecutablePath, "--restart"); Quit(); });
+            }
+            catch (Exception ex)
+            {
+                updating = false;
+                Log("Update failed: " + ex.Message);
+                Ui(delegate { Notify(8000, "Update failed", "The update could not be downloaded. Check your internet connection and try again.", ToolTipIcon.Warning); });
+            }
+        });
     }
 
     void RefreshNow()
     {
         Log("Refresh requested (hardware scan + status check).");
         SetTip("eGPU: scanning for hardware changes...");
+        Notify(8000, "Scanning...", "Looking for your eGPU.", ToolTipIcon.Info);
         scanRequested = true;
         wake.Set();
     }
 
     // Like Device Manager > Action > Scan for hardware changes. Runs on the polling thread.
-    void RescanHardware()
+    bool RescanHardware()
     {
         int cr = Hardware.Rescan();
         if (cr == 0)
@@ -2380,14 +4563,19 @@ class TrayApp : ApplicationContext
             {
                 sync.BeginInvoke(new MethodInvoker(delegate
                 {
-                    tray.ShowBalloonTip(6000, "Hardware scan needs administrator",
-                        "Windows only lets administrators rescan hardware. Run eGPU Status as administrator to use it. The status was still refreshed.",
+                    Notify(6000, "Hardware scan needs administrator",
+                        "Only an administrator can rescan hardware. The readings were still refreshed.",
                         ToolTipIcon.Warning);
                 }));
             }
             catch { }
         }
-        else Log("Hardware scan failed (code " + cr + ").");
+        else
+        {
+            Log("Hardware scan failed (code " + cr + ").");
+            Ui(delegate { Notify(6000, "Scan failed", "Windows could not scan just now. Please try again.", ToolTipIcon.Warning); });
+        }
+        return cr == 0;
     }
 
     // Log only when something changes, so the file stays small.
@@ -2473,8 +4661,24 @@ class TrayApp : ApplicationContext
     void Show(Reading r)
     {
         if (ejecting) return;
-        if (r.Present) safeToUnplug = false;
-        else if (safeToUnplug || r.Held) { ShowNotConnected("Ejected - unplug and replug to use again"); return; }
+        if (r.Present && unpluggedId != null && knownGpuId == unpluggedId && !Eject.IsPlugged(unpluggedId)) return;   // a reading taken just before the unplug
+        if (r.Present)
+        {
+            unpluggedId = null;
+            if (link == Link.Gone) Notify(4000, "eGPU connected", r.Name + " is ready.", ToolTipIcon.Info);
+            link = Link.Connected;
+            safeToUnplug = false;
+        }
+        else
+        {
+            if (safeToUnplug && !r.Held && knownGpuId != null && !Eject.IsPlugged(knownGpuId)) safeToUnplug = false;    // unplugged after an eject
+            if (link == Link.Connected && r.Held && !safeToUnplug) { Notify(6000, "eGPU ejected", "You can unplug it now.", ToolTipIcon.Info); link = Link.Gone; }
+            else if (link == Link.Connected && r.Error.Length == 0 && knownGpuId != null && !Eject.IsPlugged(knownGpuId))
+            { Notify(5000, "eGPU disconnected", lastName + " was unplugged or lost power.", ToolTipIcon.Warning); link = Link.Gone; }
+            else if (link == Link.Unknown && firstSeenAbsent) link = Link.Gone;
+            firstSeenAbsent = true;
+            if (safeToUnplug || r.Held) { link = Link.Gone; ShowNotConnected("Ejected - unplug and replug to use again"); return; }
+        }
         if (!r.Present) { ShowNotConnected(r.Error.Length > 0 ? r.Error : (r.Note.Length > 0 ? r.Note : "No eGPU detected")); return; }
 
         lastName = r.Name;
@@ -2484,6 +4688,8 @@ class TrayApp : ApplicationContext
         title.Dot = heat;
         sTitle.Text = r.Name;
         sTitle.Dot = heat;
+        rebarGpu = RebarCapable(r.Name);
+        RebarText();
         sTemp.Set("Temperature", r.TempC + " \u00B0C", r.TempC / 100f, heat);
         string fanValue = r.FanRpm >= 0 && r.FanPct >= 0 ? r.FanRpm + " RPM  \u00B7  " + r.FanPct + "%"
             : (r.FanRpm >= 0 ? r.FanRpm + " RPM" : (r.FanPct >= 0 ? r.FanPct + "%" : "n/a"));
@@ -2493,7 +4699,7 @@ class TrayApp : ApplicationContext
         bool vramHigh = r.VramTotalGb > 0 && r.VramUsedGb >= r.VramTotalGb * 0.95;
         sVram.Set("VRAM", r.VramTotalGb >= 0 ? r.VramUsedGb.ToString("0.0") + " / " + r.VramTotalGb.ToString("0.0") + " GB" : "n/a",
             r.VramTotalGb > 0 ? (float)(r.VramUsedGb / r.VramTotalGb) : -1f, vramHigh ? UiTheme.Bad : UiTheme.Accent);
-        sTemp.Visible = sFan.Visible = sLoad.Visible = sPower.Visible = sVram.Visible = true;
+        statsPanel.ShowRows(true); SizeStatsMenu();
         ejectItem.Enabled = true;
 
         Color bg = r.TempC < 65 ? Color.FromArgb(46, 139, 61) : (r.TempC < 80 ? Color.FromArgb(201, 138, 0) : Color.FromArgb(192, 57, 43));
@@ -2515,7 +4721,9 @@ class TrayApp : ApplicationContext
         title.Dot = dotColor;
         sTitle.Text = text;
         sTitle.Dot = dotColor;
-        sTemp.Visible = sFan.Visible = sLoad.Visible = sPower.Visible = sVram.Visible = false;
+        rebarGpu = false;
+        RebarText();
+        statsPanel.ShowRows(false); SizeStatsMenu();
         ejectItem.Enabled = false;
         SetIcon("-", Color.FromArgb(90, 90, 90));
         SetTip("eGPU: " + text);
@@ -2542,6 +4750,21 @@ class TrayApp : ApplicationContext
         lastTip = s;
         try { tray.Text = s.Length > 120 ? s.Substring(0, 120) : s; }
         catch (ArgumentOutOfRangeException) { try { tray.Text = s.Length > 63 ? s.Substring(0, 63) : s; } catch { } }   // older .NET allows only 63
+    }
+
+    // Makes the pop-up exactly as big as the readings panel plus the menu's own equal padding.
+    void SizeStatsMenu()
+    {
+        if (statsPanel == null || statsHost == null) return;
+        statsPanel.Relayout();
+        statsHost.Size = statsPanel.Size;
+        Size want = new Size(statsPanel.Width + statsMenu.Padding.Horizontal, statsPanel.Height + statsMenu.Padding.Vertical);
+        statsMenu.MinimumSize = Size.Empty;      // release the old pin first (the rows may have changed), then pin to the new size:
+        statsMenu.MaximumSize = Size.Empty;      // Windows can then neither shrink nor stretch the pop-up, so left and right stay equal
+        if (statsMenu.Size != want) statsMenu.Size = want;
+        statsMenu.MinimumSize = want;
+        statsMenu.MaximumSize = want;
+        statsMenu.PerformLayout();
     }
 
     // Left-click on the tray icon: the readings as a small pop-up next to the icon.
@@ -2602,11 +4825,41 @@ class TrayApp : ApplicationContext
         return p;
     }
 
+    // Short titled paragraphs in plain words, the same approach as SimpleLauncher's Disclaimer page.
+    void ShowDisclaimer()
+    {
+        using (AboutForm d = new AboutForm("eGPU Status", AppInfo.Full,
+            "Shows how your external NVIDIA graphics card is doing and lets you eject it safely.",
+            new string[] { "Independent", "Credits", "Use at your own risk", "Before you eject", "Graphics choice per app", "Internet", "Changes on your PC", "Your log file" },
+            new string[] {
+                "Free and not made, endorsed or sponsored by NVIDIA, Microsoft, Intel, AMD or any PC or eGPU maker. NVIDIA, GeForce, Windows, Thunderbolt and other names belong to their owners and are used only to say what this app works with.",
+                "NVIDIA Profile Inspector is made by Orbmu2k (MIT license). It is a separate tool: this app only opens it, or downloads it from GitHub if you choose. Readings and the Resizable BAR switch use the NVML and NVAPI libraries that come with your NVIDIA driver; no NVIDIA code is included here. Icons come from Windows' Segoe MDL2 Assets font.",
+                "Provided as is, without any warranty. Changing driver or Windows settings can affect apps and games. Save your work before you eject.",
+                "Close games and apps that use the eGPU first. Unplug only after the app says it is safe.",
+                "This is Windows' own per-app setting. It applies when the app next starts, and for that app it replaces the preferred graphics processor in NVIDIA Control Panel. Some apps, mostly games, choose their own GPU and ignore it; check the app's own graphics settings.",
+                "Only GitHub: a daily check for new versions, which you can turn off, and the Profile Inspector download if you choose it. No account, no ads, no tracking.",
+                "Only when you choose them: a startup task, an administrator task, Windows' per-app graphics choice, Game Mode, and the Resizable BAR setting in the NVIDIA driver (Driver default undoes it). The BIOS and the card are never changed.",
+                "log.txt can contain app names and device IDs. Check it before you share it." }))
+        {
+            d.ShowDialog();
+            if (d.Picked == 0) OpenWeb(Updater.Project);
+        }
+    }
+
     // ---- eject ----
+    bool preparingEject;       // UI thread only: blocks a second eject dialog
+
+    // Looking up apps and monitors can take a moment, so it runs in the background and the click is answered at once.
     void OnEject()
     {
+        if (preparingEject || ejecting || updating) return;
+        preparingEject = true;
         string name = lastName.Length > 0 ? lastName : "the eGPU";
-
+        Notify(20000, "Getting ready to eject", "Checking what is using " + name + ".", ToolTipIcon.Info);
+        ThreadPool.QueueUserWorkItem(delegate
+        {
+        try      // an app can exit while it is being listed; that must never take the tray app down
+        {
         // Warnings shown in the prompt (and written to the log): a busy card, and monitors that will go dark.
         List<string> warn = new List<string>();
         bool serious = false;
@@ -2615,12 +4868,12 @@ class TrayApp : ApplicationContext
         {
             if (r.LoadPct >= BusyLoadPct)
             {
-                warn.Add("The eGPU is busy (GPU load " + r.LoadPct + "%). Whatever is using it will be closed or lose its work.");
+                warn.Add("The eGPU is busy right now (" + r.LoadPct + "% load). Anything using it may close or lose unsaved work.");
                 serious = true;
             }
             else if (r.VramTotalGb > 0 && r.VramUsedGb >= BusyVramGb)
             {
-                warn.Add("The eGPU is holding " + r.VramUsedGb.ToString("0.0") + " GB of video memory, so something is probably still using it.");
+                warn.Add("The eGPU's video memory is in use (" + r.VramUsedGb.ToString("0.0") + " GB), so something is probably still using it.");
                 serious = true;
             }
         }
@@ -2633,42 +4886,103 @@ class TrayApp : ApplicationContext
             try { screens = Screen.AllScreens.Length; } catch { }
             if (screens > 0 && monitors.Count >= screens)
             {
-                warn.Add("Your only screen is connected to the eGPU (" + names + "). It will go dark until you plug the eGPU back in or connect another display.");
+                warn.Add("Your only screen is plugged into the eGPU: " + names + ". It will go dark until you plug the eGPU back in or connect another display.");
                 serious = true;
             }
-            else warn.Add("Connected to the eGPU: " + names + ". It will turn off.");
+            else warn.Add("Plugged into the eGPU: " + names + ". It will turn off.");
         }
 
         string text = (warn.Count > 0 ? string.Join("\n\n", warn.ToArray()) + "\n\n" : "")
                     + "Close any game or app that is using the eGPU first.";
-        if (cfg.ConfirmEject)
+        List<Process> apps = new List<Process>();
+        List<string> background = new List<string>();
+        try { GpuUsers.Find(name, apps, background); }
+        catch (Exception ex) { Log("Could not list the apps using the eGPU: " + ex.Message); }
+            Ui(delegate
+            {
+                Toast.Close_();
+                try { ConfirmAndEject(name, warn, serious, text, apps, background); }
+                catch (Exception ex) { Log("Eject dialog error: " + ex.Message); }
+                finally { preparingEject = false; }
+            });
+        }
+        catch (Exception ex)
         {
-            bool go;
-            try
+            Log("Could not prepare the eject: " + ex.Message);
+            Ui(delegate { preparingEject = false; Notify(8000, "Could not prepare the eject", "Please try Eject again. If it keeps happening, open the log from Settings.", ToolTipIcon.Warning); });
+        }
+        });
+    }
+
+    // A name for an app in the eject prompt; an app can exit while it is being listed, so this never throws.
+    static string AppLabel(Process p)
+    {
+        try { string t = p.MainWindowTitle; if (t.Length > 0 && t.Length < 50) return t; } catch { }
+        try { return GpuUsers.Nice(p.ProcessName); } catch { return "An app"; }
+    }
+
+    void ConfirmAndEject(string name, List<string> warn, bool serious, string text, List<Process> apps, List<string> background)
+    {
+        if (apps.Count > 0)
+        {
+            string list = "";
+            int listed = 0;
+            foreach (Process p in apps)
             {
-                // Same defaults as before: when the warning is serious, Enter picks Cancel; otherwise Enter picks Eject.
-                using (AskForm ask = new AskForm("Eject eGPU", "Eject " + name + "?", text, "Eject", "Cancel", !serious, serious))
-                {
-                    ask.ShowDialog();
-                    go = ask.Accepted;
-                }
+                if (listed++ >= 8) { list += "\n\u2022 and " + (apps.Count - 8) + " more"; break; }
+                list += "\n\u2022 " + AppLabel(p);
             }
-            catch (Exception promptError)
+            text = "Using the eGPU now:" + list + "\n\n" + text;
+            serious = true;
+        }
+        if (background.Count > 0)
+        {
+            List<string> nice = new List<string>();
+            foreach (string b in background) { string n = GpuUsers.Nice(b); if (!nice.Contains(n)) nice.Add(n); }
+            string more = nice.Count > 5 ? " and " + (nice.Count - 5) + " more" : "";
+            if (nice.Count > 5) nice.RemoveRange(5, nice.Count - 5);
+            text += "\n\nAlso running in the background: " + string.Join(", ", nice.ToArray()) + more + ".";
+        }
+        bool closeFirst = false;
+        if (apps.Count > 0)      // shown even with ConfirmEject=false: closing apps always needs a yes
+        {
+            using (ModernDialog d = new ModernDialog("Eject eGPU", "Eject " + name + "?", text,
+                new string[] { "Close and eject", "Eject anyway", "Cancel" }, 0, 2, 2, false))
             {
-                Log("The eject dialog failed (" + promptError.Message + "); using the standard Windows prompt instead.");
-                go = MessageBox.Show("Eject " + name + "?\n\n" + text, "Eject eGPU", MessageBoxButtons.YesNo,
-                    serious ? MessageBoxIcon.Warning : MessageBoxIcon.Question,
-                    serious ? MessageBoxDefaultButton.Button2 : MessageBoxDefaultButton.Button1) == DialogResult.Yes;
+                d.ShowDialog();
+                if (d.Picked != 0 && d.Picked != 1) return;
+                closeFirst = d.Picked == 0;
             }
-            if (!go) return;
+        }
+        else if (cfg.ConfirmEject)
+        {
+            using (AskForm ask = new AskForm("Eject eGPU", "Eject " + name + "?", text, "Eject", "Cancel", !serious, serious))
+            {
+                ask.ShowDialog();
+                if (!ask.Accepted) return;
+            }
         }
         Log("Eject requested for " + name + (warn.Count > 0 ? " [" + string.Join(" | ", warn.ToArray()) + "]" : "") + ".");
         ejecting = true;
         ejectItem.Enabled = false;
         SetTip("Ejecting " + name + "...");
+        Notify(30000, closeFirst ? "Closing apps, then ejecting" : "Ejecting...", "Keep the cable plugged in until this says it is safe.", ToolTipIcon.Info);
         ThreadPool.QueueUserWorkItem(delegate
         {
-            Probe.Stop();    // stop the NVIDIA reader process so it can't hold the driver or block the removal
+            Probe.Paused = true;
+            Probe.Stop();    // unblocks a read in progress
+            Probe.Restart(); // then waits for it, and makes sure no reader is left
+            if (closeFirst)
+            {
+                List<string> open = GpuUsers.Close(apps);
+                if (open.Count > 0)
+                {
+                    string still = "Still open: " + string.Join(", ", open.ToArray()) + ". Save your work, close it, then eject again.";
+                    Log("Eject stopped. " + still);
+                    try { sync.BeginInvoke(new MethodInvoker(delegate { FinishEject(name, still); })); } catch { Probe.Paused = false; ejecting = false; }
+                    return;
+                }
+            }
             string err = "Could not find the eGPU's eject entry. See log.txt.";
             string dumpDiag = "";
             try
@@ -2698,17 +5012,18 @@ class TrayApp : ApplicationContext
             catch (Exception ex) { err = "Eject error: " + ex.Message; }
             Log(err == null ? "Eject OK." : "Eject failed: " + err);
             if (err != null && dumpDiag.Length > 0) Log(dumpDiag);      // the device list is only logged when something went wrong
-            try { sync.BeginInvoke(new MethodInvoker(delegate { FinishEject(name, err); })); } catch { ejecting = false; }
+            try { sync.BeginInvoke(new MethodInvoker(delegate { FinishEject(name, err); })); } catch { Probe.Paused = false; ejecting = false; }
         });
     }
 
     void FinishEject(string name, string err)
     {
+        Probe.Paused = false;
         ejecting = false;     // polling resumes and will show "No eGPU detected" once it is gone
         wake.Set();           // check right away
         if (err == null) safeToUnplug = true;
-        if (err == null) tray.ShowBalloonTip(4000, "eGPU ejected", "You can unplug " + name + " now.", ToolTipIcon.Info);
-        else tray.ShowBalloonTip(6000, "Could not eject the eGPU", err, ToolTipIcon.Warning);
+        if (err == null) { link = Link.Gone; Notify(8000, "Safe to unplug", name + " has been ejected.", ToolTipIcon.Info); }
+        else Notify(12000, "Could not eject the eGPU", "Something is still using it. Close any games or apps that use it and try again. Click here to open the log.", ToolTipIcon.Warning, delegate { OpenLog(); });
     }
 
     // ---- start with Windows ----
@@ -2768,7 +5083,9 @@ class TrayApp : ApplicationContext
     static string Xml(string s) { return s.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace("\"", "&quot;"); }
 
     // Returns null on success, otherwise why it failed.
-    static string CreateTask(bool elevated)
+    static string CreateTask(bool elevated) { return CreateTask(elevated, TaskName, true, ""); }
+
+    static string CreateTask(bool elevated, string taskName, bool atLogon, string arguments)
     {
         string user = WindowsIdentity.GetCurrent().Name;
         string exe = Application.ExecutablePath;
@@ -2776,7 +5093,7 @@ class TrayApp : ApplicationContext
             "<?xml version=\"1.0\" encoding=\"UTF-16\"?>\r\n" +
             "<Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">\r\n" +
             "  <RegistrationInfo><Description>eGPU Status tray app</Description></RegistrationInfo>\r\n" +
-            "  <Triggers><LogonTrigger><Enabled>true</Enabled><UserId>" + Xml(user) + "</UserId><Delay>PT15S</Delay></LogonTrigger></Triggers>\r\n" +
+            (atLogon ? "  <Triggers><LogonTrigger><Enabled>true</Enabled><UserId>" + Xml(user) + "</UserId><Delay>PT15S</Delay></LogonTrigger></Triggers>\r\n" : "") +
             "  <Principals><Principal id=\"Author\"><UserId>" + Xml(user) + "</UserId><LogonType>InteractiveToken</LogonType>" +
             "<RunLevel>" + (elevated ? "HighestAvailable" : "LeastPrivilege") + "</RunLevel></Principal></Principals>\r\n" +
             "  <Settings>\r\n" +
@@ -2789,7 +5106,7 @@ class TrayApp : ApplicationContext
             "    <Priority>7</Priority>\r\n" +
             "    <Enabled>true</Enabled>\r\n" +
             "  </Settings>\r\n" +
-            "  <Actions Context=\"Author\"><Exec><Command>" + Xml(exe) + "</Command>" +
+            "  <Actions Context=\"Author\"><Exec><Command>" + Xml(exe) + "</Command>" + (arguments.Length > 0 ? "<Arguments>" + arguments + "</Arguments>" : "") +
             "<WorkingDirectory>" + Xml(Path.GetDirectoryName(exe)) + "</WorkingDirectory></Exec></Actions>\r\n" +
             "</Task>\r\n";
         string tmp = Path.Combine(Path.GetTempPath(), "egpu-status-task.xml");
@@ -2797,11 +5114,79 @@ class TrayApp : ApplicationContext
         {
             File.WriteAllText(tmp, xml, Encoding.Unicode);      // schtasks wants UTF-16
             string o;
-            int rc = RunSchtasks("/Create /TN \"" + TaskName + "\" /XML \"" + tmp + "\" /F", out o);
+            int rc = RunSchtasks("/Create /TN \"" + taskName + "\" /XML \"" + tmp + "\" /F", out o);
             return rc == 0 ? null : o;
         }
         catch (Exception ex) { return ex.Message; }
         finally { try { File.Delete(tmp); } catch { } }
+    }
+
+    // ---- "Always run as administrator" ----
+    // A second task with no trigger, started on demand: it runs this exe elevated without a UAC prompt.
+    const string AdminTask = "eGPU-Status-Admin";
+    static string AdminFlag { get { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "runadmin.txt"); } }
+
+    // The task XML escapes characters such as & in the path.
+    static bool PointsHere(string xml)
+    {
+        return xml.IndexOf(Application.ExecutablePath, StringComparison.OrdinalIgnoreCase) >= 0
+            || xml.IndexOf(Xml(Application.ExecutablePath), StringComparison.OrdinalIgnoreCase) >= 0;
+    }
+
+    static bool AdminTaskReady()
+    {
+        string xml;
+        return RunSchtasks("/Query /TN \"" + AdminTask + "\" /XML", out xml) == 0 && PointsHere(xml);
+    }
+
+    // Called before the single-instance check. True = an elevated copy is starting, so this one must quit.
+    public static bool HandOverToAdmin()
+    {
+        if (!File.Exists(AdminFlag) || IsAdmin()) return false;
+        string o;
+        if (AdminTaskReady() && RunSchtasks("/Run /TN \"" + AdminTask + "\"", out o) == 0) return true;
+        return StartElevated() == null;      // the task is missing (folder moved?): ask Windows once
+    }
+
+    static string StartElevated()
+    {
+        try
+        {
+            ProcessStartInfo psi = new ProcessStartInfo(Application.ExecutablePath, "--restart");
+            psi.Verb = "runas";
+            Process.Start(psi);
+            return null;
+        }
+        catch (Exception ex) { return ex.Message; }
+    }
+
+    void SaveAlways(bool on)
+    {
+        try { if (on) File.WriteAllText(AdminFlag, "1"); else File.Delete(AdminFlag); }
+        catch (Exception ex) { Log("Could not save the administrator setting: " + ex.Message); }
+    }
+
+    // Says why, then restarts elevated if wanted. False = stay as we are.
+    bool AskForAdmin(string why)
+    {
+        using (ModernDialog d = new ModernDialog("Administrator needed", "Restart as administrator?",
+            why + "\n\nAlways: opens as administrator every time. Windows asks once.\n"
+            + "Just this time: only until you close the app.\n\nChoose Always only if you trust this folder, because anything that replaces eGPU-Status.exe would also run as administrator.",
+            new string[] { "Always", "Just this time", "Not now" }, 0, 2, 2, false))
+        {
+            d.ShowDialog();
+            if (d.Picked != 0 && d.Picked != 1) return false;
+            if (d.Picked == 0) SaveAlways(true);
+            string err = StartElevated();
+            if (err != null)
+            {
+                if (d.Picked == 0) SaveAlways(false);
+                Log("Restart as administrator cancelled or failed: " + err);
+                return false;
+            }
+        }
+        Quit();
+        return true;
     }
 
     // Returns null when everything worked, otherwise a message for the user.
@@ -2875,6 +5260,133 @@ class TrayApp : ApplicationContext
         return null;
     }
 
+    // ---- Resizable BAR (driver setting, see RebarDrs). The helper process does the work; this side only starts it and shows the result. ----
+    string RebarRun(string action, out string error)
+    {
+        error = "";
+        try
+        {
+            ProcessStartInfo psi = new ProcessStartInfo(Application.ExecutablePath, "--rebar " + action);
+            psi.UseShellExecute = false;
+            psi.CreateNoWindow = true;
+            psi.RedirectStandardOutput = true;
+            using (Process pr = Process.Start(psi))
+            {
+                if (pr == null) { error = "could not start the helper"; return ""; }
+                if (!pr.WaitForExit(30000)) { try { pr.Kill(); } catch { } error = "it did not finish in time"; return ""; }
+                string o = pr.StandardOutput.ReadToEnd();
+                Match e = Regex.Match(o, @"error=([^\r\n]*)");
+                if (e.Success) error = e.Groups[1].Value.Trim();
+                Match m = Regex.Match(o, @"state=(\w+)");
+                if (!m.Success) { if (error.Length == 0) error = "no answer from the helper"; return ""; }
+                return m.Groups[1].Value == "unknown" ? "" : m.Groups[1].Value;
+            }
+        }
+        catch (Exception ex) { error = ex.Message; return ""; }
+    }
+
+    // Resizable BAR needs a card that supports it. Unknown or older names (GTX, RTX 20 series, Quadro, Titan) are treated as "no".
+    static bool RebarCapable(string name)
+    {
+        if (string.IsNullOrEmpty(name) || Regex.IsMatch(name, "Quadro|Titan|GTX", RegexOptions.IgnoreCase)) return false;
+        if (Regex.IsMatch(name, @"RTX.*\b(Ada|Blackwell)\b", RegexOptions.IgnoreCase)) return true;      // RTX 2000 Ada, RTX PRO 4000 Blackwell: the number alone would say "20"
+        Match m = Regex.Match(name, @"RTX\s*(\d{2})\d{2}(?!\d)", RegexOptions.IgnoreCase);      // GeForce RTX 3050 ... 5090 (also "4090D")
+        if (m.Success) return int.Parse(m.Groups[1].Value) >= 30;
+        return Regex.IsMatch(name, @"RTX\s*(A\d{3,4}|PRO\b)", RegexOptions.IgnoreCase);      // RTX A-series and RTX PRO workstation cards
+    }
+
+    void RebarText()
+    {
+        if (rebarItem == null) return;
+        string s = rebarState == "off" ? "Off" : (rebarState == "default" ? "Driver default" : (rebarState == "on" ? "On" : (rebarState == "mixed" ? "Mixed" : "")));
+        bool working = rebarChanging && s.Length > 0;
+        rebarItem.Text = working ? "Resizable BAR  \u00B7  Working" : (s.Length == 0 ? "Resizable BAR" : "Resizable BAR  \u00B7  " + s);
+        // Shown only when BOTH are true: the driver has the setting and could read it ("unsupported", an unreadable driver or no
+        // NVIDIA driver all give an empty s), and the connected card is a model that can use Resizable BAR (GeForce RTX 30 series
+        // or newer, RTX A / PRO / Ada / Blackwell workstation cards). Otherwise the item is hidden and nothing can be written.
+        bool usable = s.Length > 0 && rebarGpu;
+        rebarItem.Available = usable;
+        rebarItem.Enabled = usable && !working;
+    }
+
+    // Reads the state in the background (reading needs no administrator rights); the text updates when the answer comes.
+    void RebarRefresh()
+    {
+        RebarText();
+        if (rebarBusy) return;
+        rebarBusy = true;
+        ThreadPool.QueueUserWorkItem(delegate
+        {
+            string err;
+            string state = RebarRun("status", out err);
+            Ui(delegate
+            {
+                rebarBusy = false;
+                if (state == "unsupported")
+                {
+                    if (rebarState != state) Log("Resizable BAR: this NVIDIA driver does not offer the setting, so the menu item stays hidden.");
+                    rebarState = state; RebarText();
+                }
+                else if (state.Length > 0) { rebarState = state; rebarErrLogged = ""; RebarText(); }
+                else if (err.Length > 0 && err != rebarErrLogged) { rebarErrLogged = err; Log("Resizable BAR state not read: " + err); }
+            });
+        });
+    }
+
+    void RebarToggle()
+    {
+        if (rebarBusy || ejecting) return;      // one driver change at a time, and none while an eject runs
+        if (!rebarGpu || !(rebarState == "off" || rebarState == "default" || rebarState == "on" || rebarState == "mixed")) return;      // hidden item: never write
+        if (!IsAdmin())
+        {
+            Notify(7000, "Resizable BAR", "Changing it needs administrator rights. Turn on \"Always run as administrator\" in Settings and restart.", ToolTipIcon.Info);
+            return;
+        }
+        string action = rebarState == "off" ? "default" : "off";
+        rebarBusy = true;
+        rebarChanging = true;
+        RebarText();      // shows \"Working\" right away
+        ThreadPool.QueueUserWorkItem(delegate
+        {
+            string err;
+            string state = RebarRun(action, out err);
+            if (err.Length > 0)
+            {
+                // The change failed or only half worked: ask the driver again (in a fresh helper) so the menu never shows a state
+                // that was not saved.
+                string err2;
+                string again = RebarRun("status", out err2);
+                if (again.Length > 0) state = again;
+            }
+            Ui(delegate
+            {
+                rebarBusy = false;
+                rebarChanging = false;
+                if (state.Length > 0) rebarState = state;
+                RebarText();
+                string want = action == "off" ? "off" : "default";
+                if (err.Length > 0)
+                {
+                    Log("Resizable BAR could not be changed: " + err);
+                    Notify(7000, "Resizable BAR", "It could not be changed. Details are in the log.", ToolTipIcon.Warning);
+                }
+                else if (state != want)
+                {
+                    Log("Resizable BAR driver setting is " + (state.Length == 0 ? "not readable" : state) + " after asking for " + want + ".");
+                    Notify(8000, "Resizable BAR", action == "off"
+                        ? "The driver did not end up fully off, so some games may still use Resizable BAR. The menu shows what the driver holds."
+                        : "The driver did not return to its own setting. The menu shows what the driver holds.", ToolTipIcon.Warning);
+                }
+                else
+                {
+                    Log("Resizable BAR driver setting is now: " + state + " (asked for " + action + ").");
+                    Notify(7000, action == "off" ? "Resizable BAR off" : "Resizable BAR back to default",
+                        action == "off" ? "Off for all games in the driver. Restart a game for it to take effect." : "NVIDIA's own setting is back. Restart a game for it to take effect.", ToolTipIcon.Info);
+                }
+            });
+        });
+    }
+
     void OpenProfileInspector()
     {
         string path = FindProfileInspector();
@@ -2882,7 +5394,7 @@ class TrayApp : ApplicationContext
         {
             if (!string.IsNullOrEmpty(cfg.ProfileInspectorPath))      // a path was set on purpose: don't guess, just say it is wrong
             {
-                tray.ShowBalloonTip(6000, "NVIDIA Profile Inspector", "Not found at ProfileInspectorPath in config.ini: " + cfg.ProfileInspectorPath, ToolTipIcon.Warning);
+                Notify(6000, "NVIDIA Profile Inspector", "It was not found in the folder you chose in config.ini.", ToolTipIcon.Warning);
                 return;
             }
             OfferInspectorDownload();
@@ -2911,7 +5423,7 @@ class TrayApp : ApplicationContext
         catch (Exception ex)
         {
             Log("Could not open NVIDIA Profile Inspector: " + ex.Message);
-            tray.ShowBalloonTip(6000, "NVIDIA Profile Inspector", "Could not open it: " + ex.Message, ToolTipIcon.Error);
+            Notify(6000, "NVIDIA Profile Inspector", "Could not open it. See the log for details.", ToolTipIcon.Error);
         }
     }
 
@@ -2968,6 +5480,9 @@ class TrayApp : ApplicationContext
                 AddChoice(gpuChoiceMenu.Items, "Let Windows decide", "Windows picks the GPU itself", 0, pref, path, name);
                 AddChoice(gpuChoiceMenu.Items, "eGPU  \u00B7  High performance", "Uses the high-performance GPU: your eGPU while it's connected", 2, pref, path, name);
                 AddChoice(gpuChoiceMenu.Items, "iGPU  \u00B7  Power saving", "Uses the power-saving GPU: the built-in iGPU", 1, pref, path, name);
+                gpuChoiceMenu.Items.Add(UiTheme.Sep());
+                gpuChoiceMenu.Items.Add(DisabledItem("Applies when the app restarts"));
+                gpuChoiceMenu.Items.Add(DisabledItem("Some apps ignore this choice"));
                 UiTheme.Style(gpuChoiceMenu.Items);
                 gpuChoiceMenu.Close();
                 SetForegroundWindow(sync.Handle);        // so the pop-up closes when you click somewhere else
@@ -2999,7 +5514,7 @@ class TrayApp : ApplicationContext
                     string path = program.Key, name = program.Value;
                     int pref = GpuPrefs.PrefOf(key == null ? null : key.GetValue(path) as string);
                     ToolStripMenuItem item = new ModernMenuItem(name + "  \u00B7  " + GpuPrefs.PrefText(pref));
-                    item.ToolTipText = "Click to choose the GPU for this app\n" + path;
+                    item.ToolTipText = "Click to choose the GPU for this app";
                     item.Click += delegate { ChooseGpu(path, name, pref); };
                     programsItem.DropDownItems.Add(item);
                 }
@@ -3007,6 +5522,7 @@ class TrayApp : ApplicationContext
             programsItem.DropDownItems.Add(UiTheme.Sep());
             programsItem.DropDownItems.Add(DisabledItem("Click an app to choose its GPU"));
             programsItem.DropDownItems.Add(DisabledItem("System and Store apps aren't listed"));
+            programsItem.DropDownItems.Add(DisabledItem("Some apps ignore this choice"));
             UiTheme.Style(programsItem.DropDownItems);
             NoteMemory("listing programs");
         }
@@ -3014,7 +5530,7 @@ class TrayApp : ApplicationContext
         {
             Log("Could not list apps: " + ex.Message);
             programsItem.DropDownItems.Clear();
-            programsItem.DropDownItems.Add(DisabledItem("Couldn't list apps (see log.txt)"));
+            programsItem.DropDownItems.Add(DisabledItem("Couldn't list apps"));
             UiTheme.Style(programsItem.DropDownItems);
         }
     }
@@ -3028,13 +5544,13 @@ class TrayApp : ApplicationContext
             if (problem != null)
             {
                 Log("Graphics preference for " + path + " NOT changed: " + problem + ".");
-                tray.ShowBalloonTip(6000, "App graphics", "Couldn't change it: " + problem + ".", ToolTipIcon.Warning);
+                Notify(6000, "App graphics", "Couldn't change it. See the log for details.", ToolTipIcon.Warning);
                 return;
             }
             if (string.Equals(oldData, newData, StringComparison.Ordinal))
             {
                 Log("Graphics preference for " + path + " is already " + GpuPrefs.PrefText(value) + "; nothing changed.");
-                tray.ShowBalloonTip(3000, "App graphics", name + " is already set to that.", ToolTipIcon.Info);
+                Notify(3000, "App graphics", name + " is already set to that.", ToolTipIcon.Info);
                 return;
             }
             Log("Graphics preference for " + path + ": " + (oldData ?? "(none)") + " -> " + newData + ".");
@@ -3042,12 +5558,12 @@ class TrayApp : ApplicationContext
             string what = value == 2 ? "the eGPU" : value == 1 ? "the iGPU" : "the GPU Windows picks";
             if (!GpuPrefs.IsRunning(path))
             {
-                tray.ShowBalloonTip(5000, "App graphics", name + " will use " + what + " the next time it opens.", ToolTipIcon.Info);
+                Notify(7000, "App graphics", name + " will use " + what + " the next time it opens. Some apps ignore this and pick their own GPU; if so, use the app's own graphics settings.", ToolTipIcon.Info);
                 return;
             }
             bool close;
             using (AskForm dialog = new AskForm("App graphics", name + " will use " + what + " next time it opens.",
-                "Close all its windows now so the change applies when you reopen it? Unsaved work may be lost.", "Close app", "Leave open"))
+                "Close all its windows now so the change applies when you reopen it? Unsaved work may be lost. Some apps ignore this choice and pick their own GPU; if so, use the app's own graphics settings.", "Close app", "Leave open"))
             {
                 dialog.ShowDialog();
                 close = dialog.Accepted;
@@ -3055,7 +5571,7 @@ class TrayApp : ApplicationContext
             Log("Close prompt for " + path + ": " + (close ? "you chose Close app." : "you chose Leave open."));
             if (!close) return;
 
-            tray.ShowBalloonTip(3000, "App graphics", "Closing " + name + "\u2026", ToolTipIcon.Info);
+            Notify(3000, "App graphics", "Closing " + name + "\u2026", ToolTipIcon.Info);
             ThreadPool.QueueUserWorkItem(delegate
             {
                 string result;
@@ -3063,13 +5579,13 @@ class TrayApp : ApplicationContext
                 try { result = GpuPrefs.CloseApp(path, name, out windows); }
                 catch (Exception ex) { result = "Couldn't close " + name + ": " + ex.Message; }
                 Log("Close of " + path + ": " + result + " (asked " + windows + " window(s) to close)");
-                try { sync.BeginInvoke(new MethodInvoker(delegate { tray.ShowBalloonTip(6000, "App graphics", result, ToolTipIcon.Info); })); } catch { }
+                try { sync.BeginInvoke(new MethodInvoker(delegate { Notify(6000, "App graphics", result, ToolTipIcon.Info); })); } catch { }
             });
         }
         catch (Exception ex)
         {
             Log("Graphics preference error for " + path + ": " + ex.Message);
-            tray.ShowBalloonTip(6000, "App graphics", "Something went wrong: " + ex.Message, ToolTipIcon.Warning);
+            Notify(6000, "App graphics", "Something went wrong. See the log for details.", ToolTipIcon.Warning);
         }
     }
 
@@ -3081,7 +5597,7 @@ class TrayApp : ApplicationContext
     {
         if (downloadingInspector)
         {
-            tray.ShowBalloonTip(3000, "NVIDIA Profile Inspector", "It is already being downloaded...", ToolTipIcon.Info);
+            Notify(3000, "NVIDIA Profile Inspector", "It is already being downloaded...", ToolTipIcon.Info);
             return;
         }
         string target = Path.Combine(exeDir, "NVIDIA Profile Inspector");
@@ -3096,7 +5612,7 @@ class TrayApp : ApplicationContext
         bool includePre = choice == "prerelease";
 
         downloadingInspector = true;
-        tray.ShowBalloonTip(3000, "NVIDIA Profile Inspector", "Downloading...", ToolTipIcon.Info);
+        Notify(3000, "NVIDIA Profile Inspector", "Downloading...", ToolTipIcon.Info);
         ThreadPool.QueueUserWorkItem(delegate
         {
             string tag = "";
@@ -3115,11 +5631,11 @@ class TrayApp : ApplicationContext
         downloadingInspector = false;
         if (err == null)
         {
-            tray.ShowBalloonTip(4000, "NVIDIA Profile Inspector", "Downloaded " + tag + ". Opening it...", ToolTipIcon.Info);
+            Notify(4000, "NVIDIA Profile Inspector", "Downloaded " + tag + ". Opening it...", ToolTipIcon.Info);
             OpenProfileInspector();
             return;
         }
-        tray.ShowBalloonTip(8000, "NVIDIA Profile Inspector", "Download failed: " + err + ". Opening the download page instead.", ToolTipIcon.Warning);
+        Notify(8000, "NVIDIA Profile Inspector", "The download did not work. Opening the download page instead.", ToolTipIcon.Warning);
         OpenInBrowser(InspectorReleasesPage);
     }
 
@@ -3239,8 +5755,8 @@ class TrayApp : ApplicationContext
     {
         try
         {
-            if (File.Exists(LogPath())) Process.Start("notepad.exe", "\"" + LogPath() + "\"");
-            else tray.ShowBalloonTip(3000, "No log yet", cfg.Logging ? "Nothing has been logged yet." : "Logging is off (Logging=false in config.ini).", ToolTipIcon.Info);
+            if (File.Exists(LogPath())) Process.Start("explorer.exe", "\"" + LogPath() + "\"");      // never an elevated editor
+            else Notify(3000, "No log yet", cfg.Logging ? "Nothing has been logged yet." : "Logging is turned off.", ToolTipIcon.Info);
         }
         catch { }
     }
@@ -3248,6 +5764,8 @@ class TrayApp : ApplicationContext
     void Quit()
     {
         stop.Set();
+        Toast.Close_();
+        if (settings != null) settings.Close();
         try { SystemEvents.PowerModeChanged -= powerHandler; } catch { }
         try { if (watcher != null) watcher.DestroyHandle(); } catch { }
         tray.Visible = false;
@@ -3270,16 +5788,23 @@ static class Program
     [STAThread]
     static void Main(string[] args)
     {
+        if (args.Length > 0 && args[0] == "--rebar") { Environment.Exit(RebarDrs.Run(args.Length > 1 ? args[1] : "status")); return; }      // Resizable BAR helper, see RebarDrs
         if (args.Length > 0 && args[0] == "--probe") { Nvml.AnyGpu = Array.IndexOf(args, "--any-gpu") >= 0; ProbeChild.Run(); return; }   // NVIDIA reader helper, see Probe
 
         AppDomain.CurrentDomain.UnhandledException += delegate (object s, UnhandledExceptionEventArgs e) { CrashLog(Convert.ToString(e.ExceptionObject)); };
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
         Application.ThreadException += delegate (object s, ThreadExceptionEventArgs e) { CrashLog(e.Exception.ToString()); };
 
+        if (Array.IndexOf(args, "--restart") < 0 && Array.IndexOf(args, "--elevated") < 0 && TrayApp.HandOverToAdmin()) return;      // those two: never hand over twice
+
         bool created;
         using (Mutex m = new Mutex(true, "eGPU-Status-Tray", out created))
         {
-            if (!created) return;
+            if (!created)
+            {
+                if (Array.IndexOf(args, "--restart") < 0 && Array.IndexOf(args, "--elevated") < 0) return;
+                try { if (!m.WaitOne(10000)) return; } catch (AbandonedMutexException) { }
+            }
             UiTheme.Init();          // DPI awareness, fonts and colours for the new look (before any window exists)
             Application.EnableVisualStyles();
             Application.Run(new TrayApp());
