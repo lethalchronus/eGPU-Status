@@ -24,7 +24,6 @@ See what the card is doing, eject it safely, and choose which apps use it.
 </div>
 
 <!-- Screenshots: these two are from an older version. Replace them with new ones of v1.7.9 (right-click menu and the left-click readings panel). -->
-<img width="528" height="654" alt="Readings panel" src="https://github.com/user-attachments/assets/7ea95918-8531-4c7e-85f5-5ee89756cd3d" /> <img width="465" height="468" alt="Right-click menu" src="https://github.com/user-attachments/assets/d192306c-7335-40d7-8582-c481f2ac5b1c" />
 
 ---
 
