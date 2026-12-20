@@ -3,7 +3,7 @@
 # eGPU Status
 
 **A small Windows tray app for people who run an external NVIDIA GPU.**
-See what the card is doing, eject it safely, choose which apps use it, and keep the connection awake.
+See what the card is doing, eject it safely, choose which apps use it, keep the connection awake, and control it all from an in-game overlay by touch, keyboard or controller.
 
 [![Buy me a coffee](https://img.shields.io/badge/☕_Buy_me_a_coffee-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white&labelColor=29abe0)](https://ko-fi.com/payaso13th)
 
@@ -19,7 +19,7 @@ See what the card is doing, eject it safely, choose which apps use it, and keep 
 [![Download](https://img.shields.io/badge/Download-eGPU--Status.exe-2ea44f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/lethalchronus/eGPU-Status/releases)
 [![Join our Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/tTUCbmvF8a)
 
-<img width="1668" height="3864" alt="egpu-status-v1 14 2" src="https://github.com/user-attachments/assets/9d2f7bd5-2eff-4541-8b7a-c91d261152bc" />
+<img width="2160" height="8846" alt="egpu-status-1080w-tall" src="https://github.com/user-attachments/assets/2d4ab7ec-b1a4-4640-94d6-48b97ca46c84" />
 
 </div>
 
@@ -32,11 +32,14 @@ It was **built with AI assistance**. I guided the design, tested it on my own RO
 - Shows the eGPU's name, temperature, fan speed, load, power draw and VRAM use, both in the tray and in a panel that opens when you left-click the icon.
 - Ejects the eGPU safely. It lists the apps still using the card and offers **Close and eject** (it never force-closes anything). If your only screen is plugged into the eGPU, it tells you before the screen goes dark.
 - Sets the Windows graphics preference per app: eGPU, iGPU, or let Windows decide. Choose an app from **Apps and GPU** and pick from the pop-up.
-- Shows an optional **in-game overlay**: FPS, 1% low FPS, a frame-time graph and CPU, iGPU and eGPU readings. It is off until you switch it on.
+- Shows an optional **in-game overlay**: FPS, 1% low FPS, a frame-time graph and CPU, iGPU and eGPU readings. It also counts the frames **Lossless Scaling** puts on screen. It is off until you switch it on.
+- Has a **Controls panel** beside the overlay with big rows for touch, mouse, keyboard and controller: Game Mode, Resizable BAR, GPU Power Mode, the power settings, Eject, Apps and GPU, and Settings. Handy on a handheld or in Xbox full screen mode.
+- Lets you set the overlay's **keyboard and controller shortcuts** from inside the overlay (default Ctrl + Alt + Shift + E, and View + X on a fresh install).
 - Turns Windows **Game Mode** on or off from the menu.
 - Switches **Resizable BAR** off for games, or back to NVIDIA's own setting, straight through the NVIDIA driver. No other tool is needed.
 - **Power Management** in one place: NVIDIA's **GPU Power Mode**, Windows' **Link State Power** and **USB Selective Suspend**, and **Restore Windows defaults** to undo it all.
 - Notices plug and unplug straight away, and has a Refresh item that rescans hardware if Windows is slow to pick the card up.
+- **Start with Windows** also works in **Xbox full screen mode**.
 - Checks GitHub once a day for a new version and can update itself, checking the download's checksum first. You can turn this off.
 - Writes a short `log.txt` next to the exe. Each start begins with a self-check of your setup, which makes problems much easier to track down.
 
@@ -78,13 +81,13 @@ Left-click the tray icon for the readings panel. Right-click for the menu:
 | Game Mode | Turns Windows Game Mode on or off |
 | Resizable BAR | Off, or NVIDIA's driver default. Shown only for cards that support it and drivers that offer it. Needs administrator. |
 | NVIDIA Profile Inspector | Opens it, and offers to download it if it is missing (optional) |
-| Overlay | Switches the in-game overlay on or off. Options are in Settings. |
+| Overlay | Switches the in-game overlay on or off. Options are in Settings and in the Controls panel. |
 | **Power Management** | Opens the four items below |
 | &nbsp;&nbsp;&nbsp;GPU Power Mode | Default / Optimal power / Adaptive / Maximum performance, in the NVIDIA driver. Needs administrator. |
 | &nbsp;&nbsp;&nbsp;Link State Power | Off, or back to what it was, for the current power plan |
 | &nbsp;&nbsp;&nbsp;USB Selective Suspend | Off, or back to what it was, for the current power plan |
 | &nbsp;&nbsp;&nbsp;Restore Windows defaults | Asks first, then undoes what the app changed or resets to Windows' own values |
-| Settings | Start with Windows, Always run as administrator, overlay options, update speeds, daily update check, log file, About |
+| Settings | Start with Windows, Always run as administrator, daily update check, overlay and Controls panel options, update speeds, and the Log file and About buttons |
 | Check for updates | Looks for a newer version on GitHub |
 | Support item | Optional. Opens the Ko-fi page. The wording changes every time you open the menu. |
 | Exit | Closes the app |
@@ -105,10 +108,30 @@ Since Windows 10 version 2004, Windows' per-app choice also takes priority over 
 The overlay is a click-through box that never takes focus. It is drawn in a corner of the screen of the game that has focus.
 
 - **Top:** the game's FPS, 1% low FPS and a frame-time graph (the last 120 frames). On a laptop or handheld the battery level and charge or discharge watts sit beside the 1% low.
-- **Below:** one block each for CPU, iGPU and eGPU with usage, temperature, watts and memory. Any other discrete GPU (AMD Radeon, Intel Arc) gets its own block from Windows counters. A block or column is left out when the PC cannot report it, so nothing shows made-up numbers.
+- **Below:** one block each for CPU, iGPU and eGPU with usage, temperature, watts and memory. The CPU watts are the chip's package power minus the iGPU's, so CPU plus iGPU adds up to the package. Any other discrete GPU (AMD Radeon, Intel Arc) gets its own block from Windows counters. A block or column is left out when the PC cannot report it, so nothing shows made-up numbers.
 - **Needs administrator for FPS.** Without it the FPS and graph show `--` and the other readings still work.
-- **Off until you switch it on**, from the menu, from Settings or with the hotkey (default Ctrl + Alt + Shift + E, changeable to another shortcut or controller buttons). While it is off or hidden it reads nothing.
+- **Lossless Scaling:** while it runs, the frames it puts on the screen are counted next to the game's own. When frame generation is clearly on (its output is more than 25 % above the game's rate), the big number is what reaches your screen and is marked **FPS FG**, and a **GAME FPS** row shows the game's own rate. The 1% low and the graph stay the game's. Frame generation built into a game (DLSS, FSR) is not told apart.
+- **Never counted as a game:** NVIDIA Profile Inspector, the Snipping Tool host, NVIDIA Control Panel and app, MSI Afterburner, RTSS, HWiNFO and GPU-Z.
+- **Off until you switch it on**, from the menu, from Settings or with a shortcut. While it is off or hidden it reads nothing.
 - Settings > Overlay lets you choose Only in games, the corner, the size (50 to 150 %), how see-through the background is (Solid, 25, 50 or 75 %) and the colour.
+
+### About the Controls panel
+
+A slim arrow tab sits against the side of the overlay. Tap or click it, or switch the overlay **on** with its shortcut, and the panel opens beside the overlay.
+
+- **What is in it:** Game Mode, Resizable BAR (greyed out, with the reason, when the card or driver cannot use it), GPU Power Mode, Link State Power, USB Selective Suspend, Eject, Apps and GPU, and More (Settings, Overlay, Refresh, NVIDIA Profile Inspector, Restore Windows defaults). Each row does exactly what the same right-click menu item does, with the same checks, saved earlier values and read-backs.
+- **Questions** (Eject, Restore Windows defaults, the app graphics choice, the Profile Inspector download, Restart as administrator) appear as a card inside the panel, in the middle of the screen. A card nobody answers is dismissed as Cancel after 30 seconds.
+- **Controller:** D-pad or left stick up and down, **A** to choose, **B** to go back. **Keyboard:** arrow keys, Enter and Esc. **Touch and mouse:** tap or click a row.
+- **Auto-hide:** a panel opened by the overlay shortcut folds by itself after 3, 2 or 1 seconds if nobody touches it. The first tap or button press keeps it open until you close it. A panel opened by tapping the tab stays open the same way.
+- **Focus:** while it is open the panel takes the focus, so the Xbox app and most games stop reacting to the same buttons. The app can only *read* a controller, not hide it, so a game that reads the pad even when it is not in front may still see your presses. Touch always works, and you can also open the panel while the game is paused.
+- Options are in Settings > Controls panel: **Controls tab** (on or off), **Hotkey opens Controls**, **Vibrate on switch-on** (a short buzz in connected controllers when the overlay turns on, off by default) and **Auto-hide**.
+
+### About the overlay shortcuts
+
+- **Keyboard:** the default is **Ctrl + Alt + Shift + E**. Change it in the Settings window (**Change hotkey**) or record a new one in the Controls panel (Settings > Overlay > **Keyboard**): press Ctrl, Alt and/or Shift with a key. Windows-key shortcuts are refused.
+- **Controller:** a fresh install starts with **View + X**. In the Controls panel (Settings > Overlay > **Controller**) pick a ready-made combination (LB + RB + View, LB + RB + Menu, L3 + R3, View + Menu) or **Record your own**: hold two to four buttons (LT and RT can be included), let go, and it is saved. B alone cancels. The shortcut is also read in the background, so it works in Xbox full screen mode while the Xbox app or a game is in front.
+- Each page has a **Restore default** row that restores only its own shortcut. A shortcut you saved earlier is never replaced by a new default.
+- The shortcuts are paused while you record one, so your current shortcut cannot fire in the middle of it.
 
 ### About Resizable BAR
 
@@ -133,6 +156,8 @@ You can also undo any of it by hand: Control Panel > Power Options > Change adva
 
 ## Settings
 
+Open **Settings** from the right-click menu (or from More in the Controls panel). On a wide screen the window has two columns with the same groups as the Controls panel: **General** (Start with Windows, Always run as administrator, Check for new versions), **Overlay**, **Overlay look**, **Controls panel** and **Readings**. **Log file** and **About** are buttons in the header. On a narrow screen it is one column that scrolls. **Start with Windows** creates a task that also starts the app in Xbox full screen mode; if you move the exe, use **Fix** next to it.
+
 Everything works without a config file. To change defaults, create `config.ini` next to the exe with `Key=Value` lines:
 
 | Key | Default | Meaning |
@@ -150,38 +175,47 @@ The update speeds and overlay options you pick in Settings are remembered in sma
 
 ## What it changes on your PC
 
-Only what you choose, and all of it can be undone (see **Restore Windows defaults** above):
+Nothing changes until you switch it on yourself. Only watching (the readings and the overlay) changes nothing in Windows. What you can switch on, and where it goes:
 
-- Windows' per-app graphics preference (set from **Apps and GPU**)
-- Windows Game Mode (current user)
-- The NVIDIA driver's Resizable BAR profile setting (**Driver default** undoes it)
-- The NVIDIA driver's global **GPU Power Mode** (**Default** undoes it)
-- **Link State Power** and **USB Selective Suspend** of the current Windows power plan, and the "visible in Power Options" flag of those two settings
-- A startup task, if you turn on **Start with Windows** or **Always run as administrator**
-- While the overlay is on, one Windows trace session named `eGPUStatusFpsSession`, which is stopped when the overlay is switched off and when the app exits
+- **Start with Windows:** a startup task named `eGPU-Status` in Windows Task Scheduler (or, if Windows refuses the task, a start-up entry for your user only)
+- **Always run as administrator:** a second task, `eGPU-Status-Admin`
+- **Apps and GPU:** Windows' per-app graphics preference (your user settings)
+- **Game Mode:** Windows Game Mode (current user)
+- **Resizable BAR:** the NVIDIA driver's profile setting (**Driver default** undoes it)
+- **GPU Power Mode:** the NVIDIA driver's global setting (**Default** undoes it)
+- **Link State Power** and **USB Selective Suspend:** the current Windows power plan, and the "visible in Power Options" flag of those two settings
+- **FPS counter:** while the overlay is on, one temporary Windows trace session named `eGPUStatusFpsSession`. It saves nothing and is stopped when the overlay is switched off and when the app exits.
 
-The BIOS and the card are never changed.
+The BIOS, the card's firmware and Windows' own files are never changed.
+
+### How to undo everything
+
+1. Right-click the tray icon > Power Management > **Restore Windows defaults** (or More in the Controls panel). It puts back Game Mode, the two power settings, GPU Power Mode and Resizable BAR.
+2. In Settings, switch off **Start with Windows** and **Always run as administrator**. That removes the startup tasks.
+3. In **Apps and GPU**, set any app you changed back to Auto.
+4. Close the app and delete its folder. Nothing else is left behind, apart from harmless "Auto" entries in Windows' graphics list if you used Apps and GPU.
 
 ## Files the app creates
 
-Almost everything stays in the app's own folder, so the app works best from a folder you can write to.
+Only in the folder where `eGPU-Status.exe` is, so the app works best from a folder you can write to. Short-lived copies in your Windows Temp folder are deleted right away.
 
 | File | What it is |
 |---|---|
 | `log.txt`, `log.old.txt` | What the app did (see Notes) |
 | `linkpower.txt` | The earlier values that **Restore Windows defaults** needs. Keep it next to the exe. |
-| `overlay.txt` | Overlay options |
+| `overlay.txt` | Overlay and Controls panel options, including your shortcuts |
 | `pollspeed.txt`, `idlepollspeed.txt` | Update speeds picked in Settings |
 | `runadmin.txt` | **Always run as administrator** is on |
 | `noautoupdate.txt`, `lastupdatecheck.txt` | The daily update check is off; the last check |
-| `config.ini` | Optional. You create it yourself. |
+| `eGPU-Status.exe.download`, `eGPU-Status.exe.old` | Only while the app updates itself, then removed |
 | `NVIDIA Profile Inspector\` | Only if you choose to download it |
+| `config.ini` | Optional. You create it yourself; the app only reads it. |
 
 ## Notes
 
 - The log is capped at about 200 KB and rotates to `log.old.txt`. It contains your PC model, app names and file paths, so check it before posting it anywhere.
 - Windows SmartScreen may warn about an unsigned exe. Each release lists the file's SHA-256 so you can verify your download with `Get-FileHash .\eGPU-Status.exe`.
-- Internet use is GitHub only: the update check and, if you choose, the Profile Inspector download. The support item opens ko-fi.com in your browser.
+- Internet use is GitHub only: the daily update check and, if you choose, the update itself (checked against its SHA-256 before it replaces the app) and the Profile Inspector download. No account, no ads, no tracking. The support item opens ko-fi.com in your browser.
 - The version number lives in one place, the `AppInfo` class at the top of `eGPU-Status.cs`.
 
 ## Credits and disclaimer
