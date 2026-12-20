@@ -1,4 +1,4 @@
-// eGPU Status (tray app) v1.14.2 (Stable): shows the NVIDIA eGPU's name, temperature, fan speed, load, power and VRAM,
+// eGPU Status (tray app) v1.21.24 (Stable): shows the NVIDIA eGPU's name, temperature, fan speed, load, power and VRAM,
 // and can safely eject the eGPU (same Windows call as "Safely Remove Hardware").
 // Build with build.bat (64-bit Windows, .NET Framework 4.x, NVIDIA driver installed).
 //
@@ -6,7 +6,7 @@
 // READ README.txt FIRST (section BUILDER NOTES): background, protected behaviour, checklist and what was never tested.
 // Keep README.txt and the CHANGELOG below in step with every build. Comments and public text stay neutral: describe what the
 // program does and why; background about a request or a log belongs in README.txt.
-// This is the STABLE line, version 1.14.2 (Stable). The owner keeps a separate EXPERIMENTAL build with other features.
+// This is the STABLE line, version 1.19.0 (Stable). The owner keeps a separate EXPERIMENTAL build with other features.
 //
 // SUPPORTED SETUP (what this app is for): an EXTERNAL NVIDIA GPU (eGPU) on Windows, connected over USB4 or Thunderbolt 3/4/5
 // (or OCuLink, when Windows treats the GPU as external). The host can be an Intel or an AMD laptop / handheld.
@@ -31,6 +31,42 @@
 //  7. Keep the scope above: external NVIDIA eGPU only. Do not "fix" the internal-GPU check by removing it.
 //
 //  CHANGELOG (newest first)
+//   1.21.24 [Clear Disclaimer] The About page now says plainly what the app changes outside itself and which files it creates. The one dense "Changes on your PC" paragraph became short, bulleted paragraphs: Changes on your PC (startup task eGPU-Status, admin task eGPU-Status-Admin, Windows' graphics list, Game Mode, NVIDIA driver settings, power plan), Files it creates (every file beside the exe, what each is for, temporary files), How to undo everything (4 steps) and FPS counter (the temporary tracing session). Also corrected: the old text said Restore Windows defaults puts back every change; it does not remove the startup tasks or the per-app graphics choices, and the new text says which step undoes what. Internet now also names the update download and its checksum. Text only. NOT compiled, not run on Windows.
+//   1.21.23 [Header Buttons] The two header buttons added in 1.21.22 (Log file, About) were hidden behind the title label, which is almost as wide as the window; only a sliver beside the close button showed. They are now brought to the front (like the Fix button) and the title and version labels stop short of them. SettingsForm.HeaderAction only. NOT compiled, not run on Windows.
+//   1.21.22 [Fit Settings] In the two-column Settings window, Help (Log file, About) is now two buttons in the header instead of a card, so the tallest column has 9 rows instead of 10. The row height (52 px at 100%) is also lowered in steps (48, 44, 42) when the screen's working area is too short, so 125 / 150 / 175% scaling needs no scrollbar. A one-column window (narrow screen) is unchanged: Help card, 52 px rows, scrolls. SettingsForm: rowH, Wide, HeaderAction. If rows are added to ShowSettings, keep WideRows / WideSections in step. NOT compiled, not run on Windows.
+//   1.21.21 [Wide Settings] The Settings window is now two columns wide (about 960 px at 100%) when the screen's working area has room for it, so every row shows without scrolling; left: General, Overlay, Readings; right: Overlay look, Controls panel, Help. On a narrower screen it stays one column of 480 px and scrolls as before. SettingsForm: colW / cols / ys, Section(name, column). Same rows, same names, same settings. NOT compiled (no compiler was available) and not run on Windows.
+//   1.21.20 [Tidy Settings Window] The Settings window now has the same groups, in the same order, as the Controls panel: General (Start with Windows, Always run as administrator, Check for new versions: the "Updates" card is gone, its one switch moved up), Overlay (Show overlay, Only in games, Overlay hotkey, Change hotkey), Overlay look (Position, Size, Background, Colour), Controls panel (Controls tab, Hotkey opens Controls, Vibrate on switch-on, Auto-hide), Readings, Help. \"Vibrate on switch-on\" moved from Overlay to Controls panel; the \"Hotkey\" row is called \"Overlay hotkey\" like in the panel. Nothing was added or removed, no setting changed. SettingsForm: the mouse wheel scrolls the list wherever the pointer is, the window keeps a margin above the taskbar and is pulled back inside the working area if anything moved it, and a short window no longer shows an empty scroll range. NOT compiled (no compiler was available this time) and not run on Windows.
+//   1.21.19 [Restore Default] (1) The overlay's controller shortcut now starts as View + X (PadCombo.DefaultOverlayPad; before, none was set), also in the Settings window's Reset. The keyboard default is unchanged, Ctrl + Alt + Shift + E. A saved setting is never changed by this: only a config that has no controller shortcut saved gets the new one. (2) Controls panel > Overlay: "Restore default" at the bottom of the Controller page (View+X; refused with a message if the Controls shortcut already uses it) and on the Keyboard record page (Ctrl+Alt+Shift+E). Each restores only its own shortcut. Compiled with Mono; not run on Windows.
+//   1.21.18 [Short Names] Controls panel, Overlay page: the rows "Keyboard shortcut" and "Controller shortcut" were cut off ("Ke...", "Controller shor...") because the shortcut next to them takes the room. They are now "Keyboard" and "Controller" (the page titles keep the full names) and the keyboard shortcut is written without spaces (Ctrl+Alt+Shift+E). No other row, the width of the panel and the first page are unchanged. Compiled with Mono; not run on Windows.
+//   1.21.17 [Keyboard Shortcut And Overlay On More] (1) Settings > Overlay has a "Keyboard shortcut" row that opens a record page in the Controls panel: press Ctrl, Alt and/or Shift with a key (the panel must have the focus, as it does when it is open); the same check and save as the Settings window (CheckKeyboard, ApplyHotkeyChoice), Esc or Cancel leaves, the shortcuts are paused while it is open. (2) The More page has an "Overlay" row that opens the same page as Settings > Overlay. Compiled with Mono; not run on Windows.
+//   1.21.16 [Tidy More] Controls panel, More page and the Settings pages under it: order only, no row added, removed or renamed, and the first page is untouched. More: Settings, Refresh, NVIDIA Profile Inspector, Restore Windows defaults (the two that close the panel come last). Settings: the Fix row (when shown), then the three switches (Start with Windows, Run as administrator, Check for new versions), then the Overlay and Readings pages. Overlay: Show overlay, Only in games, Overlay hotkey, Controller shortcut, then Position, Size, Background, Colour, then Controls tab, Hotkey opens Controls, Vibrate on switch-on, Auto-hide. Compiled with Mono; not run on Windows.
+//   1.21.15 [Pad Shortcut And Frame Gen] (1) Settings > Overlay > Controller shortcut has a new "Record your own" page inside the Controls panel: it shows the buttons as they are held, saves the combination when they are let go (the same check and the same save as the Settings window, the shortcuts are paused while the page is open) and B alone cancels. (2) The FPS counter no longer picks NVIDIA Profile Inspector, the Snipping Tool host and a few other utility windows as the game (they are on the list of programs that are never a game). (3) With Lossless Scaling running, the frames it puts on the screen are counted next to the game's own: while frame generation is on the big number is what reaches the screen (marked "FPS FG") and the row below shows the game's own rate ("GAME FPS"); with no frame generation nothing changes. The scaled window being in front no longer makes the counter drop the game. Compiled with Mono; not run on Windows.
+//   1.21.14 [Easier Controls] The Controls panel (overlay), touch and controller: (1) Rows, the close button and card buttons are taller (40 instead of 34 at 100 %; a long page such as the overlay settings falls back to the old size so every row stays on screen) and a tap in the gap around a row or the close button counts for it; the closed side tab is a little wider (34 instead of 30). (2) Controller and keyboard: a panel opened by the shortcut has its first row selected at once, a page opens on its current choice (or its first row), and Back (B, Left or Esc) lands on the row that opened the page instead of nothing; D-pad Left / Right (arrow keys too) go back / into a page. A tap or click clears the selection as before, so touch looks the same. Compiled with Mono (-langversion:5).
+//   1.21.13 [Tidy Settings] Settings window only: the long Overlay card is split into three cards, Overlay (show, only in games, hotkey, change hotkey, vibrate), Controls panel (Controls tab, hotkey opens Controls, auto-hide) and Overlay look (position, size, background, colour). The Auto-hide hint was cut off with "..." and is shorter now. Same rows, same switches, same saved values; nothing else changed. Compiled with Mono (-langversion:5).
+//   1.21.12 [Defaults And Watts] (1) Auto-hide now defaults to 3 s (was 2 s) and Vibrate on switch-on to Off (was On); an overlay.txt that already has autohide= / vibrate= keeps its saved values. (2) Overlay CPU watts: the Windows Energy Meter package counter covers the whole chip including the built-in GPU, so the CPU row and the iGPU row counted the iGPU's watts twice (example from a screenshot: CPU 18 W + iGPU 6 W with a 20 W TDP set). The CPU row now shows package minus iGPU when both are read, so CPU + iGPU = package; with no iGPU reading it still shows the package. Compiled with Mono (-langversion:5).
+//   1.21.11 [Credits] The About page (Credits) now names G-Helper: the overlay's FPS counting is a C# port of the ETW (DxgKrnl Present) frame counter used by G-Helper's overlay (GPL-3.0, by seerge). The README already said so; the in-app text did not. Text only: no code path changed. Also the README / changelog notes that said 1.21.6 to 1.21.10 were not compiled or not run were corrected after the 1.21.10 log (6 starts, 55 switch-ons, no errors). Compiled with Mono (-langversion:5).
+//   1.21.10 [First Open And Buzz] (1) The Controls panel now opens on the FIRST switch-on of a run too. Cause, from the 1.21.8 log: the panel (OverlayDock) is created by the first redraw of the overlay, which happens after the hotkey handler has asked it to open, so on the first switch-on after the app started the handler found no panel and skipped the request ("Overlay controls: focus taken" showed up only 21 s later, on the next switch-on; every later switch-on worked). The request is now kept for 5 s and handed to the panel the moment it is created. (2) New: a short double buzz in every connected controller (XInput, 2 x 90 ms) when the overlay is switched ON by its hotkey, keyboard or gamepad. Settings > Overlay > Vibrate on switch-on (On / Off, also in the Controls panel; overlay.txt line vibrate, 1 until changed). log.txt says how many controllers were pulsed (first 3 times). Written without a compiler; since compiled with Mono and run on Windows by the owner (log.txt of 1.21.10: no errors).
+//   1.21.9 [Pad Trigger Range] Found in the 1.21.8 log (Xbox Ally X): the trigger reading of 1.21.8 was wrong and read LT + RT as held while both triggers were released, so the shortcut X + LT + RT fired on X alone (the log shows "background report reads LT + RT" for the idle report, and X + LT + RT while only X was pressed). Cause: the controller's layout says its Z axis runs 0..-1 (Windows hands back the largest value, 65535, as -1), so the axis travel was computed as 1 and both trigger thresholds became 0. (1) The travel of a trigger axis is now taken from its bit size when the layout's largest value is not above its smallest, so Z reads 0..65535. (2) A shared trigger axis (one Z for both triggers, LT above the middle, RT below it) now rests at the middle of its range when the first report is near the middle, so starting the app while a trigger is held no longer shifts it. (3) On a shared axis LT and RT pulled together cancel out, so they cannot be read together; when the shortcut needs both, either trigger now counts as both in the background reader only (the desktop XInput reader still needs both), and log.txt says so once. Written without a compiler; since compiled with Mono and run on Windows by the owner (log.txt of 1.21.10: no errors).
+//   1.21.8 [Pad Triggers] The controller shortcut can now use LT and RT in Xbox mode. Xbox mode does not hand the buttons to the XInput reader while the Xbox app or a game is in front, so the shortcut depends on the Raw Input reader, and that one only read buttons 1-10 and the D-pad: a shortcut such as X + LT + RT worked on the desktop and could never fire in Xbox mode (the log of the Xbox Ally X shows X, B, A and D-pad reads from the background reader, never LT or RT). The Raw Input reader now also reads the Z and Rz axes as the triggers (Xbox-style pad: Z = LT, Rz = RT, pulled about half way; a pad with only a Z axis shares it, so LT and RT can be read one at a time but not together), and only when a shortcut that uses LT or RT is set, so the other shortcuts read exactly as before. log.txt lists, once per controller, which axes it has and how they are used. Written without a compiler; since compiled with Mono and run on Windows by the owner (log.txt of 1.21.10: no errors).
+//   1.21.7 [Fast First Picture] (1) The first picture of the overlay is posted before the CPU temperature look-up, not after it: that look-up (Windows performance counters, first use in a run of the app) took about 5 s in a log from the Xbox Ally X, so in 1.21.6 the overlay appeared 5 s or more after the hotkey. The copy used for that picture no longer shares its list of other GPUs with the worker. (2) When the overlay is off and its hotkey is on, the performance counters and the graphics adapter list it needs are read once in the background 20 s after start (below normal priority), so the first switch-on of a session is as quick as the later ones were. (3) log.txt says how long the first picture took (\"first picture N ms after switching on\"). (4) Start-up self-check: with administrator rights the Windows Task Scheduler operational log is switched on (it is off by default) and the last events of the startup task are listed (\"startup task events\"), to tell a task that never fired from one that fired while the app did not stay up. Written without a compiler; since compiled with Mono and run on Windows by the owner (log.txt of 1.21.10: no errors).
+//   1.21.6 [Xbox Start] (1) Start with Windows also works in Xbox full screen mode (FSE), where explorer.exe does not run and nothing that Explorer starts (Startup folder, Run key, Task Manager startup apps) runs: the startup task now has three triggers, at log on (as before), when the console session connects and when the session unlocks, and for five minutes after a log on or a console connect it tries again every minute (a start while the app already runs is ignored by the task's instance policy and by the single-instance check, which now happens before anything else in Main). If Windows refuses the extra triggers the task is created with the old log-on trigger only, and the log says so. An older task is upgraded by itself when this copy runs as administrator; otherwise Settings > Fix offers it. (2) The first overlay picture no longer waits for the iGPU, other-GPU, power and battery look-ups (they can take seconds on the first second of a run): it is drawn from the first eGPU, CPU and memory reading, and the rest follows. The overlay setting is saved on a pool thread instead of the window thread, and the explorer.exe check in the log is made on a pool thread and only counts the current session. Written without a compiler; since compiled with Mono and run on Windows by the owner (log.txt of 1.21.10: no errors).
+//   1.21.5 [Auto-hide 2 s] The Auto-hide default is 2 s (3 s, 2 s or 1 s can be chosen). Nothing else changed.
+//   1.21.4 [Stays Open] The second auto-hide (12 s without a tap) is gone. Only a panel that the overlay hotkey opened and nobody has touched folds by itself, after Auto-hide (3 s, 2 s or 1 s), and its countdown bar shows that time. The first tap, button press or key press ends the countdown (the bar disappears) and the panel stays open until it is closed with B, Esc, the X button or the close button; a panel opened by tapping the arrow stays open the same way. Prompt cards still dismiss themselves as Cancel after 30 s. Compiled with Mono; not run on Windows.
+//   1.21.3 [One Hotkey] The separate Controls hotkey (keyboard and gamepad) is gone: it did what switching the overlay off and on already does. Switching the overlay ON with its own hotkey, keyboard or gamepad (before: gamepad only), opens the Controls panel, and the panel folds by itself after Auto-hide (3 s, 2 s or 1 s, 2 s until changed; before: 12 s, 3 / 2 / 1) if nobody touches it; the first tap or button press hands over to the normal 12 s idle time, and a panel opened by tapping the arrow always uses 12 s. Settings > Overlay: "Controls hotkey" removed, "Pad opens Controls" is now "Hotkey opens Controls" (also in the Settings window), Auto-hide has 3 / 2 / 1 s. An old overlay.txt with ctlmods / ctlvk / ctlpad lines is read without them (they are ignored and dropped at the next save), so Ctrl + Alt + Shift + C is no longer registered. The code that registered the Controls shortcut is still there and inert (all three values stay 0). Compiled with Mono; not run on Windows.
+//   1.21.2 [Log And Idle Cost] Review of log.txt and of what runs in the background; nothing found that filled the log without limit in the 2000 lines checked, but four things were tightened. (1) Log(): the size of log.txt is counted and asked from the disk at the first line and then every 50 lines, instead of two file-system calls before every line (the lock is held during the write, and the overlay logs from the UI thread). (2) Overlay: the lines about the program in front ("counting frames of ...") are capped at 20 per run and "no frames counted" at 5, because switching between two programs all day wrote one line per switch. (3) Gamepad shortcut watcher: 10 reads a second while no button is held (25 while one is), not 25 all the time, so the thread wakes less often on battery; a hold needs at least half a second, so it is not missed. (4) Raw Input: one GetRawInputData call per report instead of two. Nothing else changed. Compiled with Mono; not run on Windows.
+//   1.21.1 [Arrow Only] (1) The side tab is just an arrow: the gear icon in a disc is gone. (2) New Settings > Overlay > Auto-hide (12 s, 3 s, 2 s, 1 s; overlay.txt line autohide, 12 until changed): how long a Controls panel that the controller shortcut opened stays up while nobody has touched it, so a person who does not use the panel is not bothered when toggling the overlay. The first tap, button press or key press ends that short time and the panel keeps its normal 12 s idle time; a panel opened by tapping the tab always uses 12 s. The countdown bar follows whichever time applies. Compiled with Mono; not run on Windows.
+//   1.21.0 [Side Controls] (1) The closed Controls tab is a slim upright arrow tab against the side of the overlay, centred on the overlay's height (45 px wide at the 150 % minimum scale, 126 to 180 px tall), instead of a wide button under or over it, so a scale above 100 % no longer makes it fight with the stats. (2) The open Controls panel is drawn beside the overlay, on its right (on its left when the overlay is at the right of the screen and the right has no room), lined up with the overlay's top, or its bottom in a bottom corner; only when neither side has room for it does it sit below or above the overlay as before. (3) A countdown bar under the panel's title shows how long is left before the panel folds by itself (12 s without a tap or a button press); every tap or press refills it and it turns amber for the last quarter. While the panel is open it is redrawn every 0.12 s instead of every 0.3 s. Nothing else changed. Compiled with Mono; the tab and panel were drawn under Mono; not run on Windows.
+//   1.20.0 [Background Pad] The log of a v1.19.3 run in Xbox mode shows that XInput reads the controller for the Controls panel (it has the focus: D-pad Right, A) but delivers none of the shortcut buttons to the shortcut watcher (it does not), so the shortcut could not work while the Xbox app or a game was in front. The shortcut now also listens through Raw Input with RIDEV_INPUTSINK, which delivers HID game controller reports to a window that is not in front. Standard layout only (buttons 1-10 as on an Xbox pad, hat switch = D-pad). log.txt lists the controllers it finds and a few of the reports, so a different layout can be added. Experimental: not run on Windows.
+//   1.19.3 [Pad Log] The controller shortcut watcher logs (up to 40 lines per run) when a controller becomes readable through XInput, when it is lost, what it reports while buttons are held, and if no controller can be read at all after 15 s. The log of the v1.19.0 and v1.19.2 runs in Xbox mode has no shortcut press at all, so it is not known yet whether Xbox mode passes the buttons to this app.
+//   1.19.2 [Shell Check] The first six presses of each overlay shortcut in a run now log what the system looks like before and 1.5 s after: the foreground window (program, class, title), whether explorer.exe is running (Xbox full screen mode replaces the Windows shell), the session and where the overlay window is, to find out how Xbox mode launches and isolates the app.
+//   1.19.1 [Pad Shortcut Repeat] log.txt showed every controller press of the overlay shortcut as two: OFF, then ON about a second later (Xbox mode, X + D-pad Up and L3 + R3), so it looked as if the shortcut did nothing. The watcher re-armed itself as soon as the held buttons were not exactly the combination (a thumb slipping on the D-pad, a stick click flickering), then fired again half a second later. It now needs every button of the combination to be let go first, and a pad press is ignored within 1.5 s of the last one. Also: the Resizable BAR helper named no function when it said "the driver does not offer the settings functions" (the log showed it since 19 Dec 22:35): it now only needs what the action uses (reading the state needs no write function) and names the missing NVAPI function.
+//   1.19.0 [Controller First] (1) The Controls panel now really gets the focus: the window carries WS_EX_NOACTIVATE (so a tap never steals the focus), and Windows does not hand the foreground to such a window, which is why the Xbox app kept highlighting its tiles behind the panel. The mark is lifted while the panel is open and put back when it folds, and log.txt says whether the focus was taken. (2) Settings > Overlay > Controller shortcut: ready-made button combinations (LB + RB + View, LB + RB + Menu, L3 + R3, View + Menu) that switch the overlay on and off, set from the overlay itself; before, a controller combination could only be recorded in a desktop window and none was set by default, so the shortcut did nothing on a handheld. (3) Switching the overlay ON with the controller shortcut opens the Controls panel (Settings > Overlay > Pad opens Controls, on by default); it folds away by itself after 12 s without input. (4) A greyed "Resizable BAR" row, with the reason (Not in driver / Can't read / Reading), is shown in the Controls panel when the eGPU could use it but the driver setting cannot be used, instead of hiding the row.
+//   1.18.2 [Controls Button] The closed Controls tab stays under (or over) the stats overlay but is now always centred on it, and is redrawn as a larger, centred button: 40 px tall at 100 % (about 60 px at 150 %), gear in a tinted disc, label and chevron centred as one group, soft accent wash and glow, brighter on hover and press.
+//   1.18.1 [Eject Guard] Eject said "A driver setting is being changed" far too often: the guard also counted a plain READ of the GPU power mode (pstateBusy), and every time the Controls tab opens it starts such a read through a helper process, which can take up to 30 s on an eGPU. Now only a real WRITE (rebarChanging, pstateChanging) blocks an eject, the two background status reads (not the ones inside a change) give up after 10 s instead of 30 s, and the log says which flag blocked. (2) A click on Resizable BAR or GPU power mode made while the driver is busy is no longer lost silently: it shows a short notice and is applied right after (GPU power mode keeps the last choice; a click is dropped if an eject or a restore starts first).
+//   1.18.0 [Overlay Settings] (1) Settings from the Controls tab (More > Settings) is a set of pages in the overlay itself, at the overlay's corner, instead of a desktop window: Start with Windows (and Fix when it is needed), Run as administrator, Overlay (Show overlay, Only in games, Overlay hotkey, Controls tab, and Position, Size, Background, Colour as pages of choices), Readings (While connected, While no eGPU) and Check for new versions. They click the same menu items and call the same overlay.Set / SetPollSeconds as the Settings window, so every rule is the window's; a switch keeps you on its page (DockRow.Stay), a choice goes back one step. "Change hotkey", "Controls hotkey", Log file and About are left to the Settings window of the right-click menu (they need a window or a key capture). (2) The Controls panel and its prompt cards now own the focus while they are open (the focus goes back to what had it when they close, unless you have moved on), so the Xbox shell or the game no longer reacts to the same controller buttons; XInput is read whatever has the focus, so before both reacted to one press. Also while open: the left stick moves up and down like the D-pad, a held direction repeats, and the keyboard works (Up, Down, Enter, Esc). The log says once per run whether a controller could be read through XInput here. A game in exclusive full screen may react to losing the focus; see README.txt. Nothing else changed.
+//   1.17.0 [Overlay Prompts] A prompt that a tap on the Controls tab starts (Eject, Restore Windows defaults, the app graphics question, the Profile Inspector download, Restart as administrator) is drawn as a card inside the Controls window itself, in the middle of the screen, instead of a desktop window that the shell places (the Xbox full screen experience put those at the top left). The card has the same heading, text and buttons as the window, with big button rows (touch, mouse), D-pad up/down and A on a controller (A presses the highlighted button, the one Enter would press in the window), B and the X as Cancel, and a prompt nobody answers is dismissed as Cancel after 30 s. A long text widens the card, then makes the text smaller, and says so if it is still cut. ModernDialog.ShowDialog hands the prompt to the card (OverlayDock.ShowCard) and waits for the answer like a dialog; when the overlay is not on screen, or the prompt did not start from the tab, the normal window is used, and Settings, About and the hotkey window stay windows. Fixed: the eject prompt never got the larger touch buttons, because the flag that says it was started from the tab was cleared before the prompt was shown (it is shown after a background lookup). Nothing else changed.
+//   1.16.0 [Controls Everywhere] The Controls tab reaches everything in the right-click menu, so Xbox mode / Game Mode needs no trip to the desktop: new rows Apps and GPU (a page of the open apps, the first eight, each with a page of its three choices: Let Windows decide, eGPU, iGPU; it asks the same question as the menu), and More (NVIDIA Profile Inspector, Restore Windows defaults, Settings, Refresh). Pages nest, Back and the controller B button go up one step, a choice returns one step. Prompts and windows no longer end up under the overlay: every window the app opens itself (prompts, Settings, About, the hotkey window) is raised above the overlay and the tab, kept in the middle of the screen (the Xbox full screen experience put them at the top left, where the overlay is) and gives the focus back to the game when it closes; while one is open the overlay and the tab stop claiming the top and the tab hides, and a prompt opened from the tab has larger buttons. Settings, which was not on top at all, now is. FPS fix: the FPS trace session now alternates between two names, because an overlay switched off and on again within a few seconds had its new session ended by the old run (0x1069 in the log, FPS stuck at 0). Nothing else changed.
+//   1.15.0 [Overlay Controls] The overlay gets a small Controls tab for touch, mouse, keyboard and controller. Collapsed it is a tab against the overlay panel; tapped, or opened with its own assignable keyboard shortcut or gamepad combination (default Ctrl + Alt + Shift + C, no gamepad default), it unfolds into big rows (at least 51 px high, never smaller than the overlay at 100%) for Game Mode, Resizable BAR, GPU Power Mode (opens a second page with the four choices), Link State Power, USB Selective Suspend and Eject. Each row clicks the right-click menu item that owns the switch, so every check, saved earlier value and read-back is the menu's; Eject folds the tab first and then asks its usual question. It is a second window (OverlayDock): the overlay itself stays click-through, and the tab never takes focus from the game. While open it also answers the controller (D-pad up/down, A, B; best effort, the game still sees the buttons) and folds away after 12 s without a tap. Nothing runs while it is collapsed. Settings > Overlay: new "Controls tab" switch and "Controls hotkey" row (its own window, same rules as the overlay hotkey, and the two must differ). overlay.txt: four new lines (controls, ctlmods, ctlvk, ctlpad); older files load with the defaults. The Controls shortcut is only registered while the overlay is on. Nothing else changed.
 //   1.14.2 [Clearer Restore Prompt] The Restore Windows defaults prompt is shorter and readable at a glance: two plain choices, "Undo app changes" (only what the app changed; shows what is saved) and "Reset to defaults" (a short list of the five settings and the value each gets), plus Cancel. Only the wording changed; the behaviour is the same as 1.14.0.
 //   1.14.1 [Overlay Background] The overlay Background choices (Solid / 25% / 50% / 75%) now look different from each other: the panel opacity had a minimum of 200 (of 255), so every see-through choice was drawn at the same opacity and only Solid differed. The minimum is now 24, so 25% is about 75% opaque, 50% half and 75% mostly see-through; the text stays fully opaque. Nothing else changed.
 //   1.14.0 [Power Management Menu] (1) New right-click item "Power Management", directly above Settings. It holds GPU Power Mode, Link State Power, USB Selective Suspend and "Restore Windows defaults" (moved out of Settings), so every power-related switch and the way back are in one place on the front. (2) Restore Windows defaults now shows what is saved and what each choice will do, and offers two clear choices: "Restore earlier" (the values saved before the app's changes) and "Windows defaults" (Game Mode on, Link State Power Moderate and USB Selective Suspend Enabled in the current power plan, the GPU power mode and Resizable BAR back to the driver's own), plus Cancel (the default). It runs in the background, so the menu and tray never freeze while a driver helper works. (3) Restore faults fixed: Resizable BAR was dropped from the restore list when the eGPU was unplugged (the driver setting then stayed Off for good) and was reported as put back even when the change was skipped because another one was running; the driver is now read first and the result is checked. The Game Mode value AllowAutoGameMode is now saved and restored too, and a Game Mode click that cannot save the earlier value no longer changes anything (like the other switches). Nothing else changed.
@@ -90,14 +126,14 @@ using Microsoft.Win32;
 // Version info embedded in the .exe (Explorer > Properties > Details). Keep in step with AppInfo below.
 [assembly: System.Reflection.AssemblyTitle("eGPU Status")]
 [assembly: System.Reflection.AssemblyProduct("eGPU Status (Stable)")]
-[assembly: System.Reflection.AssemblyVersion("1.14.2.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.14.2.0")]
-[assembly: System.Reflection.AssemblyInformationalVersion("1.14.2 (Stable)")]
+[assembly: System.Reflection.AssemblyVersion("1.21.24.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.21.24.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("1.15.0 (Stable)")]
 
 // The ONE place to change the version. Shown in the log and as a dim line at the bottom of the right-click menu (no build date on the GUI).
 static class AppInfo
 {
-    public const string Version = "1.14.2";
+    public const string Version = "1.21.24";
     public const string Channel = "Stable";                       // the experimental build uses "Experimental"
     public const string Full = "v" + Version + " (" + Channel + ")";     // e.g. "v1.4.0 (Stable)"
 }
@@ -950,9 +986,21 @@ static class RebarDrs
             getBase = Fn<BaseFn>(0xDA8466A0); enumProfiles = Fn<EnumFn>(0xBC371EE0);
             getSetting = Fn<GetFn>(0x73BF8338); setSetting = Fn<SetFn>(0x577DD202);
             deleteSetting = Fn<IdFn>(0xE4A26362); restoreSetting = Fn<IdFn>(0x53F0381E);
-            if (init == null || create == null || destroy == null || load == null || save == null || getBase == null || enumProfiles == null
-                || getSetting == null || setSetting == null || deleteSetting == null || restoreSetting == null)
-            { Console.Out.WriteLine("state=unknown;changed=0;error=the driver does not offer the settings functions"); return 2; }
+            // Only what the action needs has to be there: reading the state does not need the write functions. The error names what is missing.
+            StringBuilder missing = new StringBuilder();
+            if (init == null) missing.Append(" Initialize");
+            if (create == null) missing.Append(" CreateSession");
+            if (destroy == null) missing.Append(" DestroySession");
+            if (load == null) missing.Append(" LoadSettings");
+            if (getBase == null) missing.Append(" GetBaseProfile");
+            if (enumProfiles == null) missing.Append(" EnumProfiles");
+            if (getSetting == null) missing.Append(" GetSetting");
+            if (action == "off" && setSetting == null) missing.Append(" SetSetting");
+            if ((action == "off" || action == "default") && save == null) missing.Append(" SaveSettings");
+            if (action == "default" && deleteSetting == null) missing.Append(" DeleteSetting");
+            if (action == "default" && restoreSetting == null) missing.Append(" RestoreDefault");
+            if (missing.Length > 0)
+            { Console.Out.WriteLine("state=unknown;changed=0;error=this NVIDIA driver (nvapi64.dll) does not offer the driver-settings function(s):" + missing.ToString()); return 2; }
             int st = init();
             if (st != 0) { Console.Out.WriteLine("state=unknown;changed=0;error=NvAPI start failed (code " + st + ")"); return 2; }
             buf = Marshal.AllocHGlobal(SettingSize + 256);
@@ -2753,6 +2801,142 @@ class ReadingsPanel : Control
     }
 }
 
+// Every window the app opens by itself (prompts, Settings, About, the hotkey picker) goes through here. It puts the window above the overlay
+// and the Controls tab, keeps it centred (the Xbox full screen experience can place new windows at the top left, under the overlay), brings
+// it to the front and hands the focus back to the game when it closes. While one is open, the overlay and the tab do not re-claim the top.
+static class DialogGuard
+{
+    [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int w, int h, uint flags);
+    [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr hWnd);
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
+    [DllImport("user32.dll")] static extern bool AttachThreadInput(uint from, uint to, bool attach);
+    [DllImport("user32.dll")] static extern bool IsWindow(IntPtr hWnd);
+    [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
+
+    static readonly IntPtr TopMostWindow = new IntPtr(-1);
+    const uint SWP_NOSIZE = 0x1, SWP_NOMOVE = 0x2, SWP_NOACTIVATE = 0x10, SWP_SHOWWINDOW = 0x40;
+    static int open;
+
+    // True while a prompt opened from the Controls tab is on screen: its buttons are drawn larger, for a finger.
+    public static bool Big;
+
+    // Prompts drawn as a card inside the overlay's Controls panel (OverlayDock.ShowCard) are not windows, but the overlay must still not claim the top over them.
+    public static int Cards;
+
+    public static bool Active { get { return open > 0 || Cards > 0; } }
+
+    // True while one of the app's own desktop windows is open (the Controls panel hides itself then; it does not for its own card).
+    public static bool WindowOpen { get { return open > 0; } }
+
+    static bool Ours(IntPtr h)
+    {
+        try { uint pid; GetWindowThreadProcessId(h, out pid); return pid == (uint)Process.GetCurrentProcess().Id; }
+        catch { return true; }
+    }
+
+    public static void Raise(Form f)
+    {
+        try
+        {
+            if (f.IsHandleCreated && !f.IsDisposed)
+                SetWindowPos(f.Handle, TopMostWindow, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+        }
+        catch { }
+    }
+
+    // SetForegroundWindow is refused for a process that does not have the input focus (the Controls tab never takes it), so the thread is
+    // attached to the foreground window's thread for the moment of the call.
+    static void Focus(IntPtr h)
+    {
+        try
+        {
+            IntPtr fg = GetForegroundWindow();
+            uint pid;
+            uint other = fg == IntPtr.Zero ? 0 : GetWindowThreadProcessId(fg, out pid), me = GetCurrentThreadId();
+            if (other != 0 && other != me && AttachThreadInput(me, other, true))
+            {
+                try { SetForegroundWindow(h); }
+                finally { AttachThreadInput(me, other, false); }
+            }
+            else SetForegroundWindow(h);
+        }
+        catch { }
+    }
+
+    // The overlay's Controls panel takes the focus while it is open, so the Xbox shell or the game stops reacting to the same controller buttons
+    // (XInput is read whatever has the focus, so both would act on one press). Returns the window that had the focus (zero if none or ours).
+    public static IntPtr TakeForeground(IntPtr h)
+    {
+        IntPtr before = IntPtr.Zero;
+        try { before = GetForegroundWindow(); if (before == h || (before != IntPtr.Zero && Ours(before))) before = IntPtr.Zero; } catch { before = IntPtr.Zero; }
+        Focus(h);
+        return before;
+    }
+
+    // Gives the focus back, unless the person has already moved on to another window since.
+    public static void GiveForeground(IntPtr back)
+    {
+        try
+        {
+            if (back == IntPtr.Zero || !IsWindow(back)) return;
+            IntPtr fg = GetForegroundWindow();
+            if (fg == IntPtr.Zero || Ours(fg)) Focus(back);
+        }
+        catch { }
+    }
+
+    // Call at the end of a window's constructor. home = the screen to keep it centred on, or null to leave its position alone.
+    public static void Track(Form f, Screen home)
+    {
+        IntPtr before = IntPtr.Zero;
+        try { before = GetForegroundWindow(); if (before != IntPtr.Zero && Ours(before)) before = IntPtr.Zero; } catch { before = IntPtr.Zero; }
+        IntPtr back = before;
+        bool[] counted = new bool[1];
+        Point[] put = new Point[1];
+        int[] ticks = new int[1];
+        System.Windows.Forms.Timer t = new System.Windows.Forms.Timer();
+        t.Interval = 250;
+        t.Tick += delegate
+        {
+            try
+            {
+                if (f.IsDisposed) { t.Stop(); return; }
+                ticks[0]++;
+                if (home != null && ticks[0] <= 8 && Control.MouseButtons == MouseButtons.None && f.Location != put[0])
+                {
+                    Point wasAt = f.Location;
+                    UiTheme.CenterOn(f, home);      // something moved it: put it back in the middle (only in the first two seconds)
+                    put[0] = f.Location;
+                    Action<string> report = UiTheme.Report;
+                    if (report != null) report("Window \"" + f.Text + "\" was moved to " + wasAt.X + "," + wasAt.Y + " by the system and put back in the middle.");
+                }
+                Raise(f);
+            }
+            catch { }
+        };
+        f.Shown += delegate
+        {
+            if (!counted[0]) { counted[0] = true; open++; }
+            put[0] = f.Location;
+            Raise(f);
+            try { f.Activate(); } catch { }
+            if (f.IsHandleCreated) Focus(f.Handle);
+            t.Start();
+        };
+        f.FormClosed += delegate
+        {
+            t.Stop();
+            t.Dispose();
+            if (counted[0]) { counted[0] = false; open = Math.Max(0, open - 1); }
+            if (open == 0 && back != IntPtr.Zero)
+            {
+                try { if (IsWindow(back)) Focus(back); } catch { }      // the game gets its keyboard and controller back
+            }
+        };
+    }
+}
+
 // Shared look for the app's dialogs: heading, text, a footer strip with flat buttons, dark/light to match Windows.
 // Picked = index of the button that was chosen, -1 when closed another way.
 class ModernDialog : Form
@@ -2766,6 +2950,7 @@ class ModernDialog : Form
         UiTheme.FitScreen();
         UiTheme.Refresh();
         Text = title;
+        cardHeading = heading; cardBody = body; cardButtons = buttons; cardPrimary = primary; cardDef = def; cardDanger = danger;
         Font = UiTheme.FBody;
         AutoScaleMode = AutoScaleMode.None;
         FormBorderStyle = FormBorderStyle.None;
@@ -2780,13 +2965,14 @@ class ModernDialog : Form
         HandleCreated += delegate { UiTheme.Polish(Handle, false); UiTheme.Outline(Handle); };
         Shown += delegate { UiTheme.CenterOn(this, home); Activate(); };
 
-        int pad = UiTheme.S(24), gap = UiTheme.S(8), btnH = UiTheme.S(32);
+        bool big = DialogGuard.Big;      // opened from a tap on the Controls tab
+        int pad = UiTheme.S(24), gap = UiTheme.S(big ? 12 : 8), btnH = UiTheme.S(big ? 48 : 32);
         TextFormatFlags mf = TextFormatFlags.NoPadding | TextFormatFlags.SingleLine;
         int[] bw = new int[buttons.Length];
         int total = 0;
         for (int i = 0; i < buttons.Length; i++)
         {
-            bw[i] = Math.Max(UiTheme.S(88), TextRenderer.MeasureText(buttons[i], UiTheme.FButton, new Size(int.MaxValue, btnH), mf).Width + UiTheme.S(32));
+            bw[i] = Math.Max(UiTheme.S(big ? 112 : 88), TextRenderer.MeasureText(buttons[i], UiTheme.FButton, new Size(int.MaxValue, btnH), mf).Width + UiTheme.S(32));
             total += bw[i] + (i > 0 ? gap : 0);
         }
         int clientW = Math.Max(UiTheme.S(460), total + 2 * pad);
@@ -2794,7 +2980,7 @@ class ModernDialog : Form
 
         int headH = TextFit.Height(heading, UiTheme.FHead, cw - UiTheme.S(32)) + UiTheme.S(4);
         int bodyH = TextFit.Height(body, UiTheme.FBody, cw) + UiTheme.S(6);
-        int footerH = UiTheme.S(64);
+        int footerH = UiTheme.S(big ? 80 : 64);
         int y = UiTheme.S(3) + UiTheme.S(22);
 
         Panel strip = new Panel();                      // thin colour strip at the top
@@ -2854,6 +3040,33 @@ class ModernDialog : Form
         if (cancel >= 0 && cancel < made.Length) CancelButton = made[cancel];
         ClientSize = new Size(clientW, y + footerH);
         UiTheme.CenterOn(this, home);
+        DialogGuard.Track(this, home);
+    }
+
+    // Set by the overlay's Controls panel: draws a prompt as a card inside the overlay (a desktop window is placed by the shell, and the Xbox
+    // full screen experience puts it at the top left). Returns the picked button, -1 when dismissed, or int.MinValue when it cannot be drawn there.
+    public static Func<string, string, string, string[], int, int, bool, int> CardHost;
+    string cardHeading = "", cardBody = "";
+    string[] cardButtons;
+    int cardPrimary = -1, cardDef = -1;
+    bool cardDanger;
+
+    // Prompts that a tap on the Controls tab opened are shown as a card in the overlay; everything else is the normal window.
+    public new DialogResult ShowDialog()
+    {
+        Func<string, string, string, string[], int, int, bool, int> host = CardHost;
+        if (DialogGuard.Big && host != null && cardButtons != null)
+        {
+            int r = int.MinValue;
+            try { r = host(Text, cardHeading, cardBody, cardButtons, cardPrimary, cardDef, cardDanger); }
+            catch { r = int.MinValue; }
+            if (r != int.MinValue)
+            {
+                Picked = r;
+                return r >= 0 ? DialogResult.OK : DialogResult.Cancel;
+            }
+        }
+        return base.ShowDialog();
     }
 
     protected override void WndProc(ref Message m)
@@ -3033,6 +3246,7 @@ class AboutForm : Form
         ActiveControl = close;
         ClientSize = new Size(w, top + bodyH + footerH);
         UiTheme.CenterOn(this, home);
+        DialogGuard.Track(this, home);
     }
 
     protected override void WndProc(ref Message m)
@@ -3706,15 +3920,31 @@ class SettingsForm : Form
     readonly List<Rectangle> rules = new List<Rectangle>();
     readonly List<MethodInvoker> detach = new List<MethodInvoker>();
     readonly Color card;
-    readonly int width;
-    int y, cardTop = -1;
+    const int WideRows = 9, WideSections = 3;      // the tallest column of the two-column window (left: General 3, Overlay 4, Readings 2)
+    readonly int width, colW, cols, rowH;       // colW: one column; cols: 2 when the screen has room for two, else 1
+    int y, cardTop = -1, col;
+    readonly int[] ys = new int[2];       // where each column has got to (only column 0 is used when cols is 1)
 
     public SettingsForm()
     {
         UiTheme.FitScreen();
         UiTheme.Refresh();
         card = UiTheme.Dark ? Color.FromArgb(48, 49, 51) : Color.FromArgb(244, 245, 247);
-        width = UiTheme.S(480);
+        colW = UiTheme.S(480);
+        int room = 0;
+        try { room = Screen.FromPoint(Cursor.Position).WorkingArea.Width; } catch { }
+        cols = room >= 2 * colW + UiTheme.S(40) ? 2 : 1;
+        width = cols * colW;
+        rowH = UiTheme.S(52);
+        if (cols > 1)       // two columns: lower the rows step by step until the tallest column fits the screen
+        {
+            int high = 0;
+            try { high = Screen.FromPoint(Cursor.Position).WorkingArea.Height; } catch { }
+            int[] tries = new int[] { 52, 48, 44, 42 };
+            rowH = UiTheme.S(42);
+            foreach (int t in tries)
+                if (UiTheme.S(60) + WideRows * UiTheme.S(t) + WideSections * UiTheme.S(30) + UiTheme.S(24) <= high - UiTheme.S(48)) { rowH = UiTheme.S(t); break; }
+        }
         Text = "eGPU Status settings";
         Font = UiTheme.FBody;
         AutoScaleMode = AutoScaleMode.None;
@@ -3768,22 +3998,47 @@ class SettingsForm : Form
     void EndCard()
     {
         if (cardTop < 0) return;
-        cards.Add(new Rectangle(UiTheme.S(20), cardTop, width - UiTheme.S(40), y - cardTop));
+        cards.Add(new Rectangle(col * colW + UiTheme.S(20), cardTop, colW - UiTheme.S(40), y - cardTop));
         cardTop = -1;
     }
 
-    public void Section(string name)
+    public bool Wide { get { return cols > 1; } }
+
+    // A small button in the header, left of the close button (two-column window only). Call in order: the last one is the leftmost.
+    int headerLeft = -1;
+    public void HeaderAction(string name, int w, MethodInvoker run)
+    {
+        if (headerLeft < 0) headerLeft = width - UiTheme.S(42) - UiTheme.S(8);
+        Button b = UiTheme.Pill(name, UiTheme.S(w), UiTheme.S(28), UiTheme.Field, UiTheme.FieldHover, UiTheme.Text, UiTheme.DialogBg);
+        b.Location = new Point(headerLeft - b.Width, UiTheme.S(15));
+        b.AccessibleName = name;
+        b.Click += delegate { run(); };
+        Controls.Add(b);
+        b.BringToFront();      // the title and version labels are as wide as the window and would cover it
+        foreach (Control c in Controls)
+            if (c is Label && c.Right > b.Left) c.Width = Math.Max(UiTheme.S(60), b.Left - UiTheme.S(8) - c.Left);
+        headerLeft = b.Left - UiTheme.S(8);
+    }
+
+    // column: 0 left, 1 right (a single-column window stacks everything in column 0)
+    public void Section(string name, int column)
     {
         EndCard();
+        if (cols > 1)
+        {
+            ys[col] = y;
+            col = Math.Max(0, Math.Min(column, cols - 1));
+            y = ys[col];
+        }
         y += UiTheme.S(8);
-        body.Controls.Add(Words(name, UiTheme.FSub, UiTheme.Sub, UiTheme.DialogBg, UiTheme.S(20), y, width - UiTheme.S(40)));
+        body.Controls.Add(Words(name, UiTheme.FSub, UiTheme.Sub, UiTheme.DialogBg, col * colW + UiTheme.S(20), y, colW - UiTheme.S(40)));
         y += UiTheme.S(22);
         cardTop = y;
     }
 
     Label Row(string name, string hint, Control control)
     {
-        int h = UiTheme.S(52), left = UiTheme.S(34), right = width - UiTheme.S(34);
+        int h = rowH, left = col * colW + UiTheme.S(34), right = (col + 1) * colW - UiTheme.S(34);
         if (y > cardTop) rules.Add(new Rectangle(left, y, right - left, 1));      // thin line between rows of a card
         control.Location = new Point(right - control.Width, y + (h - control.Height) / 2);
         control.AccessibleName = name;
@@ -3811,7 +4066,7 @@ class SettingsForm : Form
         if (fix != null)
         {
             repair = UiTheme.Pill("Fix", UiTheme.S(56), UiTheme.S(28), UiTheme.Accent, UiTheme.AccentHover, Color.White, card);
-            repair.Location = new Point(t.Left - repair.Width - UiTheme.S(8), rowTop + (UiTheme.S(52) - repair.Height) / 2);
+            repair.Location = new Point(t.Left - repair.Width - UiTheme.S(8), rowTop + (rowH - repair.Height) / 2);
             repair.Visible = fix.Available;
             sub.Width = repair.Left - sub.Left - UiTheme.S(8);
             repair.Click += delegate { fix.PerformClick(); };
@@ -3854,16 +4109,47 @@ class SettingsForm : Form
     public void Finish()
     {
         EndCard();
-        y += UiTheme.S(16);
+        ys[col] = y;
+        y = Math.Max(ys[0], ys[1]) + UiTheme.S(16);       // the taller column decides the height
         Rectangle area = Screen.FromPoint(Cursor.Position).WorkingArea;
-        int top = UiTheme.S(60), h = Math.Min(y, area.Height - top - UiTheme.S(16));
+        int top = UiTheme.S(60), h = Math.Max(UiTheme.S(160), Math.Min(y, area.Height - top - UiTheme.S(48)));      // a margin above the taskbar
         body.SetBounds(0, top, width, h);
         if (h < y) { body.AutoScrollMinSize = new Size(0, y); body.Scroll += delegate { body.Invalidate(); }; }
         Controls.Add(body);
         ClientSize = new Size(width, top + h);
         Screen home = Screen.FromPoint(Cursor.Position);
         UiTheme.CenterOn(this, home);
-        Shown += delegate { UiTheme.CenterOn(this, home); };
+        Shown += delegate { UiTheme.CenterOn(this, home); KeepInside(home); };
+        DialogGuard.Track(this, home);
+    }
+
+    // If anything left the window partly under the taskbar, move it up (only ever up and left, never resized).
+    void KeepInside(Screen home)
+    {
+        try
+        {
+            Rectangle a = home.WorkingArea;
+            int nx = Math.Max(a.Left, Math.Min(Left, a.Right - Width)), ny = Math.Max(a.Top, Math.Min(Top, a.Bottom - Height));
+            if (nx != Left || ny != Top) Location = new Point(nx, ny);
+        }
+        catch { }
+    }
+
+    // The wheel scrolls the list wherever the pointer is (over the title too), not only when a row has the focus.
+    protected override void OnMouseWheel(MouseEventArgs e)
+    {
+        try
+        {
+            if (body.AutoScrollMinSize.Height > body.ClientSize.Height)
+            {
+                int step = Math.Max(1, Math.Abs(e.Delta) / 120) * (e.Delta < 0 ? -1 : 1) * UiTheme.S(48);
+                body.AutoScrollPosition = new Point(0, -body.AutoScrollPosition.Y - step);
+                body.Invalidate();
+                return;
+            }
+        }
+        catch { }
+        base.OnMouseWheel(e);
     }
 
     protected override void WndProc(ref Message m)
@@ -4199,6 +4485,7 @@ class TrayApp : ApplicationContext
     volatile int pstateValue;      // the driver's number when pstateState is "set" (0 Adaptive, 1 Maximum, 5 Optimal)
     volatile bool pstateBusy;
     volatile bool pstateChanging;      // a change (not just a read) is running: the menu item shows "Working" and is greyed out
+    bool rebarPending;      // a Resizable BAR click made while a driver read or change was running; applied when it ends (UI thread only)
     string pstatePending;      // a choice made while a read was still running; applied as soon as the read ends (UI thread only)
     string pstateErrLogged = "";      // the last "could not be read" reason written to the log, so it is not repeated on every menu open
     ToolStripMenuItem powerItem;      // "GPU Power Mode" in the right-click menu, with one row per choice (powerChoices, same order as PstateKeys)
@@ -4220,6 +4507,11 @@ class TrayApp : ApplicationContext
     readonly ToolStripMenuItem overlayOnItem = new ModernMenuItem("Show overlay"), overlayGamesItem = new ModernMenuItem("Only in games"),
         overlayKeyItem = new ModernMenuItem("Overlay hotkey");      // not in the menu: they own the switches shown in Settings
     EgpuOverlay overlay;                   // in-game stats box, see EgpuOverlay below
+    ToolStripMenuItem setFix, setAlways, setAuto;      // the items behind the Settings window, kept so the Controls tab can show the same switches
+    ToolStripMenuItem settingsItem, restoreItem;      // fields so the overlay's Controls tab can click them, see DockMoreRows
+    List<KeyValuePair<string, string>> dockApps;      // the open apps, listed once each time the Controls tab opens (not on every redraw)
+    ToolStripMenuItem gameItem;            // a field (not a local) so the overlay's Controls tab can read it, see DockMainRows
+    readonly ToolStripMenuItem overlayCtlItem = new ModernMenuItem("Controls tab");      // not in the menu: owns the switch shown in Settings
     bool hotkeyDialogOpen;                 // the "Set hotkey" window is showing
     readonly object logGate = new object();
     volatile bool ejecting;
@@ -4365,7 +4657,13 @@ class TrayApp : ApplicationContext
         ThreadPool.QueueUserWorkItem(delegate
         {
             string xml;
-            if (RunSchtasks("/Query /TN \"" + TaskName + "\" /XML", out xml) != 0 || PointsHere(xml)) return;
+            if (RunSchtasks("/Query /TN \"" + TaskName + "\" /XML", out xml) != 0 || TaskIsCurrent(xml)) return;
+            if (IsAdmin() && PointsHere(xml))      // 1.21.6: an older task is upgraded by itself when this copy has the rights for it (same rights level as before)
+            {
+                string up = CreateTask(xml.IndexOf("HighestAvailable", StringComparison.OrdinalIgnoreCase) >= 0);
+                Log(up == null ? "Startup task upgraded: " + taskTriggerNote + "." : "Startup task could not be upgraded: " + up);
+                if (up == null) return;
+            }
             try { sync.BeginInvoke(new MethodInvoker(delegate { fixItem.Available = true; })); } catch { }
         });
         ToolStripMenuItem exit = new ModernMenuItem("Exit");
@@ -4379,8 +4677,10 @@ class TrayApp : ApplicationContext
         overlayOnItem.Click += delegate { overlay.SetEnabled(!overlay.IsOn); };
         overlayGamesItem.Click += delegate { overlay.SetGamesOnly(!overlay.GamesOnly); overlayGamesItem.Checked = overlay.GamesOnly; };
         overlayKeyItem.Click += delegate { overlay.SetHotkey(!overlay.HotkeyOn); overlayKeyItem.Checked = overlay.HotkeyOn; };
+        overlayCtlItem.Checked = overlay.ControlsOn;
+        overlayCtlItem.Click += delegate { overlay.SetControlsOn(!overlay.ControlsOn); overlayCtlItem.Checked = overlay.ControlsOn; };
         overlayItem.Tag = new Glyph("\uE7F4");
-        overlayItem.ToolTipText = "Shows FPS, 1% low FPS, a frame-time graph and CPU, iGPU and eGPU readings over your game. FPS needs administrator. Options are in Settings";
+        overlayItem.ToolTipText = "Shows FPS, 1% low FPS, a frame-time graph and CPU, iGPU and eGPU readings over your game, with a small Controls tab beside it. FPS needs administrator. Options are in Settings";
         overlayItem.Click += delegate { keepOpenStamp = Environment.TickCount; overlay.SetEnabled(!overlay.IsOn); };      // the menu stays open, like Game Mode
 
         ContextMenuStrip menu = new ContextMenuStrip();
@@ -4412,13 +4712,14 @@ class TrayApp : ApplicationContext
             catch (Exception ex) { Log("Could not save the update setting: " + ex.Message); }
         };
         SetupUpdates(updateItem, noAuto);
-        ToolStripMenuItem settingsItem = new ModernMenuItem("Settings");
+        settingsItem = new ModernMenuItem("Settings");
         settingsItem.Tag = new Glyph("\uE713");
         fixItem.AvailableChanged += delegate { settingsItem.Text = fixItem.Available ? "Settings  \u00B7  1 to fix" : "Settings"; };
+        setFix = fixItem; setAlways = alwaysItem; setAuto = autoItem;
         settingsItem.Click += delegate { ShowSettings(startupItem, fixItem, alwaysItem, autoItem); };
         inspectorItem.Tag = new Glyph("\uE9E9");
         inspectorItem.ToolTipText = "Optional separate tool to look at or change NVIDIA driver settings. Game Mode and Resizable BAR do not need it";
-        ToolStripMenuItem gameItem = new ModernMenuItem("Game Mode");      // Windows' own Game Mode setting (current user, no administrator rights needed)
+        gameItem = new ModernMenuItem("Game Mode");      // Windows' own Game Mode setting (current user, no administrator rights needed)
         gameItem.Tag = new Glyph("\uE7FC");
         gameItem.ToolTipText = "Windows' own Game Mode setting (Settings > Gaming > Game Mode). Click to switch it";
         const string gameKey = @"Software\Microsoft\GameBar";
@@ -4507,7 +4808,10 @@ class TrayApp : ApplicationContext
         usbItem.ToolTipText = "Windows' own USB selective suspend (Power Options > USB settings). Off stops Windows from suspending USB devices to save power, which can include the USB4 connection. Applies to the current power plan, on battery and plugged in. It can use a little more battery. Click to switch; the earlier setting comes back";
         usbItem.Click += delegate { keepOpenStamp = Environment.TickCount; LinkToggle(PowerLink.Usb, "USB Selective Suspend"); };
         menu.Opening += delegate { LinkText(); };      // read when the menu opens; nothing is polled
-        ToolStripMenuItem restoreItem = new ModernMenuItem("Restore Windows defaults");      // moved here from Settings: the way back for everything in Power Management and more
+        // The overlay's Controls tab: these same switches as big touch rows. A row clicks the menu item that owns the switch, so every check,
+        // saved earlier value and read-back is the menu's. The last argument is what the menu does when it opens: re-read the states.
+        overlay.SetControlRows(DockMainRows, delegate { dockApps = null; gameText(); RebarRefresh(); PstateRefresh(); LinkText(); });
+        restoreItem = new ModernMenuItem("Restore Windows defaults");      // moved here from Settings: the way back for everything in Power Management and more
         restoreItem.Tag = new Glyph("\uE777");
         restoreItem.ToolTipText = "Asks first and shows what it will do. Puts back what this app changed in Windows and the NVIDIA driver, or sets those settings to Windows' own defaults";
         restoreItem.Click += delegate { RestoreDefaults(); };
@@ -4760,11 +5064,18 @@ class TrayApp : ApplicationContext
             {
                 bool elevated = xml.IndexOf("HighestAvailable", StringComparison.OrdinalIgnoreCase) >= 0;
                 bool samePath = PointsHere(xml);
-                Rep(samePath, "startup task present, " + (elevated ? "runs elevated" : "normal rights")
-                    + (samePath ? "" : ", but it points to a different exe location (right-click > Settings > Fix)"));
+                bool current = TaskIsCurrent(xml);
+                Rep(samePath && (current || IsAdmin()), "startup task present, " + (elevated ? "runs elevated" : "normal rights")
+                    + (!samePath ? ", but it points to a different exe location (right-click > Settings > Fix)"
+                    : current ? (xml.IndexOf("SessionStateChangeTrigger", StringComparison.Ordinal) >= 0
+                        ? ", starts at log on and when the console session connects or unlocks (this also covers Xbox full screen mode)"
+                        : ", starts at log on only (Windows refused the extra triggers, so Xbox full screen mode may not start it)")
+                    : (IsAdmin() ? ", an older one; it is being upgraded to also start in Xbox full screen mode"
+                        : ", an older one that does not start in Xbox full screen mode (right-click > Settings > Fix)")));
                 Info("startup task history", delegate { return TaskHistoryText(); });
+                Info("startup task events", delegate { return TaskTraceText(); });
             }
-            else if (RunKeyHas()) Rep(false, "Start with Windows uses the basic Run-key entry, which may not start an exe that needs administrator rights (tick it off and on again as administrator)");
+            else if (RunKeyHas()) Rep(false, "Start with Windows uses the basic Run-key entry, which may not start an exe that needs administrator rights (tick it off and on again as administrator); Xbox full screen mode does not run Run-key entries at all");
             else Rep(true, "Start with Windows is off");
 
             if (r != null && r.Present) { if (Claim()) EgpuReport(); }
@@ -4973,6 +5284,73 @@ class TrayApp : ApplicationContext
     }
 
     // When the startup task last ran and how it ended (English Windows only: the labels are localized).
+    static int RunTool(string file, string args, out string output)
+    {
+        output = "";
+        try
+        {
+            ProcessStartInfo psi = new ProcessStartInfo(file, args);
+            psi.UseShellExecute = false;
+            psi.CreateNoWindow = true;
+            psi.RedirectStandardOutput = true;
+            psi.RedirectStandardError = true;
+            psi.StandardOutputEncoding = Encoding.UTF8;
+            using (Process p = Process.Start(psi))
+            {
+                string o = p.StandardOutput.ReadToEnd(), e = p.StandardError.ReadToEnd();
+                if (!p.WaitForExit(15000)) { try { p.Kill(); } catch { } output = file + " timed out"; return -1; }
+                output = (o + " " + e).Trim();
+                return p.ExitCode;
+            }
+        }
+        catch (Exception ex) { output = ex.Message; return -1; }
+    }
+
+    // 1.21.7: what Task Scheduler itself recorded about the startup task (newest first), to tell a task that never fired from one that fired while the app
+    // did not stay up (a boot into Xbox full screen mode). Its operational log is off by default: with administrator rights it is switched on here and
+    // records from then on.
+    static string TaskTraceText()
+    {
+        if (!IsAdmin()) return "not available without administrator rights";
+        const string logName = "Microsoft-Windows-TaskScheduler/Operational";
+        string o;
+        if (RunTool("wevtutil.exe", "gl " + logName, out o) != 0) return "not available (" + o + ")";
+        string note = "";
+        if (o.IndexOf("enabled: true", StringComparison.OrdinalIgnoreCase) < 0)
+        {
+            if (RunTool("wevtutil.exe", "sl " + logName + " /e:true", out o) != 0) return "could not be switched on (" + o + ")";
+            note = "the Task Scheduler log was switched off and is on now, so events appear from this start on; ";
+        }
+        if (RunTool("wevtutil.exe", "qe " + logName + " /c:300 /rd:true /f:xml", out o) != 0) return note + "could not be read (" + o + ")";
+        List<string> keep = new List<string>();
+        foreach (string chunk in o.Split(new string[] { "<Event " }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (chunk.IndexOf(">\\" + TaskName + "<", StringComparison.OrdinalIgnoreCase) < 0) continue;
+            Match id = Regex.Match(chunk, @"<EventID[^>]*>(\d+)</EventID>");
+            Match tm = Regex.Match(chunk, @"SystemTime='([^']+)'");
+            if (!id.Success || !tm.Success) continue;
+            DateTime when;
+            if (!DateTime.TryParse(tm.Groups[1].Value, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out when)) continue;
+            string what;
+            switch (id.Groups[1].Value)
+            {
+                case "100": what = "started"; break;
+                case "102": what = "finished"; break;
+                case "110": what = "run by a person or program"; break;
+                case "118": what = "boot trigger"; break;
+                case "119": what = "log-on trigger"; break;
+                case "129": what = "process created"; break;
+                case "200": what = "action started"; break;
+                case "201": what = "action finished"; break;
+                case "322": what = "ignored, already running"; break;
+                default: what = "event " + id.Groups[1].Value; break;
+            }
+            keep.Add(when.ToLocalTime().ToString("MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + " " + what);
+            if (keep.Count >= 14) break;
+        }
+        return note + (keep.Count == 0 ? "no events for this task yet" : string.Join("; ", keep.ToArray()));
+    }
+
     static string TaskHistoryText()
     {
         string output;
@@ -5009,31 +5387,405 @@ class TrayApp : ApplicationContext
         wake.Set();    // apply right away
     }
 
-    // "Settings > Overlay > Change hotkey": a window that records a keyboard shortcut or a gamepad button combination.
-    void ChooseOverlayHotkey()
+    // ---- the overlay's Controls tab (see OverlayDock): its rows are built from the right-click menu items ----
+    const string DockSep = "  \u00B7  ";
+
+    DockRow DockRowOf(ToolStripMenuItem it, bool opens) { return DockRowOf(it, opens, ""); }
+
+    DockRow DockRowOf(ToolStripMenuItem it, bool opens, string glyph)
+    {
+        DockRow r = new DockRow();
+        string t = it.Text ?? "";
+        int i = t.IndexOf(DockSep, StringComparison.Ordinal);      // "Game Mode  .  On" is the name and its state
+        r.Name = i < 0 ? t : t.Substring(0, i);
+        r.State = i < 0 ? "" : t.Substring(i + DockSep.Length);
+        Glyph g = it.Tag as Glyph;
+        r.Glyph = g == null ? glyph : g.Code;
+        r.Enabled = it.Enabled;
+        r.Opens = opens;
+        ToolStripMenuItem item = it;
+        r.Activate = delegate { item.PerformClick(); };      // PerformClick does nothing for a hidden or disabled item, same as the menu
+        return r;
+    }
+
+    // Shown in the Controls panel when the eGPU could use Resizable BAR but the driver setting can not be used: greyed, with the reason.
+    DockRow RebarInfoRow()
+    {
+        DockRow r = new DockRow();
+        r.Name = "Resizable BAR"; r.Glyph = "\uE772"; r.Enabled = false;
+        r.State = rebarState == "unsupported" ? "Not in driver" : (rebarErrLogged.Length > 0 ? "Can't read" : "Reading");
+        return r;
+    }
+
+    List<DockRow> DockMainRows()
+    {
+        List<DockRow> rows = new List<DockRow>();
+        ToolStripMenuItem[] items = { gameItem, rebarItem, powerItem, linkItem, usbItem };
+        foreach (ToolStripMenuItem it in items)
+        {
+            if (it == null) continue;
+            if (!it.Available)
+            {
+                if (it == rebarItem && rebarGpu) rows.Add(RebarInfoRow());      // say why it is missing instead of silently hiding it
+                continue;
+            }
+            DockRow r = DockRowOf(it, it == powerItem);
+            if (it == powerItem) { r.Sub = DockPowerRows; r.SubTitle = "GPU power mode"; }
+            rows.Add(r);
+        }
+        DockRow apps = new DockRow();
+        apps.Name = "Apps and GPU"; apps.Glyph = "\uE71D"; apps.Opens = true; apps.Sub = DockAppRows; apps.SubTitle = "Apps and GPU";
+        rows.Add(apps);
+        DockRow more = new DockRow();
+        more.Name = "More"; more.Glyph = "\uE712"; more.Opens = true; more.Sub = DockMoreRows; more.SubTitle = "More";
+        rows.Add(more);
+        if (ejectItem.Enabled)
+        {
+            DockRow e = DockRowOf(ejectItem, false);
+            e.Danger = true;
+            e.Closes = true;      // the tab folds away first: Eject asks its own question, and may close apps
+            rows.Add(e);
+        }
+        return rows;
+    }
+
+    List<DockRow> DockPowerRows()
+    {
+        List<DockRow> rows = new List<DockRow>();
+        if (powerChoices == null || powerItem == null) return rows;
+        foreach (ToolStripMenuItem c in powerChoices)
+        {
+            DockRow r = new DockRow();
+            r.Name = c.Text;
+            r.Checked = c.Checked;
+            r.Enabled = powerItem.Enabled;
+            ToolStripMenuItem choice = c;
+            r.Activate = delegate { choice.PerformClick(); };
+            rows.Add(r);
+        }
+        return rows;
+    }
+
+    // Apps and GPU, as a page of the Controls tab: the open apps (the first eight), then the three choices for the one that was tapped.
+    List<DockRow> DockAppRows()
+    {
+        List<DockRow> rows = new List<DockRow>();
+        try
+        {
+            if (dockApps == null) dockApps = GpuPrefs.ListPrograms();
+            int shown = 0;
+            foreach (KeyValuePair<string, string> program in dockApps)
+            {
+                if (shown++ >= 8) break;
+                string path = program.Key, name = program.Value;
+                DockRow r = new DockRow();
+                r.Name = name;
+                int pref = DockGpuPref(path);
+                r.State = pref == 2 ? "eGPU" : (pref == 1 ? "iGPU" : "Auto");      // short: the name needs the room
+                r.Opens = true;
+                r.SubTitle = name;
+                r.Sub = delegate { return DockGpuChoices(path, name); };
+                rows.Add(r);
+            }
+            if (rows.Count == 0)
+            {
+                DockRow none = new DockRow();
+                none.Name = "No open apps found"; none.Enabled = false;
+                rows.Add(none);
+            }
+        }
+        catch (Exception ex)
+        {
+            Log("Controls tab: could not list apps: " + ex.Message);
+            rows.Clear();
+            DockRow bad = new DockRow();
+            bad.Name = "Couldn't list apps"; bad.Enabled = false;
+            rows.Add(bad);
+        }
+        return rows;
+    }
+
+    static int DockGpuPref(string path)
+    {
+        try
+        {
+            using (RegistryKey key = Registry.CurrentUser.OpenSubKey(GpuPrefs.KeyPath))
+                return GpuPrefs.PrefOf(key == null ? null : key.GetValue(path) as string);
+        }
+        catch { return 0; }
+    }
+
+    List<DockRow> DockGpuChoices(string path, string name)
+    {
+        List<DockRow> rows = new List<DockRow>();
+        int now = DockGpuPref(path);
+        string[] names = { "Let Windows decide", "eGPU", "iGPU" };
+        string[] notes = { "", "High performance", "Power saving" };
+        int[] values = { 0, 2, 1 };
+        for (int i = 0; i < names.Length; i++)
+        {
+            int value = values[i];
+            DockRow r = new DockRow();
+            r.Name = names[i]; r.State = notes[i]; r.Checked = now == value;
+            r.Activate = delegate { ChangeGpuPreference(path, name, value); };      // the same call as the menu: it asks before closing the app's windows
+            rows.Add(r);
+        }
+        DockRow info = new DockRow();
+        info.Name = "Applies on restart"; info.Enabled = false;
+        rows.Add(info);
+        return rows;
+    }
+
+    // Everything else from the right-click menu that is not a switch. Each one opens a window of its own, so the tab folds away first.
+    List<DockRow> DockMoreRows()
+    {
+        List<DockRow> rows = new List<DockRow>();
+        DockRow insp = DockRowOf(inspectorItem, false, "\uE9E9");
+        DockRow rest = DockRowOf(restoreItem, false, "\uE777");
+        DockRow sett = DockRowOf(settingsItem, true, "\uE713");      // Settings is a set of pages in the overlay itself, not a window (see DockSettingsRows)
+        sett.Sub = DockSettingsRows; sett.SubTitle = "Settings";
+        DockRow refr = DockRowOf(refreshItem, false, "\uE72C");
+        insp.Closes = true; rest.Closes = true;
+        refr.Closes = !IsAdmin();      // without administrator it asks a question first; with it, it just scans and the tab can stay
+        DockRow ovr = new DockRow();      // the overlay's own settings, one step closer than Settings > Overlay (the same page)
+        ovr.Name = "Overlay"; ovr.Glyph = "\uE7F4"; ovr.Opens = true; ovr.SubTitle = "Overlay"; ovr.Sub = DockOverlaySettingsRows;
+        rows.Add(sett); rows.Add(ovr); rows.Add(refr); rows.Add(insp); rows.Add(rest);      // since 1.21.16: Settings and Refresh (they stay in the panel) first, the tools that close it after
+        return rows;
+    }
+
+    // ---- Settings as pages of the Controls tab: the same switches and choices as the Settings window, on the same menu items and overlay.Set ----
+    DockRow DockSwitch(string name, ToolStripMenuItem item)
+    {
+        DockRow r = new DockRow();
+        r.Name = name; r.State = item.Checked ? "On" : "Off"; r.Enabled = item.Enabled; r.Stay = true;
+        ToolStripMenuItem it = item;
+        r.Activate = delegate { it.PerformClick(); };
+        return r;
+    }
+
+    DockRow DockChoice(string name, string[] keys, string[] names, Func<string> get, Action<string> set)
+    {
+        DockRow r = new DockRow();
+        r.Name = name; r.Opens = true; r.SubTitle = name;
+        string cur = get();
+        for (int i = 0; i < keys.Length; i++) if (keys[i] == cur) r.State = names[i];
+        r.Sub = delegate
+        {
+            List<DockRow> rows = new List<DockRow>();
+            string now = get();
+            for (int i = 0; i < keys.Length; i++)
+            {
+                string key = keys[i];
+                DockRow c = new DockRow();
+                c.Name = names[i]; c.Checked = key == now;
+                c.Activate = delegate { set(key); };
+                rows.Add(c);
+            }
+            return rows;
+        };
+        return r;
+    }
+
+    List<DockRow> DockSettingsRows()
+    {
+        List<DockRow> rows = new List<DockRow>();
+        if (setFix != null && setFix.Available)
+        {
+            DockRow fixRow = DockRowOf(setFix, false);
+            fixRow.Stay = true;
+            rows.Add(fixRow);
+        }
+        rows.Add(DockSwitch("Start with Windows", startupItem));
+        rows.Add(DockSwitch("Run as administrator", setAlways));
+        rows.Add(DockSwitch("Check for new versions", setAuto));
+        DockRow ov = new DockRow();
+        ov.Name = "Overlay"; ov.Opens = true; ov.SubTitle = "Overlay"; ov.Sub = DockOverlaySettingsRows;
+        rows.Add(ov);
+        DockRow rd = new DockRow();
+        rd.Name = "Readings"; rd.Opens = true; rd.SubTitle = "Readings"; rd.Sub = DockReadingRows;
+        rows.Add(rd);
+        return rows;
+    }
+
+    static readonly string[] CornerWords = { "Top left", "Top right", "Bottom left", "Bottom right" };
+
+    // Controller shortcut that switches the overlay on and off (hold the buttons for half a second). A few ready-made combinations, because
+    // recording one needs a window; any other combination is set in the Settings window and shows as "Custom" here.
+    static readonly string[] PadKeys = { "none", "lbrbview", "lbrbmenu", "l3r3", "viewmenu" };
+    static readonly string[] PadNames = { "None", "LB + RB + View", "LB + RB + Menu", "L3 + R3", "View + Menu" };
+    static readonly uint[] PadMasks = { 0, PadCombo.LB | PadCombo.RB | PadCombo.Back, PadCombo.LB | PadCombo.RB | PadCombo.Start, PadCombo.L3 | PadCombo.R3, PadCombo.Back | PadCombo.Start };
+
+    DockRow DockPadShortcut()
+    {
+        uint now = overlay.GamepadMask(HotkeyTarget.Overlay);
+        int cur = Array.IndexOf(PadMasks, now);
+        DockRow choice = DockChoice("Controller shortcut", PadKeys, PadNames, delegate
+        {
+            int j = Array.IndexOf(PadMasks, overlay.GamepadMask(HotkeyTarget.Overlay));      // read live: it changes while the record page is used
+            return j >= 0 ? PadKeys[j] : "custom";
+        }, delegate (string k)
+        {
+            int i = Array.IndexOf(PadKeys, k);
+            if (i < 0) return;      // "Custom" is only the label of a combination chosen in the Settings window
+            if (i == 0)
+            {
+                overlay.ApplyHotkeyChoice(HotkeyTarget.Overlay, HotkeyAction.ClearGamepad, 0, 0, 0);
+                Notify(5000, "Controller shortcut", "Off. The overlay can still be switched with the keyboard shortcut or the tray menu.", ToolTipIcon.Info);
+                return;
+            }
+            if (PadMasks[i] == overlay.GamepadMask(HotkeyTarget.Controls))
+            {
+                Notify(6000, "Controller shortcut", "The Controls shortcut already uses that combination. Pick another one.", ToolTipIcon.Info);
+                return;
+            }
+            overlay.ApplyHotkeyChoice(HotkeyTarget.Overlay, HotkeyAction.SetGamepad, 0, 0, PadMasks[i]);
+            Notify(7000, "Controller shortcut", "Hold " + PadNames[i] + " for half a second to switch the overlay on or off.", ToolTipIcon.Info);
+        });
+        choice.Name = "Controller";      // short: "Controller shortcut" next to the buttons is cut off in the panel (the page title keeps the full name)
+        if (cur < 0) choice.State = now == PadCombo.DefaultOverlayPad ? "Default" : "Custom";
+        Func<List<DockRow>> presets = choice.Sub;
+        choice.Sub = delegate
+        {
+            List<DockRow> rows = presets();
+            uint set = overlay.GamepadMask(HotkeyTarget.Overlay);
+            if (Array.IndexOf(PadMasks, set) < 0 && set != PadCombo.DefaultOverlayPad)      // a combination recorded here or in the Settings window
+            {
+                DockRow cu = new DockRow();
+                cu.Name = "Custom"; cu.State = PadCombo.Describe(set); cu.Checked = true; cu.Stay = true;
+                rows.Add(cu);
+            }
+            rows.Add(DockPadRecord());
+            DockRow def = new DockRow();
+            def.Name = "Restore default"; def.State = PadCombo.Describe(PadCombo.DefaultOverlayPad).Replace(" + ", "+");
+            def.Checked = set == PadCombo.DefaultOverlayPad; def.Stay = true;
+            def.Activate = delegate
+            {
+                if (PadCombo.DefaultOverlayPad == overlay.GamepadMask(HotkeyTarget.Controls))
+                {
+                    Notify(6000, "Controller shortcut", "The Controls shortcut already uses " + PadCombo.Describe(PadCombo.DefaultOverlayPad) + ". Change that one first.", ToolTipIcon.Info);
+                    return;
+                }
+                overlay.ApplyHotkeyChoice(HotkeyTarget.Overlay, HotkeyAction.SetGamepad, 0, 0, PadCombo.DefaultOverlayPad);
+                Notify(7000, "Controller shortcut", "Default restored: hold " + PadCombo.Describe(PadCombo.DefaultOverlayPad) + " for half a second to switch the overlay on or off.", ToolTipIcon.Info);
+            };
+            rows.Add(def);
+            return rows;
+        };
+        return choice;
+    }
+
+    // "Keyboard shortcut": a page of the panel that records the key combination (Ctrl, Alt and/or Shift + a key) while the panel has the focus.
+    // The same check and the same save as the Settings window (CheckKeyboard, ApplyHotkeyChoice); the shortcuts are paused while it is open.
+    DockRow DockKeyShortcut()
+    {
+        DockRow r = new DockRow();
+        r.Name = "Keyboard"; r.State = overlay.KeyTextFor(HotkeyTarget.Overlay).Replace(" + ", "+"); r.Opens = true;      // short: a long name next to the shortcut is cut off in the panel r.SubTitle = "Record shortcut";
+        r.Sub = delegate { return new List<DockRow>(); };      // the panel draws this page itself (see OverlayDock.RecordRows)
+        r.RecordPause = delegate (bool on) { overlay.SetHotkeysPaused(on); };
+        r.RecordDefaultText = KeyCombo.Describe(KeyCombo.DefaultMods, KeyCombo.DefaultVk).Replace(" + ", "+");
+        r.RecordDefault = delegate
+        {
+            overlay.ApplyHotkeyChoice(HotkeyTarget.Overlay, HotkeyAction.SetKeyboard, KeyCombo.DefaultMods, KeyCombo.DefaultVk, 0);
+            Notify(7000, "Keyboard shortcut", "Default restored: press " + KeyCombo.Describe(KeyCombo.DefaultMods, KeyCombo.DefaultVk) + " to switch the overlay on or off.", ToolTipIcon.Info);
+        };
+        r.RecordKey = delegate (uint mods, uint vk)
+        {
+            string why = overlay.CheckKeyboard(mods, vk, HotkeyTarget.Overlay);
+            if (why != null)
+            {
+                Notify(7000, "Keyboard shortcut", KeyCombo.Describe(mods, vk) + " can't be used. " + why, ToolTipIcon.Info);
+                return why;
+            }
+            overlay.ApplyHotkeyChoice(HotkeyTarget.Overlay, HotkeyAction.SetKeyboard, mods, vk, 0);
+            Notify(7000, "Keyboard shortcut", "Press " + KeyCombo.Describe(mods, vk) + " to switch the overlay on or off.", ToolTipIcon.Info);
+            return null;
+        };
+        return r;
+    }
+
+    // "Record your own": a page of the panel that shows the buttons as they are held and saves them when they are let go.
+    // The same check and the same save as the Settings window (CheckPad, ApplyHotkeyChoice), and the shortcuts are paused while it is open.
+    DockRow DockPadRecord()
+    {
+        DockRow r = new DockRow();
+        r.Name = "Record your own"; r.Opens = true; r.SubTitle = "Record shortcut";
+        r.Sub = delegate { return new List<DockRow>(); };      // the panel draws this page itself (see OverlayDock.RecordRows)
+        r.RecordPause = delegate (bool on) { overlay.SetHotkeysPaused(on); };
+        r.RecordTo = delegate (uint mask)
+        {
+            string why = overlay.CheckPad(mask, HotkeyTarget.Overlay);
+            if (why != null)
+            {
+                Notify(7000, "Controller shortcut", PadCombo.Describe(mask) + " can't be used. " + why, ToolTipIcon.Info);
+                return why;
+            }
+            overlay.ApplyHotkeyChoice(HotkeyTarget.Overlay, HotkeyAction.SetGamepad, 0, 0, mask);
+            Notify(7000, "Controller shortcut", "Hold " + PadCombo.Describe(mask) + " for half a second to switch the overlay on or off.", ToolTipIcon.Info);
+            return null;
+        };
+        return r;
+    }
+
+    List<DockRow> DockOverlaySettingsRows()
+    {
+        // since 1.21.16 in groups: showing it and its shortcuts, how it looks, then the Controls tab
+        List<DockRow> rows = new List<DockRow>();
+        rows.Add(DockSwitch("Show overlay", overlayOnItem));
+        rows.Add(DockSwitch("Only in games", overlayGamesItem));
+        rows.Add(DockSwitch("Overlay hotkey", overlayKeyItem));
+        rows.Add(DockKeyShortcut());
+        rows.Add(DockPadShortcut());
+        rows.Add(DockChoice("Position", EgpuOverlay.CornerKeys, CornerWords, delegate { return overlay.Get("corner"); }, delegate (string k) { overlay.Set("corner", k); }));
+        rows.Add(DockChoice("Size", EgpuOverlay.SizeKeys, EgpuOverlay.SizeNames, delegate { return overlay.Get("size"); }, delegate (string k) { overlay.Set("size", k); }));
+        rows.Add(DockChoice("Background", EgpuOverlay.TransKeys, EgpuOverlay.TransNames, delegate { return overlay.Get("trans"); }, delegate (string k) { overlay.Set("trans", k); }));
+        rows.Add(DockChoice("Colour", EgpuOverlay.ColorKeys, EgpuOverlay.ColorNames, delegate { return overlay.Get("color"); }, delegate (string k) { overlay.Set("color", k); }));
+        rows.Add(DockSwitch("Controls tab", overlayCtlItem));
+        DockRow po = new DockRow();
+        po.Name = "Hotkey opens Controls"; po.State = overlay.Get("padopens") == "1" ? "On" : "Off"; po.Stay = true;
+        po.Activate = delegate { overlay.Set("padopens", overlay.Get("padopens") == "1" ? "0" : "1"); };
+        rows.Add(po);
+        DockRow vb = new DockRow();
+        vb.Name = "Vibrate on switch-on"; vb.State = overlay.Get("vibrate") == "1" ? "On" : "Off"; vb.Stay = true;
+        vb.Activate = delegate { overlay.Set("vibrate", overlay.Get("vibrate") == "1" ? "0" : "1"); };
+        rows.Add(vb);
+        rows.Add(DockChoice("Auto-hide", new string[] { "3", "2", "1" }, new string[] { "3 s", "2 s", "1 s" }, delegate { return overlay.Get("autohide"); }, delegate (string k) { overlay.Set("autohide", k); }));
+        return rows;
+    }
+
+    List<DockRow> DockReadingRows()
+    {
+        List<DockRow> rows = new List<DockRow>();
+        rows.Add(DockChoice("While connected", SpeedKeys, new string[] { "2 s", "5 s", "15 s" }, delegate { return pollSeconds.ToString(); }, delegate (string k) { SetPollSeconds(k, false); }));
+        rows.Add(DockChoice("While no eGPU", IdleKeys, new string[] { "2 s", "5 s", "15 s", "60 s" }, delegate { return idlePollSeconds.ToString(); }, delegate (string k) { SetPollSeconds(k, true); }));
+        return rows;
+    }
+
+    // "Settings > Overlay > Change hotkey" and "Controls hotkey": a window that records a keyboard shortcut or a gamepad button combination.
+    void ChooseHotkey(HotkeyTarget target)
     {
         if (hotkeyDialogOpen) return;
         hotkeyDialogOpen = true;
         HotkeyAction chosen = HotkeyAction.None;
+        string what = target == HotkeyTarget.Controls ? "Controls hotkey" : "Overlay hotkey";
         overlay.SetHotkeysPaused(true);            // nothing may fire while the shortcut is being picked
         try
         {
-            using (HotkeyDialog dlg = new HotkeyDialog(overlay))
+            using (HotkeyDialog dlg = new HotkeyDialog(overlay, target))
             {
                 dlg.ShowDialog();
                 chosen = dlg.Choice;
-                overlay.ApplyHotkeyChoice(dlg.Choice, dlg.KeyMods, dlg.KeyVk, dlg.PadMask);
+                overlay.ApplyHotkeyChoice(target, dlg.Choice, dlg.KeyMods, dlg.KeyVk, dlg.PadMask);
             }
         }
-        catch (Exception e) { Log("Overlay hotkey window error: " + e.GetType().Name + ": " + e.Message); }
+        catch (Exception e) { Log(what + " window error: " + e.GetType().Name + ": " + e.Message); }
         finally
         {
             hotkeyDialogOpen = false;
             overlay.SetHotkeysPaused(false);       // the chosen shortcut becomes live here
         }
-        if ((chosen == HotkeyAction.SetKeyboard || chosen == HotkeyAction.Reset) && !overlay.KeyboardActive)
+        if ((chosen == HotkeyAction.SetKeyboard || chosen == HotkeyAction.Reset) && !overlay.KeyboardActiveFor(target))
         {
-            try { tray.ShowBalloonTip(6000, "Overlay hotkey", "Windows would not register that shortcut (another program may have just taken it). Pick a different one.", ToolTipIcon.Warning); }
+            try { tray.ShowBalloonTip(6000, what.Replace("hotkey", "shortcut"), "Windows would not register that shortcut (another program may have just taken it). Pick a different one.", ToolTipIcon.Warning); }
             catch { }
         }
     }
@@ -5048,14 +5800,16 @@ class TrayApp : ApplicationContext
         try
         {
             SettingsForm f = new SettingsForm();
-            f.Section("General");
+            f.Section("General", 0);
             f.Switch("Start with Windows", delegate { return fix.Available ? "Windows starts another copy. Press Fix to use this one." : "Opens in the tray when you sign in"; }, startup, fix);
             f.Switch("Always run as administrator", delegate { return IsAdmin() ? "Already running as administrator" : "Lets Refresh and the automatic scan work"; }, always, null);
-            f.Section("Overlay");
+            f.Switch("Check for new versions", delegate { return "Once a day, using GitHub"; }, auto, null);
+            f.Section("Overlay", 0);
             f.Switch("Show overlay", delegate { return IsAdmin() ? "FPS, frame times, CPU, iGPU and eGPU over a game" : "FPS and the frame graph need administrator"; }, overlayOnItem, null);
             f.Switch("Only in games", delegate { return "Hidden on the desktop and in other programs"; }, overlayGamesItem, null);
-            f.Switch("Hotkey", delegate { return overlay.HotkeySummary; }, overlayKeyItem, null);
-            f.Action("Change hotkey", "A keyboard shortcut or controller buttons", "Change", delegate { ChooseOverlayHotkey(); });
+            f.Switch("Overlay hotkey", delegate { return overlay.HotkeySummary; }, overlayKeyItem, null);
+            f.Action("Change hotkey", "A keyboard shortcut or controller buttons", "Change", delegate { ChooseHotkey(HotkeyTarget.Overlay); });
+            f.Section("Overlay look", 1);
             f.Choice("Position", "Corner of the game's screen", EgpuOverlay.CornerKeys, EgpuOverlay.CornerNames,
                 delegate { return overlay.Get("corner"); }, delegate (string k) { overlay.Set("corner", k); });
             f.Choice("Size", "Of the whole overlay", EgpuOverlay.SizeKeys, EgpuOverlay.SizeNames,
@@ -5064,16 +5818,30 @@ class TrayApp : ApplicationContext
                 delegate { return overlay.Get("trans"); }, delegate (string k) { overlay.Set("trans", k); });
             f.Choice("Colour", "Main colour of the readings", EgpuOverlay.ColorKeys, EgpuOverlay.ColorNames,
                 delegate { return overlay.Get("color"); }, delegate (string k) { overlay.Set("color", k); });
-            f.Section("Readings");
+            f.Section("Controls panel", 1);
+            f.Switch("Controls tab", delegate { return "Touch buttons beside the overlay"; }, overlayCtlItem, null);
+            f.Choice("Hotkey opens Controls", "Switching the overlay on with its hotkey opens the panel", new string[] { "1", "0" }, new string[] { "On", "Off" },
+                delegate { return overlay.Get("padopens"); }, delegate (string k) { overlay.Set("padopens", k); });
+            f.Choice("Vibrate on switch-on", "A short buzz in the controller when the overlay turns on", new string[] { "1", "0" }, new string[] { "On", "Off" },
+                delegate { return overlay.Get("vibrate"); }, delegate (string k) { overlay.Set("vibrate", k); });
+            f.Choice("Auto-hide", "Hotkey-opened panel folds if untouched", new string[] { "3", "2", "1" }, new string[] { "3 s", "2 s", "1 s" },
+                delegate { return overlay.Get("autohide"); }, delegate (string k) { overlay.Set("autohide", k); });
+            f.Section("Readings", 0);
             f.Choice("While connected", "How often the readings refresh", SpeedKeys, new string[] { "2 s", "5 s", "15 s" },
                 delegate { return pollSeconds.ToString(); }, delegate (string k) { SetPollSeconds(k, false); });
             f.Choice("While no eGPU", "Plugging in is noticed at any speed", IdleKeys, new string[] { "2 s", "5 s", "15 s", "60 s" },
                 delegate { return idlePollSeconds.ToString(); }, delegate (string k) { SetPollSeconds(k, true); });
-            f.Section("Updates");
-            f.Switch("Check for new versions", delegate { return "Once a day, using GitHub"; }, auto, null);
-            f.Section("Help");
-            f.Action("Log file", "A record of what the app did", "Open", delegate { OpenLog(); });
-            f.Action("About eGPU Status", "Credits, disclaimer, privacy and project page", "View", delegate { ShowDisclaimer(); });
+            if (f.Wide)      // two columns: Help is two buttons in the header, which keeps the columns short
+            {
+                f.HeaderAction("About", 70, delegate { ShowDisclaimer(); });
+                f.HeaderAction("Log file", 84, delegate { OpenLog(); });
+            }
+            else
+            {
+                f.Section("Help", 0);
+                f.Action("Log file", "A record of what the app did", "Open", delegate { OpenLog(); });
+                f.Action("About eGPU Status", "Credits, disclaimer, privacy and project page", "View", delegate { ShowDisclaimer(); });
+            }
             f.FormClosed += delegate { settings = null; };
             settings = f;
             f.Finish();
@@ -5501,15 +6269,18 @@ class TrayApp : ApplicationContext
     {
         using (AboutForm d = new AboutForm("eGPU Status", AppInfo.Full,
             "Shows how your external NVIDIA graphics card is doing and lets you eject it safely.",
-            new string[] { "Independent", "Credits", "Use at your own risk", "Before you eject", "Graphics choice per app", "Internet", "Changes on your PC", "Your log file" },
+            new string[] { "Independent", "Credits", "Use at your own risk", "Changes on your PC", "Files it creates", "How to undo everything", "FPS counter", "Before you eject", "Graphics choice per app", "Internet", "Your log file" },
             new string[] {
                 "Free and not made, endorsed or sponsored by NVIDIA, Microsoft, Intel, AMD or any PC or eGPU maker. NVIDIA, GeForce, Windows, Thunderbolt and other names belong to their owners and are used only to say what this app works with.",
-                "NVIDIA Profile Inspector is made by Orbmu2k (MIT license). It is a separate tool: this app only opens it, or downloads it from GitHub if you choose. Readings and the Resizable BAR switch use the NVML and NVAPI libraries that come with your NVIDIA driver; no NVIDIA code is included here. Icons come from Windows' Segoe MDL2 Assets font.",
+                "NVIDIA Profile Inspector is made by Orbmu2k (MIT license). It is a separate tool: this app only opens it, or downloads it from GitHub if you choose. Readings and the Resizable BAR switch use the NVML and NVAPI libraries that come with your NVIDIA driver; no NVIDIA code is included here. Icons come from Windows' Segoe MDL2 Assets font. The overlay's FPS counting is a C# port of the Windows graphics-event (ETW) frame counter used by G-Helper's overlay (G-Helper by seerge, GPL-3.0). G-Helper is a separate project and is not included in this app.",
                 "Provided as is, without any warranty. Changing driver or Windows settings can affect apps and games. Save your work before you eject.",
+                "Nothing is changed until you switch it on yourself. Only watching (the readings and the overlay) changes nothing in Windows.\n\nWhat you can switch on, and where it goes:\n\u2022 Start with Windows: a startup task named \"eGPU-Status\" in Windows Task Scheduler (or, if Windows refuses the task, a start-up entry for your user only).\n\u2022 Always run as administrator: a second task, \"eGPU-Status-Admin\".\n\u2022 Apps and GPU: Windows' own graphics list (your user settings).\n\u2022 Game Mode: your user's Game Mode setting.\n\u2022 Resizable BAR and GPU power mode: settings in the NVIDIA driver.\n\u2022 Link State Power Management and USB selective suspend: your current Windows power plan.\n\nThe BIOS, the card's firmware and Windows' own files are never changed.",
+                "Only in the folder where eGPU-Status.exe is, so you can see all of them:\n\u2022 log.txt and log.old.txt: what the app did.\n\u2022 overlay.txt, pollspeed.txt, idlepollspeed.txt: your choices.\n\u2022 noautoupdate.txt, lastupdatecheck.txt, runadmin.txt: small on/off notes.\n\u2022 linkpower.txt: the earlier Windows values, so \"Restore Windows defaults\" can put them back. Keep it if you want that.\n\u2022 NVIDIA Profile Inspector folder: only if you choose to download it.\n\u2022 eGPU-Status.exe.download and .old: only while updating, then removed.\n\nShort-lived copies in your Windows Temp folder are deleted right away. config.ini is yours to write: the app only reads it.",
+                "1. Right-click the tray icon > Power Management > Restore Windows defaults (or More in the Controls panel). It puts back Game Mode, the two power settings, GPU power mode and Resizable BAR.\n2. In Settings, switch off Start with Windows and Always run as administrator. That removes the startup tasks.\n3. In Apps and GPU, set any app you changed back to Auto.\n4. Close the app and delete its folder. Nothing else is left behind, apart from harmless \"Auto\" entries in Windows' graphics list if you used Apps and GPU.",
+                "While the overlay is on, the FPS counter runs a temporary Windows tracing session named eGPUStatusFpsSession (it needs administrator). It saves nothing and stops when the overlay is off or you close the app.",
                 "Close games and apps that use the eGPU first. Unplug only after the app says it is safe.",
                 "This is Windows' own per-app setting. It applies when the app next starts, and for that app it replaces the preferred graphics processor in NVIDIA Control Panel. Some apps, mostly games, choose their own GPU and ignore it; check the app's own graphics settings.",
-                "Only GitHub: a daily check for new versions, which you can turn off, and the Profile Inspector download if you choose it. No account, no ads, no tracking.",
-                "Only when you choose them: a startup task, an administrator task, Windows' per-app graphics choice, Game Mode, the Resizable BAR setting and the global GPU power mode in the NVIDIA driver (Driver default undoes them), and the Link State Power Management and USB selective suspend settings of the current power plan (a second click puts the earlier values back, and the setting is also listed in Power Options if Windows hides it there). \"Restore Windows defaults\" in the right-click menu (Power Management) puts all of these back, or sets them to Windows' own defaults if you choose that. The BIOS and the card are never changed.",
+                "Only GitHub: a daily check for new versions, which you can turn off, and the downloads you choose (an update, which is checked against its checksum before it replaces the app, or Profile Inspector). No account, no ads, no tracking.",
                 "log.txt can contain app names and device IDs. Check it before you share it." }))
         {
             d.ShowDialog();
@@ -5524,12 +6295,15 @@ class TrayApp : ApplicationContext
     void OnEject()
     {
         if (preparingEject || ejecting || updating) return;
-        if (rebarChanging || pstateBusy)      // a driver settings helper is running: do not eject under it
+        if (rebarChanging || pstateChanging)      // a driver setting is being WRITTEN: do not eject under it (a plain read, which the Controls tab starts every time it opens, does not block)
         {
+            Log("Eject waited: a driver setting is being changed (Resizable BAR " + rebarChanging + ", GPU power mode " + pstateChanging + ").");
             Notify(6000, "Eject eGPU", "A driver setting is being changed. Try again in a moment.", ToolTipIcon.Info);
             return;
         }
+        rebarPending = false; pstatePending = null;      // a click that was waiting for the driver is dropped: nothing runs under an eject
         preparingEject = true;
+        bool fromDock = DialogGuard.Big;      // started by a tap on the Controls tab: the prompt (shown after the lookup below) is drawn in the overlay
         string name = lastName.Length > 0 ? lastName : "the eGPU";
         Notify(20000, "Getting ready to eject", "Checking what is using " + name + ".", ToolTipIcon.Info);
         ThreadPool.QueueUserWorkItem(delegate
@@ -5577,9 +6351,10 @@ class TrayApp : ApplicationContext
             Ui(delegate
             {
                 Toast.Close_();
+                DialogGuard.Big = fromDock;
                 try { ConfirmAndEject(name, warn, serious, text, apps, background); }
                 catch (Exception ex) { Log("Eject dialog error: " + ex.Message); }
-                finally { preparingEject = false; }
+                finally { preparingEject = false; DialogGuard.Big = false; }
             });
         }
         catch (Exception ex)
@@ -5761,40 +6536,77 @@ class TrayApp : ApplicationContext
     // Returns null on success, otherwise why it failed.
     static string CreateTask(bool elevated) { return CreateTask(elevated, TaskName, true, ""); }
 
+    // 1.21.6: the startup task has more than the "at log on" trigger. Xbox full screen mode (FSE) replaces explorer.exe, so nothing that
+    // Explorer starts runs there (Startup folder, Run key, Task Manager startup apps). A task does run, but whether FSE's sign-in raises the
+    // same "log on" event as a desktop sign-in is not known, so the task also starts when the console session connects or unlocks, and for
+    // the first minutes after a log on or a console connect it tries again every minute. A start while the app already runs does nothing:
+    // the instance policy below ignores it, and so does the single-instance check at the top of Main.
+    const string StartupMarker = "[startup 2";      // in the task description; a task without it is an older one (Fix upgrades it)
+    const string TaskRepeat = "<Repetition><Interval>PT1M</Interval><Duration>PT5M</Duration><StopAtDurationEnd>false</StopAtDurationEnd></Repetition>";
+    static string taskTriggerNote = "";      // what the last CreateTask call set up, for log.txt
+
+    static string TaskTriggers(string user, bool full)
+    {
+        string u = Xml(user);
+        if (!full)
+            return "  <Triggers><LogonTrigger><Enabled>true</Enabled><UserId>" + u + "</UserId><Delay>PT15S</Delay></LogonTrigger></Triggers>\r\n";
+        return "  <Triggers>\r\n" +
+            "    <LogonTrigger>" + TaskRepeat + "<Enabled>true</Enabled><UserId>" + u + "</UserId><Delay>PT15S</Delay></LogonTrigger>\r\n" +
+            "    <SessionStateChangeTrigger>" + TaskRepeat + "<Enabled>true</Enabled><StateChange>ConsoleConnect</StateChange><UserId>" + u + "</UserId><Delay>PT5S</Delay></SessionStateChangeTrigger>\r\n" +
+            "    <SessionStateChangeTrigger><Enabled>true</Enabled><StateChange>SessionUnlock</StateChange><UserId>" + u + "</UserId><Delay>PT5S</Delay></SessionStateChangeTrigger>\r\n" +
+            "  </Triggers>\r\n";
+    }
+
+    static bool TaskIsCurrent(string xml)
+    {
+        return PointsHere(xml) && xml.IndexOf(StartupMarker, StringComparison.Ordinal) >= 0;
+    }
+
     static string CreateTask(bool elevated, string taskName, bool atLogon, string arguments)
     {
         string user = WindowsIdentity.GetCurrent().Name;
         string exe = Application.ExecutablePath;
-        string xml =
-            "<?xml version=\"1.0\" encoding=\"UTF-16\"?>\r\n" +
-            "<Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">\r\n" +
-            "  <RegistrationInfo><Description>eGPU Status tray app</Description></RegistrationInfo>\r\n" +
-            (atLogon ? "  <Triggers><LogonTrigger><Enabled>true</Enabled><UserId>" + Xml(user) + "</UserId><Delay>PT15S</Delay></LogonTrigger></Triggers>\r\n" : "") +
-            "  <Principals><Principal id=\"Author\"><UserId>" + Xml(user) + "</UserId><LogonType>InteractiveToken</LogonType>" +
-            "<RunLevel>" + (elevated ? "HighestAvailable" : "LeastPrivilege") + "</RunLevel></Principal></Principals>\r\n" +
-            "  <Settings>\r\n" +
-            "    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>\r\n" +
-            "    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>\r\n" +
-            "    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>\r\n" +
-            "    <AllowHardTerminate>true</AllowHardTerminate>\r\n" +
-            "    <StartWhenAvailable>true</StartWhenAvailable>\r\n" +
-            "    <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>\r\n" +
-            "    <Priority>7</Priority>\r\n" +
-            "    <Enabled>true</Enabled>\r\n" +
-            "  </Settings>\r\n" +
-            "  <Actions Context=\"Author\"><Exec><Command>" + Xml(exe) + "</Command>" + (arguments.Length > 0 ? "<Arguments>" + arguments + "</Arguments>" : "") +
-            "<WorkingDirectory>" + Xml(Path.GetDirectoryName(exe)) + "</WorkingDirectory></Exec></Actions>\r\n" +
-            "</Task>\r\n";
-        string tmp = Path.Combine(Path.GetTempPath(), "egpu-status-task.xml");
-        try
+        string err = null;
+        for (int attempt = 0; attempt < (atLogon ? 2 : 1); attempt++)
         {
-            File.WriteAllText(tmp, xml, Encoding.Unicode);      // schtasks wants UTF-16
-            string o;
-            int rc = RunSchtasks("/Create /TN \"" + taskName + "\" /XML \"" + tmp + "\" /F", out o);
-            return rc == 0 ? null : o;
+            bool full = atLogon && attempt == 0;      // the second attempt has the old log-on trigger only, in case Windows refuses the others
+            string xml =
+                "<?xml version=\"1.0\" encoding=\"UTF-16\"?>\r\n" +
+                "<Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">\r\n" +
+                "  <RegistrationInfo><Description>eGPU Status tray app" + (atLogon ? (full ? " " + StartupMarker + "]" : " " + StartupMarker + ", log on only]") : "") + "</Description></RegistrationInfo>\r\n" +
+                (atLogon ? TaskTriggers(user, full) : "") +
+                "  <Principals><Principal id=\"Author\"><UserId>" + Xml(user) + "</UserId><LogonType>InteractiveToken</LogonType>" +
+                "<RunLevel>" + (elevated ? "HighestAvailable" : "LeastPrivilege") + "</RunLevel></Principal></Principals>\r\n" +
+                "  <Settings>\r\n" +
+                "    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>\r\n" +
+                "    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>\r\n" +
+                "    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>\r\n" +
+                "    <AllowHardTerminate>true</AllowHardTerminate>\r\n" +
+                "    <StartWhenAvailable>true</StartWhenAvailable>\r\n" +
+                "    <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>\r\n" +
+                "    <Priority>7</Priority>\r\n" +
+                "    <Enabled>true</Enabled>\r\n" +
+                "  </Settings>\r\n" +
+                "  <Actions Context=\"Author\"><Exec><Command>" + Xml(exe) + "</Command>" + (arguments.Length > 0 ? "<Arguments>" + arguments + "</Arguments>" : "") +
+                "<WorkingDirectory>" + Xml(Path.GetDirectoryName(exe)) + "</WorkingDirectory></Exec></Actions>\r\n" +
+                "</Task>\r\n";
+            string tmp = Path.Combine(Path.GetTempPath(), "egpu-status-task.xml");
+            try
+            {
+                File.WriteAllText(tmp, xml, Encoding.Unicode);      // schtasks wants UTF-16
+                string o;
+                int rc = RunSchtasks("/Create /TN \"" + taskName + "\" /XML \"" + tmp + "\" /F", out o);
+                if (rc == 0)
+                {
+                    if (atLogon) taskTriggerNote = full ? "log on, console connect, unlock" : "log on only; Windows refused the extra triggers (" + err + ")";
+                    return null;
+                }
+                err = o;
+            }
+            catch (Exception ex) { err = ex.Message; }
+            finally { try { File.Delete(tmp); } catch { } }
         }
-        catch (Exception ex) { return ex.Message; }
-        finally { try { File.Delete(tmp); } catch { } }
+        return err;
     }
 
     // ---- "Always run as administrator" ----
@@ -5883,16 +6695,20 @@ class TrayApp : ApplicationContext
         string err = CreateTask(admin);
         if (err == null)
         {
+            Log("Startup task created: " + taskTriggerNote + ".");
             RunKeySet(false);        // the task replaces the old registry entry (no double start)
             return null;
         }
         Log("Startup task could not be created: " + err);
         RunKeySet(true);
         return "Windows would not create the startup task without administrator rights, so the basic registry entry was used. "
-             + "If it still doesn't start at sign-in, run eGPU Status as administrator once and tick \"Start with Windows\" again.";
+             + "If it still doesn't start at sign-in, run eGPU Status as administrator once and tick \"Start with Windows\" again. The basic entry is not run in Xbox full screen mode either.";
     }
 
     string LogPath() { return Path.Combine(exeDir, "log.txt"); }
+
+    long logSize = -1;          // bytes in log.txt as far as this run knows (-1 = ask the disk); re-read now and then in case another copy of the app writes to it
+    int logWrites;
 
     void Log(string msg)
     {
@@ -5902,14 +6718,22 @@ class TrayApp : ApplicationContext
             try
             {
                 string f = LogPath();
-                if (File.Exists(f) && new FileInfo(f).Length > 200000)
+                if (logSize < 0 || ++logWrites >= 50)      // the size is asked from the disk at the first line and then every 50 lines, not on every line
+                {
+                    logWrites = 0;
+                    logSize = File.Exists(f) ? new FileInfo(f).Length : 0;
+                }
+                if (logSize > 200000)
                 {
                     string old = Path.Combine(exeDir, "log.old.txt");      // keep the previous log instead of losing it
                     try { if (File.Exists(old)) File.Delete(old); File.Move(f, old); } catch { File.Delete(f); }
+                    logSize = 0;
                 }
-                File.AppendAllText(f, DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss") + "  " + msg + "\r\n");
+                string line = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss") + "  " + msg + "\r\n";
+                File.AppendAllText(f, line);
+                logSize += line.Length;
             }
-            catch { }
+            catch { logSize = -1; }
         }
     }
 
@@ -5937,7 +6761,9 @@ class TrayApp : ApplicationContext
     }
 
     // ---- Resizable BAR (driver setting, see RebarDrs). The helper process does the work; this side only starts it and shows the result. ----
-    string RebarRun(string action, out string error)
+    string RebarRun(string action, out string error) { return RebarRun(action, out error, 30000); }
+
+    string RebarRun(string action, out string error, int timeoutMs)
     {
         error = "";
         try
@@ -5949,7 +6775,7 @@ class TrayApp : ApplicationContext
             using (Process pr = Process.Start(psi))
             {
                 if (pr == null) { error = "could not start the helper"; return ""; }
-                if (!pr.WaitForExit(30000)) { try { pr.Kill(); } catch { } error = "it did not finish in time"; return ""; }
+                if (!pr.WaitForExit(timeoutMs)) { try { pr.Kill(); } catch { } error = "it did not finish in time"; return ""; }
                 string o = pr.StandardOutput.ReadToEnd();
                 Match e = Regex.Match(o, @"error=([^\r\n]*)");
                 if (e.Success) error = e.Groups[1].Value.Trim();
@@ -5994,7 +6820,7 @@ class TrayApp : ApplicationContext
         ThreadPool.QueueUserWorkItem(delegate
         {
             string err;
-            string state = RebarRun("status", out err);
+            string state = RebarRun("status", out err, 10000);
             Ui(delegate
             {
                 rebarBusy = false;
@@ -6005,13 +6831,23 @@ class TrayApp : ApplicationContext
                 }
                 else if (state.Length > 0) { rebarState = state; rebarErrLogged = ""; RebarText(); }
                 else if (err.Length > 0 && err != rebarErrLogged) { rebarErrLogged = err; Log("Resizable BAR state not read: " + err); }
+                DriverPending();
             });
         });
     }
 
     void RebarToggle()
     {
-        if (rebarBusy || pstateBusy || ejecting) return;      // one driver change at a time (here and in GPU power mode), and none while an eject runs
+        if (ejecting || restoring) return;      // none while an eject or a restore runs
+        if (rebarBusy || pstateBusy)      // one driver change at a time (here and in GPU power mode): the click waits its turn instead of being lost
+        {
+            if (!rebarPending)
+            {
+                rebarPending = true;
+                Notify(4000, "Resizable BAR", "The driver is busy for a moment. Your click will be applied right after.", ToolTipIcon.Info);
+            }
+            return;
+        }
         if (!rebarGpu || !(rebarState == "off" || rebarState == "default" || rebarState == "on" || rebarState == "mixed")) return;      // hidden item: never write
         if (!IsAdmin())
         {
@@ -6067,6 +6903,7 @@ class TrayApp : ApplicationContext
                     Notify(7000, action == "off" ? "Resizable BAR off" : "Resizable BAR back to default",
                         action == "off" ? "Off for all games in the driver. Restart a game for it to take effect." : "NVIDIA's own setting is back. Restart a game for it to take effect.", ToolTipIcon.Info);
                 }
+                DriverPending();
             });
         });
     }
@@ -6130,7 +6967,9 @@ class TrayApp : ApplicationContext
     }
 
     // ---- GPU power mode (NVIDIA "Power management mode" in the global profile, see RebarDrs.RunPstate). The helper process does the work. ----
-    bool PstateRun(string args, out string state, out int value, out string error)
+    bool PstateRun(string args, out string state, out int value, out string error) { return PstateRun(args, out state, out value, out error, 30000); }
+
+    bool PstateRun(string args, out string state, out int value, out string error, int timeoutMs)
     {
         state = ""; value = 0; error = "";
         try
@@ -6142,7 +6981,7 @@ class TrayApp : ApplicationContext
             using (Process pr = Process.Start(psi))
             {
                 if (pr == null) { error = "could not start the helper"; return false; }
-                if (!pr.WaitForExit(30000)) { try { pr.Kill(); } catch { } error = "it did not finish in time"; return false; }
+                if (!pr.WaitForExit(timeoutMs)) { try { pr.Kill(); } catch { } error = "it did not finish in time"; return false; }
                 string o = pr.StandardOutput.ReadToEnd();
                 Match e = Regex.Match(o, @"error=([^\r\n]*)");
                 if (e.Success) error = e.Groups[1].Value.Trim();
@@ -6190,7 +7029,7 @@ class TrayApp : ApplicationContext
         ThreadPool.QueueUserWorkItem(delegate
         {
             string s, e; int v;
-            bool ok = PstateRun("status", out s, out v, out e);
+            bool ok = PstateRun("status", out s, out v, out e, 10000);
             Ui(delegate
             {
                 pstateBusy = false;
@@ -6207,9 +7046,21 @@ class TrayApp : ApplicationContext
     void PstateSet(string key)
     {
         if (ejecting) return;
-        if (pstateBusy) { if (!pstateChanging) pstatePending = key; return; }      // a read is running: this choice is applied when it ends
+        if (restoring) { Notify(5000, "GPU power mode", "Windows defaults are being put back. Try again when that is done.", ToolTipIcon.Info); return; }
+        if (pstateBusy)      // a read or a change is running: the LAST choice made is applied when it ends (fast testing: click, click, the final one wins)
+        {
+            bool queued = pstatePending != null;
+            pstatePending = key;
+            if (!queued) Notify(4000, "GPU power mode", pstateChanging ? "Still applying the last change. Your new choice will be applied right after it." : "The driver is busy for a moment. Your choice will be applied right after.", ToolTipIcon.Info);
+            return;
+        }
         if (pstateState.Length > 0 && PstateKey() == key) return;      // already what the driver holds: nothing to write
-        if (rebarChanging) { Notify(5000, "GPU power mode", "Resizable BAR is being changed. Try again in a moment.", ToolTipIcon.Info); return; }
+        if (rebarChanging)      // Resizable BAR is being written: wait for it (DriverPending runs this choice when it ends)
+        {
+            if (pstatePending == null) Notify(4000, "GPU power mode", "Resizable BAR is being changed. Your choice will be applied right after.", ToolTipIcon.Info);
+            pstatePending = key;
+            return;
+        }
         if (!IsAdmin())
         {
             Notify(7000, "GPU power mode", "Changing it needs administrator rights. Turn on \"Always run as administrator\" in Settings and restart.", ToolTipIcon.Info);
@@ -6269,8 +7120,19 @@ class TrayApp : ApplicationContext
                 }
                 PstateText();
                 if (settings != null) settings.Invalidate(true);
+                DriverPending();
             });
         });
+    }
+
+    // UI thread only. Runs the click that was made while a driver read or change was running (GPU power mode first: it keeps the last choice;
+    // then Resizable BAR). Dropped when an eject or a restore has started, so nothing runs under them.
+    void DriverPending()
+    {
+        if (ejecting || restoring) { rebarPending = false; pstatePending = null; return; }
+        if (pstateBusy || rebarBusy) return;
+        if (pstatePending != null) { string p = pstatePending; pstatePending = null; PstateSet(p); return; }
+        if (rebarPending) { rebarPending = false; RebarToggle(); }
     }
 
     // ---- Restore Windows defaults (right-click > Power Management). Asks first; Cancel is the default button. Two choices:
@@ -6320,6 +7182,7 @@ class TrayApp : ApplicationContext
             return;
         }
         restoring = true;
+        rebarPending = false; pstatePending = null;
         pstateBusy = true; pstateChanging = true;      // block other reads and changes of the GPU power mode and Resizable BAR, and an eject
         rebarBusy = true; rebarChanging = true;
         PstateText();
@@ -6849,8 +7712,16 @@ class OverlayPrefs
     public bool Hotkey = true;    // the hotkeys below switch the overlay on and off
     public uint KeyMods = KeyCombo.DefaultMods;   // keyboard shortcut (Ctrl = 2, Alt = 1, Shift = 4); Ctrl + Alt + Shift + E until it is changed
     public uint KeyVk = KeyCombo.DefaultVk;       // its key; 0 = no keyboard shortcut
-    public uint PadMask = 0;                      // gamepad button combination (PadCombo bits); 0 = no gamepad shortcut
+    public uint PadMask = PadCombo.DefaultOverlayPad;      // gamepad button combination (PadCombo bits); 0 = no gamepad shortcut; View + X until it is changed
     public int PadHoldMs = PadCombo.DefaultHoldMs;    // how long the gamepad combination must be held
+    public bool Controls = true;                      // the Controls tab beside the overlay (OverlayDock)
+    public int AutoHide = 3;                          // seconds a Controls panel that the overlay hotkey opened stays up when nobody touches it (3, 2 or 1)
+    public bool Vibrate = false;                      // 1.21.10: a short buzz in the controller when the overlay is switched on
+    public bool PadOpens = true;                      // switching the overlay ON with its keyboard or gamepad hotkey also opens the Controls panel (the key is "padopens", from when only a gamepad did)
+    // The separate Controls hotkey is gone (1.21.3): toggling the overlay off and on opens the panel instead. These stay 0 so nothing is registered for it.
+    public uint CtlKeyMods = 0;
+    public uint CtlKeyVk = 0;
+    public uint CtlPadMask = 0;
     public int Corner = 0;        // 0 top left, 1 top right, 2 bottom left, 3 bottom right
     public int Size = 100;        // percent
     public int Trans = 50;        // background transparency, percent
@@ -6882,6 +7753,10 @@ class OverlayPrefs
                     case "keyvk": p.KeyVk = n < 0 ? 0u : (uint)n; break;
                     case "padbuttons": p.PadMask = n < 0 ? 0u : (uint)n; break;
                     case "padhold": p.PadHoldMs = Math.Max(PadCombo.MinHoldMs, Math.Min(PadCombo.MaxHoldMs, n)); break;
+                    case "controls": p.Controls = n != 0; break;
+                    case "padopens": p.PadOpens = n != 0; break;
+                    case "vibrate": p.Vibrate = n != 0; break;
+                    case "autohide": p.AutoHide = (n >= 1 && n <= 3) ? n : 3; break;
                     case "corner": p.Corner = Math.Max(0, Math.Min(3, n)); break;
                     case "size": p.Size = Math.Max(30, Math.Min(300, n)); break;
                     case "transparency": p.Trans = Math.Max(0, Math.Min(100, n)); break;
@@ -6908,19 +7783,45 @@ class OverlayPrefs
                     p.PadMask = 0;
                 }
             }
+            // the same rules for the Controls shortcuts, and they must differ from the overlay's own
+            if (p.CtlKeyVk != 0)
+            {
+                string badCtl = KeyCombo.CheckShape(p.CtlKeyMods, p.CtlKeyVk);
+                if (badCtl == null && p.CtlKeyVk == p.KeyVk && p.CtlKeyMods == p.KeyMods) badCtl = "it is the same as the overlay shortcut";
+                if (badCtl != null)
+                {
+                    if (log != null) log("Overlay: the Controls keyboard shortcut saved in " + Path.GetFileName(path) + " is not usable (" + badCtl + ") and was dropped.");
+                    p.CtlKeyMods = 0;
+                    p.CtlKeyVk = 0;
+                }
+            }
+            if (p.CtlPadMask != 0)
+            {
+                string badCtlPad = PadCombo.Validate(p.CtlPadMask);
+                if (badCtlPad == null && p.CtlPadMask == p.PadMask) badCtlPad = "it is the same as the overlay combination";
+                if (badCtlPad != null)
+                {
+                    if (log != null) log("Overlay: the Controls gamepad shortcut saved in " + Path.GetFileName(path) + " is not usable (" + badCtlPad + ") and was dropped.");
+                    p.CtlPadMask = 0;
+                }
+            }
         }
         catch (Exception e) { if (log != null) log("Overlay: could not read " + Path.GetFileName(path) + ", using defaults (" + e.Message + ")."); }
         return p;
     }
 
-    public void Save()
+    static readonly object SaveGate = new object();      // 1.21.6: Save() can also run on a pool thread now
+    public void Save() { lock (SaveGate) SaveCore(); }
+
+    void SaveCore()
     {
         try
         {
             string text = string.Join("\r\n", new string[] {
                 "enabled=" + (Enabled ? 1 : 0), "gamesonly=" + (GamesOnly ? 1 : 0), "hotkey=" + (Hotkey ? 1 : 0), "corner=" + Corner,
                 "size=" + Size, "transparency=" + Trans, "color=" + Color,
-                "keymods=" + KeyMods, "keyvk=" + KeyVk, "padbuttons=" + PadMask, "padhold=" + PadHoldMs });
+                "keymods=" + KeyMods, "keyvk=" + KeyVk, "padbuttons=" + PadMask, "padhold=" + PadHoldMs,
+                "controls=" + (Controls ? 1 : 0), "padopens=" + (PadOpens ? 1 : 0), "vibrate=" + (Vibrate ? 1 : 0), "autohide=" + AutoHide });
             string tmp = path + ".tmp";
             File.WriteAllText(tmp, text);
             File.Copy(tmp, path, true);
@@ -6979,7 +7880,10 @@ sealed class EtwFps : IDisposable
     static readonly ulong DXGKRNL_KEYWORD_PRESENT = IsWin10 ? 0UL : 0x0000000008000000UL;
 
     // Own session name, so it never collides with G-Helper's overlay (which uses "FpsMonitorSession").
-    const string SessionName = "eGPUStatusFpsSession";
+    // Two names, used in turn. A run that starts while the one before it is still shutting down (overlay off and on again within a few
+    // seconds) must not share a session with it: the old run's Stop would end the new run's session and FPS would stay at 0 (0x1069 in the log).
+    static int sessionSeq;
+    readonly string SessionName = System.Threading.Interlocked.Increment(ref sessionSeq) % 2 == 0 ? "eGPUStatusFpsSession" : "eGPUStatusFpsSession2";
 
     [StructLayout(LayoutKind.Sequential)]
     struct WNODE_HEADER
@@ -7102,6 +8006,13 @@ sealed class EtwFps : IDisposable
     long lastFlushTick;
     volatile int targetPid = -1;
     volatile bool dxgiActiveForCurrentPid;
+    // The frames that a frame generation program (Lossless Scaling) puts on the screen: counted from the same events, for its own process.
+    volatile int outPid;
+    volatile bool dxgiActiveForOutPid;
+    const int OutWindowSize = 512;
+    readonly long[] outTimes = new long[OutWindowSize];
+    volatile int outHead;
+    volatile int outFilled;
     bool disposed;
 
     public const int RollingWindowSize = 4096;      // about 15 s of frames at 240 FPS: enough for the 1% low
@@ -7125,6 +8036,30 @@ sealed class EtwFps : IDisposable
             if (sessionHandle == 0) return;
             if (value == 0)
             {
+                if (outPid > 0) return;          // the output counter still needs the events
+                Guid g = DxgKrnlProviderId;
+                EnableTraceEx2(sessionHandle, ref g, EVENT_CONTROL_CODE_DISABLE_PROVIDER, 0, 0, 0, 0, IntPtr.Zero);
+            }
+            else if (wasPaused && outPid <= 0) EnableProvider();
+        }
+    }
+
+    // PID of the frame generation program whose output frames are counted; 0 = none.
+    public int OutPid
+    {
+        get { return outPid; }
+        set
+        {
+            if (outPid == value) return;
+            bool wasPaused = targetPid <= 0 && outPid <= 0;
+            outPid = value;
+            outHead = 0;
+            outFilled = 0;
+            dxgiActiveForOutPid = false;
+            if (sessionHandle == 0) return;
+            if (value <= 0)
+            {
+                if (targetPid > 0) return;       // the game counter still needs the events
                 Guid g = DxgKrnlProviderId;
                 EnableTraceEx2(sessionHandle, ref g, EVENT_CONTROL_CODE_DISABLE_PROVIDER, 0, 0, 0, 0, IntPtr.Zero);
             }
@@ -7279,14 +8214,51 @@ sealed class EtwFps : IDisposable
             || record.EventHeader.Id != EVENT_DXGKRNL_PRESENT_INFO)) return;
 
         int pid = targetPid;
-        if (pid <= 0 || (int)record.EventHeader.ProcessId != pid) return;
+        int evPid = (int)record.EventHeader.ProcessId;
+        if (pid > 0 && evPid == pid)
+        {
+            if (flip && dxgiActiveForCurrentPid) return;
+            if (IsWin10 && !flip) dxgiActiveForCurrentPid = true;
 
-        if (flip && dxgiActiveForCurrentPid) return;
-        if (IsWin10 && !flip) dxgiActiveForCurrentPid = true;
+            frameTimes[frameHead] = record.EventHeader.TimeStamp;
+            frameHead = (frameHead + 1) % RollingWindowSize;
+            if (framesFilled < RollingWindowSize) framesFilled++;
+            return;
+        }
+        int op = outPid;
+        if (op > 0 && evPid == op)
+        {
+            if (flip && dxgiActiveForOutPid) return;
+            if (IsWin10 && !flip) dxgiActiveForOutPid = true;
 
-        frameTimes[frameHead] = record.EventHeader.TimeStamp;
-        frameHead = (frameHead + 1) % RollingWindowSize;
-        if (framesFilled < RollingWindowSize) framesFilled++;
+            outTimes[outHead] = record.EventHeader.TimeStamp;
+            outHead = (outHead + 1) % OutWindowSize;
+            if (outFilled < OutWindowSize) outFilled++;
+        }
+    }
+
+    // Frames per second of the frame generation output over the last second; 0 when none were drawn lately.
+    public double SampleOutFps()
+    {
+        int filled = outFilled;
+        if (filled < 2) return 0;
+        long freq = Stopwatch.Frequency;
+        int head = outHead;
+        long newest = outTimes[(head - 1 + OutWindowSize) % OutWindowSize];
+        if (Stopwatch.GetTimestamp() - newest > 2 * freq) return 0;
+        long cutoff = newest - freq;
+        int count = 1;
+        long oldest = newest;
+        for (int i = 2; i <= filled; i++)
+        {
+            long t = outTimes[(head - i + OutWindowSize) % OutWindowSize];
+            if (t < cutoff) break;
+            oldest = t;
+            count++;
+        }
+        double elapsed = (double)(newest - oldest) / freq;
+        if (elapsed <= 0) return 0;
+        return (count - 1) / elapsed;
     }
 
     // Frames per second over the last second of frames; 0 when nothing was drawn lately.
@@ -7488,11 +8460,13 @@ class EgpuOverlay : Form
     [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr hWnd, int cmd);
     [DllImport("user32.dll", SetLastError = true)] static extern bool RegisterHotKey(IntPtr hWnd, int id, uint modifiers, uint vk);
     [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr hWnd, int id);
-    const int WM_HOTKEY = 0x0312, HotkeyId = 0x4547, TestId = 0x4548;
+    const int WM_HOTKEY = 0x0312, HotkeyId = 0x4547, TestId = 0x4548, CtlHotkeyId = 0x4549;
     const uint MOD_ALT = 0x1, MOD_CONTROL = 0x2, MOD_SHIFT = 0x4, MOD_NOREPEAT = 0x4000;
     [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int w, int h, uint flags);
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr hWnd, StringBuilder text, int max);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr hWnd, StringBuilder text, int max);
     [StructLayout(LayoutKind.Sequential)] struct FILETIME { public uint lo, hi; }
     [DllImport("kernel32.dll")] static extern bool GetSystemTimes(out FILETIME idle, out FILETIME kernel, out FILETIME user);
     [StructLayout(LayoutKind.Sequential)]
@@ -7515,7 +8489,8 @@ class EgpuOverlay : Form
         "steam", "steamwebhelper", "EpicGamesLauncher", "Battle.net", "GalaxyClient", "EADesktop", "UbisoftConnect",
         "vlc", "mpv", "wmplayer", "WINWORD", "EXCEL", "POWERPNT", "OUTLOOK", "Acrobat", "AcroRd32", "SumatraPDF",
         "explorer", "ShellExperienceHost", "SearchHost", "StartMenuExperienceHost", "ApplicationFrameHost", "SystemSettings",
-        "Taskmgr", "PowerToys.PowerLauncher", "Armoury Crate", "ArmouryCrate.UserSessionHelper", "GHelper" };
+        "Taskmgr", "PowerToys.PowerLauncher", "Armoury Crate", "ArmouryCrate.UserSessionHelper", "GHelper",
+        "nvidiaProfileInspector", "ScreenClippingHost", "SnippingTool", "nvcplui", "NVIDIA app", "MSIAfterburner", "RTSS", "HWiNFO64", "GPU-Z" };
 
     // One run = one enable/disable cycle of the overlay. It owns its worker thread and its FPS counter.
     class Run
@@ -7524,6 +8499,8 @@ class EgpuOverlay : Form
         public EtwFps Fps;
         public Thread FpsThread;
         public int LastFgPid, ShownPid, GameTicks, CurFps;
+        public int LsPid, LsTick;                // Lossless Scaling: its process id (0 = not running) and a counter that looks for it every other second
+        public bool LsLogged;
         public bool FgDesktop, GamesVisible;
         public Rectangle Bounds = Rectangle.Empty;
         public float[] LowBuf = new float[EtwFps.RollingWindowSize];
@@ -7532,6 +8509,7 @@ class EgpuOverlay : Form
         public bool HavePrev, TempTried, TempLogged, WmiFailed, LayoutLogged;
         public PerformanceCounter[] Zones;
         public string LastTracked = "";
+        public int TrackLogs, ZeroLogs;          // lines written about the foreground program in this run (capped: switching windows all day must not fill log.txt)
         public int ZeroTicks, Samples, Updates, SlowReads, WmiTick, EgpuState = -1;
         public double LastWmi = -1;
         public volatile bool Dead;
@@ -7558,6 +8536,7 @@ class EgpuOverlay : Form
         public bool PowerTried, BattWmiFailed, BattLogged;
         public int BattTick;
         public double LastBattW = -1;
+        public bool FirstLogged;
     }
 
     // A discrete GPU the NVIDIA reader does not cover: any vendor (AMD, Intel Arc, an internal NVIDIA card...), read through Windows counters.
@@ -7573,10 +8552,12 @@ class EgpuOverlay : Form
     // Everything one picture of the overlay needs, taken on the worker thread.
     class Snap
     {
+        public Snap Quick() { Snap q = (Snap)MemberwiseClone(); q.DGpus = new List<DGpuInfo>(); return q; }      // a copy for the first picture; the worker goes on filling the original (and its list)
         public Run Owner;
         public bool Show;
         public int Fps;
         public double Low1 = 0;                 // 1% low FPS (0 = not enough frames yet)
+        public int GenFps;                      // frames per second that frame generation (Lossless Scaling) puts on the screen; 0 = none. Fps is then the game's own rate.
         public float[] Frames;                  // frame times in ms, oldest first
         public int FrameCount;
         public Reading R;                       // the eGPU, null when there is none
@@ -7685,11 +8666,13 @@ class EgpuOverlay : Form
         }
         if (on && p.PadMask != 0)
         {
-            if (pad == null) { pad = new PadWatcher(log); pad.Fired += OnPadFired; }
+            if (pad == null) { pad = new PadWatcher(log); pad.Fired += OnPadFired; pad.Extra = RawPadHeld; }
             pad.Start(p.PadMask, p.PadHoldMs);
             if (announce && pad.Running) log("Overlay gamepad hotkey " + PadCombo.Describe(p.PadMask) + " (hold " + p.PadHoldMs + " ms) is active.");
         }
         else if (pad != null) pad.Stop();
+        RawPadSync(announce);
+        ApplyControlsHotkey(announce);
     }
 
     // Called on the gamepad watcher's thread: only hands the work over to the window's own thread.
@@ -7704,29 +8687,528 @@ class EgpuOverlay : Form
         catch (InvalidOperationException) { }
     }
 
+    // What the system looks like right now, for log.txt: which window has the foreground, whether the Windows shell (explorer.exe) is running at all
+    // (the Xbox full screen experience replaces it), the session, and where the overlay window is. Window thread only.
+    string ShellInfo()
+    {
+        try
+        {
+            IntPtr fg = GetForegroundWindow();
+            string who = "none";
+            Process me = Process.GetCurrentProcess();
+            if (fg != IntPtr.Zero)
+            {
+                uint pid;
+                GetWindowThreadProcessId(fg, out pid);
+                string name;
+                try { name = Process.GetProcessById((int)pid).ProcessName; } catch { name = "pid " + pid; }
+                StringBuilder cls = new StringBuilder(64), ttl = new StringBuilder(64);
+                GetClassName(fg, cls, 64);
+                GetWindowText(fg, ttl, 64);
+                who = name + " (class " + cls + ", \"" + ttl + "\")" + (pid == (uint)me.Id ? " [this app]" : "");
+            }
+            int ex = explorerState;
+            return "foreground " + who + "; explorer.exe " + (ex < 0 ? "not checked yet" : ex == 1 ? "running" : "NOT running") + " in this session; session " + me.SessionId
+                + "; overlay window " + (IsHandleCreated && Visible ? "visible at " + Bounds.X + "," + Bounds.Y + " " + Bounds.Width + "x" + Bounds.Height : "not visible") + ".";
+        }
+        catch (Exception e) { return "(not available: " + e.Message + ")"; }
+    }
+
+    int shellLogs;
+    volatile int explorerState = -1;      // -1 not checked yet, 0 no explorer.exe in this session, 1 running; filled on a pool thread because a process scan on the window thread delayed the first picture
+
+    void RefreshShell()
+    {
+        ThreadPool.QueueUserWorkItem(delegate
+        {
+            try
+            {
+                int sid;
+                using (Process me = Process.GetCurrentProcess()) sid = me.SessionId;
+                int up = 0;
+                foreach (Process x in Process.GetProcessesByName("explorer"))
+                {
+                    try { if (x.SessionId == sid) up = 1; } catch { }
+                    x.Dispose();
+                }
+                explorerState = up;
+            }
+            catch { }
+        });
+    }
+
     // Both kinds of hotkey end up here, on the window's thread.
+    long openPendingAt = -100000;
+    int vibLogs;
+
     void HotkeyPressed(string how)
     {
         if (IsDisposed || paused || !p.Hotkey) return;
         long now = hotkeyClock.ElapsedMilliseconds;
-        if (now - lastToggleMs < 400) return;          // the keyboard and the gamepad pressed together count once
+        if (now - lastToggleMs < (how == "gamepad" ? 1500 : 400)) return;          // the keyboard and the gamepad pressed together count once; a held pad combination never repeats within 1.5 s
         lastToggleMs = now;
         log("Overlay hotkey pressed (" + how + ").");
-        try { SetEnabled(!p.Enabled); }
+        RefreshShell();
+        if (shellLogs++ < 6)      // the first presses of a run: how does the system look before and after (Xbox full screen mode runs apps differently)
+        {
+            log("Overlay hotkey, before: " + ShellInfo());
+            System.Windows.Forms.Timer t = new System.Windows.Forms.Timer();
+            t.Interval = 1500;
+            t.Tick += delegate { t.Stop(); t.Dispose(); if (!IsDisposed) log("Overlay hotkey, 1.5 s after: " + ShellInfo()); };
+            t.Start();
+        }
+        try
+        {
+            SetEnabled(!p.Enabled);
+            // With a controller there is no way to tap the Controls tab: switching the overlay on with the gamepad shortcut opens the panel too
+            // (it folds away by itself after a few idle seconds, and the overlay stays).
+            if (p.Enabled && p.PadOpens && p.Controls)      // keyboard or gamepad: the panel opens with the overlay and folds by itself (Auto-hide)
+            {
+                if (dock != null) dock.OpenSoon();
+                else openPendingAt = hotkeyClock.ElapsedMilliseconds;      // 1.21.10: the first switch-on of a run: the panel does not exist yet, PlaceDock hands it the request
+            }
+            if (p.Enabled && p.Vibrate)
+                XInputNative.Pulse(delegate (int n) { if (vibLogs++ < 3) log("Overlay vibration: " + (n > 0 ? n + " controller(s) pulsed." : "no controller to pulse (XInput found none).")); });
+        }
         catch (Exception e) { Err("Overlay hotkey error: " + e.GetType().Name + ": " + e.Message); }
+    }
+
+    // ---- Controls tab (OverlayDock): a small panel against the overlay. Its own keyboard shortcut and gamepad combination open and close it. ----
+    OverlayDock dock;
+    Func<List<DockRow>> ctlMain;
+    Action ctlRefresh;
+    bool ctlRegistered;
+    PadWatcher ctlPad;
+    long lastCtlMs = -100000;
+
+    public bool ControlsOn { get { return p.Controls; } }
+
+    // The rows come from the tray menu (TrayApp.DockMainRows, which also gives the rows of its pages); the refresh re-reads their state when the panel opens.
+    public void SetControlRows(Func<List<DockRow>> main, Action refresh)
+    {
+        ctlMain = main; ctlRefresh = refresh;
+    }
+
+    public void SetControlsOn(bool on)
+    {
+        p.Controls = on;
+        p.Save();
+        ApplyControlsHotkey(true);
+        if (on) Render(); else HideDock();
+        log("Overlay Controls tab " + (on ? "ON" : "OFF") + ".");
+    }
+
+    // Live only while the overlay is on: a shortcut that would do nothing must not take a key away from other programs.
+    void ApplyControlsHotkey(bool announce)
+    {
+        if (!IsHandleCreated || IsDisposed) return;
+        if (ctlRegistered) { UnregisterHotKey(Handle, CtlHotkeyId); ctlRegistered = false; }
+        bool on = p.Hotkey && !paused && p.Controls && cur != null;
+        if (on && p.CtlKeyVk != 0)
+        {
+            string name = KeyCombo.Describe(p.CtlKeyMods, p.CtlKeyVk);
+            if (RegisterHotKey(Handle, CtlHotkeyId, p.CtlKeyMods | MOD_NOREPEAT, p.CtlKeyVk))
+            {
+                ctlRegistered = true;
+                if (announce) log("Overlay Controls hotkey " + name + " registered.");
+            }
+            else
+            {
+                int err = Marshal.GetLastWin32Error();
+                if (announce) log("Overlay Controls hotkey " + name + " could not be registered (" + (err == 1409 ? "another program already uses it" : "Windows error " + err) + ").");
+            }
+        }
+        if (on && p.CtlPadMask != 0)
+        {
+            if (ctlPad == null) { ctlPad = new PadWatcher(log); ctlPad.Fired += OnCtlPadFired; ctlPad.Extra = RawPadHeld; }
+            ctlPad.Start(p.CtlPadMask, p.PadHoldMs);
+            if (announce && ctlPad.Running) log("Overlay Controls gamepad hotkey " + PadCombo.Describe(p.CtlPadMask) + " (hold " + p.PadHoldMs + " ms) is active.");
+        }
+        else if (ctlPad != null) ctlPad.Stop();
+    }
+
+    void OnCtlPadFired()
+    {
+        try
+        {
+            if (IsDisposed || !IsHandleCreated) return;
+            BeginInvoke(new Action(delegate { ControlsHotkeyPressed("gamepad"); }));
+        }
+        catch (ObjectDisposedException) { }
+        catch (InvalidOperationException) { }
+    }
+
+    void ControlsHotkeyPressed(string how)
+    {
+        if (IsDisposed || paused || !p.Hotkey || !p.Controls) return;
+        long now = hotkeyClock.ElapsedMilliseconds;
+        if (now - lastCtlMs < (how == "gamepad" ? 1500 : 400)) return;          // the keyboard and the gamepad pressed together count once; a held pad combination never repeats within 1.5 s
+        lastCtlMs = now;
+        log("Overlay Controls hotkey pressed (" + how + ").");
+        try { if (dock != null) dock.Toggle(); }
+        catch (Exception e) { Err("Overlay Controls hotkey error: " + e.GetType().Name + ": " + e.Message); }
+    }
+
+    // Called after every redraw of the overlay: the tab sits against the overlay panel. A fault here never takes the overlay down with it.
+    void PlaceDock(Rectangle panelRect, Rectangle screenRect, float sc, Color accent)
+    {
+        if (!p.Controls || ctlMain == null) { HideDock(); return; }
+        if (dock == null) dock = new OverlayDock(ctlMain, ctlRefresh, log);
+        dock.AutoFoldMs = p.AutoHide * 1000;
+        if (hotkeyClock.ElapsedMilliseconds - openPendingAt < 5000) { openPendingAt = -100000; if (p.Enabled && p.PadOpens) dock.OpenSoon(); }      // 1.21.10: a switch-on that came before the panel existed
+        dock.Place(panelRect, screenRect, p.Corner, sc, accent, Alpha(24));
+    }
+
+    void HideDock() { if (dock != null) dock.HideDock(); }
+
+    string ControlsStateText()
+    {
+        if (!p.Controls) return "off";
+        List<string> parts = new List<string>();
+        parts.Add(p.CtlKeyVk == 0 ? "no keyboard shortcut" : KeyCombo.Describe(p.CtlKeyMods, p.CtlKeyVk) + (ctlRegistered ? " registered" : (cur == null ? " (registered while the overlay is on)" : " NOT registered (taken by another program?)")));
+        parts.Add(p.CtlPadMask == 0 ? "no gamepad shortcut" : "pad " + PadCombo.Describe(p.CtlPadMask) + (ctlPad != null && ctlPad.Running ? " active" : (cur == null ? " (active while the overlay is on)" : " NOT active (no XInput?)")));
+        return "on, " + string.Join(", ", parts.ToArray());
+    }
+
+    public string KeyTextFor(HotkeyTarget t) { return t == HotkeyTarget.Controls ? KeyCombo.Describe(p.CtlKeyMods, p.CtlKeyVk) : KeyboardText; }
+    public string PadTextFor(HotkeyTarget t) { return PadCombo.Describe(t == HotkeyTarget.Controls ? p.CtlPadMask : p.PadMask); }
+
+    // For the Controls shortcut, "not registered" is only a problem while the overlay is on (it is registered then).
+    public bool KeyboardActiveFor(HotkeyTarget t) { return t == HotkeyTarget.Controls ? (ctlRegistered || cur == null || p.CtlKeyVk == 0) : hotkeyRegistered; }
+
+    // null = these buttons are fine for that shortcut; otherwise why not.
+    public string CheckPad(uint mask, HotkeyTarget t)
+    {
+        string why = PadCombo.Validate(mask);
+        if (why != null) return why;
+        uint other = t == HotkeyTarget.Controls ? p.PadMask : p.CtlPadMask;
+        if (other != 0 && other == mask)
+            return "Those buttons already " + (t == HotkeyTarget.Controls ? "switch the overlay on and off" : "open the Controls tab") + ". Pick a different combination.";
+        return null;
     }
 
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
         // If Windows Forms ever re-creates the window, the hotkey that belonged to the old one is gone: register it again.
-        if (handleSeen) { hotkeyRegistered = false; ApplyHotkey(true); }
+        if (handleSeen) { hotkeyRegistered = false; ctlRegistered = false; ApplyHotkey(true); }
         handleSeen = true;
     }
 
+    // ---- background controller input (Raw Input) ----
+    // XInput gives a program nothing while another program has the foreground: in the log the Controls panel (which has the focus) reads the buttons,
+    // the shortcut watcher (which has not) reads none. Raw Input can deliver HID game controller reports to a window that is not in front
+    // (RIDEV_INPUTSINK), so the shortcut also listens there. Standard layout only: buttons 1-10 as on an Xbox pad, the hat switch as the D-pad.
+    // What arrives is written to log.txt (a few lines), so that a controller with a different layout can be added.
+    [StructLayout(LayoutKind.Sequential)] struct RAWINPUTDEVICE { public ushort UsagePage, Usage; public uint Flags; public IntPtr Target; }
+    [StructLayout(LayoutKind.Sequential)] struct RAWINPUTDEVICELIST { public IntPtr Device; public uint Type; }
+    [DllImport("user32.dll", SetLastError = true)] static extern bool RegisterRawInputDevices([In] RAWINPUTDEVICE[] devices, uint count, uint size);
+    [DllImport("user32.dll")] static extern uint GetRawInputData(IntPtr raw, uint command, IntPtr data, ref uint size, uint headerSize);
+    [DllImport("user32.dll")] static extern uint GetRawInputDeviceInfo(IntPtr device, uint command, IntPtr data, ref uint size);
+    [DllImport("user32.dll")] static extern uint GetRawInputDeviceList([Out] RAWINPUTDEVICELIST[] list, ref uint count, uint size);
+    [DllImport("hid.dll")] static extern int HidP_GetCaps(IntPtr preparsed, IntPtr caps);
+    [DllImport("hid.dll")] static extern int HidP_GetValueCaps(int type, IntPtr caps, ref ushort count, IntPtr preparsed);
+    [DllImport("hid.dll")] static extern int HidP_GetUsages(int type, ushort page, ushort link, [Out] ushort[] usages, ref uint count, IntPtr preparsed, IntPtr report, uint reportLength);
+    [DllImport("hid.dll")] static extern int HidP_GetUsageValue(int type, ushort page, ushort link, ushort usage, out uint value, IntPtr preparsed, IntPtr report, uint reportLength);
+    const int HidSuccess = 0x00110000;
+
+    sealed class RawDev
+    {
+        public byte[] PreBytes; public GCHandle Pin; public IntPtr Pre;
+        public int InLen; public bool Ok, HasHat, FailNoted; public int HatMin, HatMax;
+        public bool HasZ, HasRz, ZHave, RzHave, LDown, RDown, BothNoted;      // 1.21.8: the trigger axes (Z, Rz), where each rested at the first report, and whether each counts as pulled
+        public int ZMin, ZMax, ZBits, RzMin, RzMax, RzBits; public long ZRest, RzRest;
+        public uint Held; public byte[] Last; public string Name = "";
+    }
+
+    readonly Dictionary<IntPtr, RawDev> rawDevs = new Dictionary<IntPtr, RawDev>();
+    bool rawOn;
+    volatile uint rawHeldVal;
+    volatile int rawStamp;
+    int rawDumps, rawChanges;
+    byte[] rawTmp = new byte[256];
+    readonly ushort[] rawUsages = new ushort[48];
+    IntPtr rawBuf = IntPtr.Zero;
+
+    // What the worker thread asks for: the buttons held on the background controller (0 = none, with the "available" bit while reports are coming in).
+    uint RawPadHeld()
+    {
+        if (!rawOn || rawStamp == 0) return 0;
+        uint v = rawHeldVal;
+        if (unchecked(Environment.TickCount - rawStamp) > 4000) v = 0;      // a controller that stopped sending does not stay "held"
+        return PadWatcher.RawAvail | v;
+    }
+
+    void RawPadSync(bool announce)
+    {
+        bool want = p.Hotkey && !paused && (p.PadMask != 0 || p.CtlPadMask != 0) && IsHandleCreated && !IsDisposed;
+        if (want == rawOn) return;
+        try
+        {
+            RAWINPUTDEVICE[] d = new RAWINPUTDEVICE[2];
+            uint flags = want ? 0x100u : 0x1u;      // RIDEV_INPUTSINK (also when not in front) / RIDEV_REMOVE
+            d[0].UsagePage = 1; d[0].Usage = 5; d[0].Flags = flags; d[0].Target = want ? Handle : IntPtr.Zero;      // game pad
+            d[1].UsagePage = 1; d[1].Usage = 4; d[1].Flags = flags; d[1].Target = want ? Handle : IntPtr.Zero;      // joystick
+            bool ok = RegisterRawInputDevices(d, 2, (uint)Marshal.SizeOf(typeof(RAWINPUTDEVICE)));
+            int err = ok ? 0 : Marshal.GetLastWin32Error();
+            if (want)
+            {
+                rawOn = ok;
+                if (announce) log("Overlay gamepad hotkey: background controller input (Raw Input) " + (ok ? "is on. " + RawDeviceList() : "could not be started (Windows error " + err + ")."));
+            }
+            else
+            {
+                rawOn = false;
+                rawHeldVal = 0;
+                foreach (RawDev x in rawDevs.Values) { try { if (x.Pin.IsAllocated) x.Pin.Free(); } catch { } }
+                rawDevs.Clear();
+            }
+        }
+        catch (Exception e) { Err("Overlay gamepad hotkey: Raw Input failed: " + e.GetType().Name + ": " + e.Message); rawOn = false; }
+    }
+
+    string RawDeviceList()
+    {
+        try
+        {
+            uint n = 0, sz = (uint)Marshal.SizeOf(typeof(RAWINPUTDEVICELIST));
+            GetRawInputDeviceList(null, ref n, sz);
+            if (n == 0) return "No input devices listed.";
+            RAWINPUTDEVICELIST[] l = new RAWINPUTDEVICELIST[n];
+            n = GetRawInputDeviceList(l, ref n, sz);
+            StringBuilder sb = new StringBuilder("Game controllers (HID):");
+            int shown = 0;
+            IntPtr info = Marshal.AllocHGlobal(64);
+            try
+            {
+                for (int i = 0; i < n && shown < 6; i++)
+                {
+                    if (l[i].Type != 2) continue;
+                    for (int k = 0; k < 64; k += 4) Marshal.WriteInt32(info, k, 0);
+                    Marshal.WriteInt32(info, 0, 32);
+                    uint isz = 32;
+                    if (GetRawInputDeviceInfo(l[i].Device, 0x2000000B, info, ref isz) == 0xFFFFFFFF) continue;
+                    int page = Marshal.ReadInt16(info, 20), usage = Marshal.ReadInt16(info, 22);
+                    if (page != 1 || (usage != 4 && usage != 5)) continue;
+                    shown++;
+                    sb.Append(" VID_" + Marshal.ReadInt32(info, 8).ToString("X4") + " PID_" + Marshal.ReadInt32(info, 12).ToString("X4") + " (usage " + usage + ");");
+                }
+            }
+            finally { Marshal.FreeHGlobal(info); }
+            return shown == 0 ? "No HID game controller listed (the controller may be an XInput-only device)." : sb.ToString();
+        }
+        catch (Exception e) { return "(device list not available: " + e.Message + ")"; }
+    }
+
+    RawDev RawDeviceFor(IntPtr dev)
+    {
+        RawDev d;
+        if (rawDevs.TryGetValue(dev, out d)) return d;
+        d = new RawDev();
+        rawDevs[dev] = d;
+        try
+        {
+            uint size = 0;
+            GetRawInputDeviceInfo(dev, 0x20000005, IntPtr.Zero, ref size);      // RIDI_PREPARSEDDATA
+            if (size == 0 || size > 65536) return d;
+            d.PreBytes = new byte[size];
+            d.Pin = GCHandle.Alloc(d.PreBytes, GCHandleType.Pinned);
+            d.Pre = d.Pin.AddrOfPinnedObject();
+            if (GetRawInputDeviceInfo(dev, 0x20000005, d.Pre, ref size) == 0xFFFFFFFF) return d;
+            uint nsz = 0;
+            GetRawInputDeviceInfo(dev, 0x20000007, IntPtr.Zero, ref nsz);      // RIDI_DEVICENAME (characters)
+            if (nsz > 0 && nsz < 1024)
+            {
+                IntPtr nb = Marshal.AllocHGlobal((int)nsz * 2 + 2);
+                try
+                {
+                    uint nn = nsz;
+                    if (GetRawInputDeviceInfo(dev, 0x20000007, nb, ref nn) != 0xFFFFFFFF)
+                    {
+                        Match mt = Regex.Match(Marshal.PtrToStringUni(nb) ?? "", "VID_[0-9A-Fa-f]{4}&PID_[0-9A-Fa-f]{4}");
+                        d.Name = mt.Success ? mt.Value : "";
+                    }
+                }
+                finally { Marshal.FreeHGlobal(nb); }
+            }
+            IntPtr caps = Marshal.AllocHGlobal(64);
+            try
+            {
+                if (HidP_GetCaps(d.Pre, caps) != HidSuccess) return d;
+                d.InLen = (ushort)Marshal.ReadInt16(caps, 4);
+                ushort nv = (ushort)Marshal.ReadInt16(caps, 48);
+                if (nv > 0 && nv < 64)
+                {
+                    IntPtr vc = Marshal.AllocHGlobal(72 * nv);
+                    try
+                    {
+                        ushort cnt = nv;
+                        if (HidP_GetValueCaps(0, vc, ref cnt, d.Pre) == HidSuccess)
+                            for (int k = 0; k < cnt; k++)
+                            {
+                                int o = k * 72;
+                                bool range = Marshal.ReadByte(vc, o + 12) != 0;
+                                ushort page = (ushort)Marshal.ReadInt16(vc, o), u0 = (ushort)Marshal.ReadInt16(vc, o + 56), u1 = range ? (ushort)Marshal.ReadInt16(vc, o + 58) : u0;
+                                if (page == 1 && !range && (u0 == 0x32 || u0 == 0x35))      // Z and Rz: the triggers of an Xbox-style pad
+                                {
+                                    int lo = Marshal.ReadInt32(vc, o + 40), hi = Marshal.ReadInt32(vc, o + 44), bits = Marshal.ReadInt16(vc, o + 18);
+                                    if (hi <= lo) hi = (int)Math.Min((long)int.MaxValue, (long)lo + ((bits > 0 && bits < 31) ? (1L << bits) - 1 : 0xFFFFL));      // 1.21.9: a largest value of 65535 comes back as -1 (travel of 1, so both thresholds were 0)
+                                    if (u0 == 0x32) { d.HasZ = true; d.ZMin = lo; d.ZMax = hi; d.ZBits = bits; }
+                                    else { d.HasRz = true; d.RzMin = lo; d.RzMax = hi; d.RzBits = bits; }
+                                }
+                                if (page == 1 && u0 <= 0x39 && u1 >= 0x39)      // hat switch
+                                {
+                                    d.HasHat = true;
+                                    d.HatMin = Marshal.ReadInt32(vc, o + 40);
+                                    d.HatMax = Marshal.ReadInt32(vc, o + 44);
+                                }
+                            }
+                    }
+                    finally { Marshal.FreeHGlobal(vc); }
+                }
+            }
+            finally { Marshal.FreeHGlobal(caps); }
+            d.Ok = d.InLen > 0;
+            log("Overlay gamepad hotkey: " + (d.Name.Length > 0 ? d.Name : "a controller") + (d.HasZ
+                ? ": triggers are read from Z " + d.ZMin + ".." + d.ZMax + (d.HasRz ? " (LT) and Rz " + d.RzMin + ".." + d.RzMax + " (RT)." : " only, one shared axis: LT and RT can be read one at a time, not together.")
+                : ": no Z axis, so LT and RT cannot be read in the background; use buttons, not triggers, for a shortcut in Xbox mode."));
+        }
+        catch { }
+        return d;
+    }
+
+    // WM_INPUT, on the window's thread. Many reports per second can arrive: nothing is allocated unless the report changed.
+    void RawInput(IntPtr hRaw)
+    {
+        if (!rawOn) return;
+        uint hdr = (uint)(IntPtr.Size == 8 ? 24 : 16), size = 4096;
+        if (rawBuf == IntPtr.Zero) rawBuf = Marshal.AllocHGlobal(4096);
+        if (GetRawInputData(hRaw, 0x10000003, rawBuf, ref size, hdr) == 0xFFFFFFFF) return;      // RID_INPUT; one call into a 4 KB buffer (a bigger report is skipped), not a size query first
+        if (Marshal.ReadInt32(rawBuf, 0) != 2) return;      // not a HID report
+        IntPtr dev = Marshal.ReadIntPtr(rawBuf, 8);
+        uint sizeHid = (uint)Marshal.ReadInt32(rawBuf, (int)hdr), count = (uint)Marshal.ReadInt32(rawBuf, (int)hdr + 4);
+        if (sizeHid == 0 || count == 0 || sizeHid > 512) return;
+        IntPtr report = new IntPtr(rawBuf.ToInt64() + hdr + 8 + (long)(count - 1) * sizeHid);      // the newest report of the packet
+        RawDev d = RawDeviceFor(dev);
+        if (rawTmp.Length < sizeHid) rawTmp = new byte[sizeHid + 16];
+        Marshal.Copy(report, rawTmp, 0, (int)sizeHid);
+        if (rawDumps < 3)
+        {
+            rawDumps++;
+            log("Overlay gamepad hotkey: background report from " + (d.Name.Length > 0 ? d.Name : "a controller") + ", " + sizeHid + " bytes: " + BitConverter.ToString(rawTmp, 0, (int)Math.Min(sizeHid, 24u)) + (d.Ok ? "" : " (layout not readable)") + ".");
+        }
+        bool same = d.Last != null && d.Last.Length == sizeHid;
+        if (same) for (int i = 0; i < (int)sizeHid; i++) if (d.Last[i] != rawTmp[i]) { same = false; break; }
+        if (!same)
+        {
+            d.Last = new byte[sizeHid];
+            Buffer.BlockCopy(rawTmp, 0, d.Last, 0, (int)sizeHid);
+            if (d.Ok && sizeHid == (uint)d.InLen)
+            {
+                uint held = RawParse(d, report, sizeHid);
+                if (held != d.Held)
+                {
+                    d.Held = held;
+                    if (held != 0 && rawChanges++ < 12) log("Overlay gamepad hotkey: background report reads " + PadCombo.Describe(held) + ".");
+                }
+            }
+            else if (!d.FailNoted)
+            {
+                d.FailNoted = true;
+                log("Overlay gamepad hotkey: a background report has " + sizeHid + " bytes but its layout says " + d.InLen + (d.Ok ? "" : " (layout not readable)") + ", so it is not used.");
+            }
+        }
+        uint all = 0;
+        foreach (RawDev x in rawDevs.Values) all |= x.Held;
+        rawHeldVal = all;
+        rawStamp = Environment.TickCount == 0 ? 1 : Environment.TickCount;
+    }
+
+    // How far an axis is from where it rested at the first report of that controller (signed values are sign-extended from their bit size).
+    long RawAxisDev(RawDev d, ushort usage, int lo, int bits, ref long rest, ref bool have, IntPtr report, uint len, long mid, long travel)
+    {
+        uint v;
+        if (HidP_GetUsageValue(0, 1, 0, usage, out v, d.Pre, report, len) != HidSuccess) return 0;
+        long x = v;
+        if (lo < 0 && bits > 0 && bits < 32 && (x & (1L << (bits - 1))) != 0) x -= 1L << bits;
+        if (!have)
+        {
+            have = true; rest = x;
+            if (mid != long.MinValue && Math.Abs(x - mid) * 100 <= travel * 15) rest = mid;      // 1.21.9: a shared axis rests in the middle; a first report near it is taken as the middle
+        }
+        return x - rest;
+    }
+
+    uint RawParse(RawDev d, IntPtr report, uint len)
+    {
+        uint held = 0, n = (uint)rawUsages.Length;
+        if (HidP_GetUsages(0, 9, 0, rawUsages, ref n, d.Pre, report, len) == HidSuccess)
+        {
+            for (int i = 0; i < n; i++)
+                switch (rawUsages[i])
+                {
+                    case 1: held |= PadCombo.A; break;
+                    case 2: held |= PadCombo.B; break;
+                    case 3: held |= PadCombo.X; break;
+                    case 4: held |= PadCombo.Y; break;
+                    case 5: held |= PadCombo.LB; break;
+                    case 6: held |= PadCombo.RB; break;
+                    case 7: held |= PadCombo.Back; break;
+                    case 8: held |= PadCombo.Start; break;
+                    case 9: held |= PadCombo.L3; break;
+                    case 10: held |= PadCombo.R3; break;
+                }
+        }
+        if (d.HasZ && ((p.PadMask | p.CtlPadMask) & (PadCombo.LT | PadCombo.RT)) != 0)      // 1.21.8: only while a shortcut that uses a trigger is set
+        {
+            long zr = Math.Max(1L, (long)d.ZMax - d.ZMin);
+            long dz = RawAxisDev(d, 0x32, d.ZMin, d.ZBits, ref d.ZRest, ref d.ZHave, report, len, d.HasRz ? long.MinValue : ((long)d.ZMin + d.ZMax + 1) / 2, zr);
+            long onZ = zr * (d.HasRz ? 47 : 23) / 100, offZ = onZ / 2;      // about half way to count, a clear release to stop (a shared axis has half the travel per trigger)
+            if (d.HasRz)
+            {
+                long rr = Math.Max(1L, (long)d.RzMax - d.RzMin);
+                long dr = RawAxisDev(d, 0x35, d.RzMin, d.RzBits, ref d.RzRest, ref d.RzHave, report, len, long.MinValue, rr);
+                long onR = rr * 47 / 100, offR = onR / 2;
+                d.LDown = Math.Abs(dz) >= (d.LDown ? offZ : onZ);
+                d.RDown = Math.Abs(dr) >= (d.RDown ? offR : onR);
+            }
+            else
+            {
+                d.LDown = dz >= (d.LDown ? offZ : onZ);
+                d.RDown = -dz >= (d.RDown ? offZ : onZ);
+            }
+            if (d.LDown) held |= PadCombo.LT;
+            if (d.RDown) held |= PadCombo.RT;
+            uint both = PadCombo.LT | PadCombo.RT;
+            if (!d.HasRz && (d.LDown || d.RDown) && ((p.PadMask & both) == both || (p.CtlPadMask & both) == both))      // 1.21.9: on a shared axis LT and RT cancel out, so either one counts as both
+            {
+                held |= both;
+                if (!d.BothNoted) { d.BothNoted = true; log("Overlay gamepad hotkey: this controller has one shared trigger axis, so in the background reader either trigger counts as LT + RT for this shortcut."); }
+            }
+        }
+        if (d.HasHat)
+        {
+            uint v;
+            if (HidP_GetUsageValue(0, 1, 0, 0x39, out v, d.Pre, report, len) == HidSuccess)
+            {
+                long k = (long)v - d.HatMin;
+                if (k >= 0 && k <= 7 && d.HatMax - d.HatMin == 7)      // 0 = up, then clockwise in steps of 45 degrees; anything else is "centred"
+                {
+                    if (k == 7 || k == 0 || k == 1) held |= PadCombo.DUp;
+                    if (k >= 1 && k <= 3) held |= PadCombo.DRight;
+                    if (k >= 3 && k <= 5) held |= PadCombo.DDown;
+                    if (k >= 5 && k <= 7) held |= PadCombo.DLeft;
+                }
+            }
+        }
+        return held;
+    }
+
     protected override void WndProc(ref Message m)
     {
+        if (m.Msg == 0x00FF) { try { RawInput(m.LParam); } catch { } base.WndProc(ref m); return; }      // WM_INPUT: Windows wants DefWindowProc to see it too
         if (m.Msg == WM_HOTKEY && m.WParam.ToInt32() == HotkeyId) { HotkeyPressed("keyboard"); return; }
+        if (m.Msg == WM_HOTKEY && m.WParam.ToInt32() == CtlHotkeyId) { ControlsHotkeyPressed("keyboard"); return; }
         base.WndProc(ref m);
     }
 
@@ -7783,44 +9265,53 @@ class EgpuOverlay : Form
 
     // null = this keyboard shortcut is fine; otherwise why not. Includes a real try against Windows, which refuses a shortcut
     // that another program has already registered (a program that watches the keyboard with a hook can not be detected this way).
-    public string CheckKeyboard(uint mods, uint vk)
+    public string CheckKeyboard(uint mods, uint vk, HotkeyTarget target)
     {
         string why = KeyCombo.CheckShape(mods, vk);
         if (why == null) why = KeyCombo.CheckLayout(mods, vk);
         if (why != null) return why;
+        bool ctl = target == HotkeyTarget.Controls;
+        uint oMods = ctl ? p.KeyMods : p.CtlKeyMods, oVk = ctl ? p.KeyVk : p.CtlKeyVk;      // the other shortcut: they must differ
+        if (oVk != 0 && oVk == vk && oMods == mods) return "That shortcut already " + (ctl ? "switches the overlay on and off" : "opens the Controls tab") + ". Pick a different one.";
         if (!IsHandleCreated || IsDisposed) return null;
-        if (!paused && hotkeyRegistered && mods == p.KeyMods && vk == p.KeyVk) return null;      // our own, already working
+        if (!paused && (ctl ? ctlRegistered : hotkeyRegistered) && mods == (ctl ? p.CtlKeyMods : p.KeyMods) && vk == (ctl ? p.CtlKeyVk : p.KeyVk)) return null;      // our own, already working
         if (RegisterHotKey(Handle, TestId, mods | MOD_NOREPEAT, vk)) { UnregisterHotKey(Handle, TestId); return null; }
         int err = Marshal.GetLastWin32Error();
         return err == 1409 ? "Another program already uses that shortcut. Pick a different one." : "Windows would not accept that shortcut (error " + err + ").";
     }
 
-    // Applies what the "Set hotkey" window returned. Choosing a shortcut also switches the hotkeys on.
-    public void ApplyHotkeyChoice(HotkeyAction a, uint mods, uint vk, uint padMask)
+    // Applies what the "Set hotkey" window returned, for the overlay's own shortcut or for the Controls tab's. Choosing a shortcut also switches the hotkeys on.
+    public void ApplyHotkeyChoice(HotkeyTarget t, HotkeyAction a, uint mods, uint vk, uint padMask)
     {
+        bool ctl = t == HotkeyTarget.Controls;
+        string what = ctl ? "Overlay Controls" : "Overlay";
         switch (a)
         {
             case HotkeyAction.SetKeyboard:
                 if (KeyCombo.CheckShape(mods, vk) != null) return;
-                p.KeyMods = mods; p.KeyVk = vk; p.Hotkey = true;
-                log("Overlay keyboard hotkey set to " + KeyCombo.Describe(mods, vk) + ".");
+                if (ctl) { p.CtlKeyMods = mods; p.CtlKeyVk = vk; } else { p.KeyMods = mods; p.KeyVk = vk; }
+                p.Hotkey = true;
+                log(what + " keyboard hotkey set to " + KeyCombo.Describe(mods, vk) + ".");
                 break;
             case HotkeyAction.SetGamepad:
                 if (PadCombo.Validate(padMask) != null) return;
-                p.PadMask = padMask; p.Hotkey = true;
-                log("Overlay gamepad hotkey set to " + PadCombo.Describe(padMask) + ".");
+                if (ctl) p.CtlPadMask = padMask; else p.PadMask = padMask;
+                p.Hotkey = true;
+                log(what + " gamepad hotkey set to " + PadCombo.Describe(padMask) + ".");
                 break;
             case HotkeyAction.ClearKeyboard:
-                p.KeyMods = 0; p.KeyVk = 0;
-                log("Overlay keyboard hotkey cleared.");
+                if (ctl) { p.CtlKeyMods = 0; p.CtlKeyVk = 0; } else { p.KeyMods = 0; p.KeyVk = 0; }
+                log(what + " keyboard hotkey cleared.");
                 break;
             case HotkeyAction.ClearGamepad:
-                p.PadMask = 0;
-                log("Overlay gamepad hotkey cleared.");
+                if (ctl) p.CtlPadMask = 0; else p.PadMask = 0;
+                log(what + " gamepad hotkey cleared.");
                 break;
             case HotkeyAction.Reset:
-                p.KeyMods = KeyCombo.DefaultMods; p.KeyVk = KeyCombo.DefaultVk; p.PadMask = 0; p.Hotkey = true;
-                log("Overlay hotkeys reset to " + KeyCombo.Describe(KeyCombo.DefaultMods, KeyCombo.DefaultVk) + ".");
+                if (ctl) { p.CtlKeyMods = KeyCombo.DefaultMods; p.CtlKeyVk = KeyCombo.DefaultCtlVk; p.CtlPadMask = 0; }
+                else { p.KeyMods = KeyCombo.DefaultMods; p.KeyVk = KeyCombo.DefaultVk; p.PadMask = p.CtlPadMask == PadCombo.DefaultOverlayPad ? 0u : PadCombo.DefaultOverlayPad; }
+                p.Hotkey = true;
+                log(what + " hotkeys reset to " + KeyCombo.Describe(KeyCombo.DefaultMods, ctl ? KeyCombo.DefaultCtlVk : KeyCombo.DefaultVk) + ".");
                 break;
             default:
                 return;
@@ -7838,6 +9329,8 @@ class EgpuOverlay : Form
         return string.Join(", ", parts.ToArray());
     }
 
+    public uint GamepadMask(HotkeyTarget t) { return t == HotkeyTarget.Controls ? p.CtlPadMask : p.PadMask; }
+
     public string Get(string what)
     {
         switch (what)
@@ -7846,6 +9339,9 @@ class EgpuOverlay : Form
             case "size": return p.Size.ToString();
             case "trans": return p.Trans.ToString();
             case "color": return p.Color.ToString();
+            case "padopens": return p.PadOpens ? "1" : "0";
+            case "vibrate": return p.Vibrate ? "1" : "0";
+            case "autohide": return p.AutoHide.ToString();
         }
         return "";
     }
@@ -7860,6 +9356,9 @@ class EgpuOverlay : Form
             case "size": p.Size = n; break;
             case "trans": p.Trans = n; break;
             case "color": p.Color = n; break;
+            case "padopens": p.PadOpens = n != 0; break;
+            case "vibrate": p.Vibrate = n != 0; break;
+            case "autohide": p.AutoHide = (n >= 1 && n <= 3) ? n : 3; break;
             default: return;
         }
         p.Save();
@@ -7869,7 +9368,7 @@ class EgpuOverlay : Form
     public void SetEnabled(bool on)
     {
         p.Enabled = on;
-        p.Save();
+        ThreadPool.QueueUserWorkItem(delegate { p.Save(); });      // 1.21.6: the file write no longer holds up the first picture (Shutdown saves once more)
         if (on) StartRun(); else StopRun();
         log("Overlay " + (on ? "ON" : "OFF") + ".");
         Action ch = OverlayToggled;
@@ -7889,20 +9388,61 @@ class EgpuOverlay : Form
     {
         return (p.Enabled ? "on" : "off") + ", corner " + p.Corner + ", size " + p.Size + "%, only in games " + (p.GamesOnly ? "yes" : "no")
             + ", hotkey " + HotkeyStateText()
+            + ", Controls tab " + ControlsStateText()
             + ", overlay.txt " + (File.Exists(prefsFile) ? "found" : "not present (defaults)");
     }
 
-    public void StartIfEnabled() { if (p.Enabled) StartRun(); }
+    public void StartIfEnabled() { if (p.Enabled) StartRun(); else if (p.Hotkey) Prewarm(); }
+
+    // The first look-ups of a run (Windows performance counters, the graphics adapter list) cost seconds the first time in a process and little afterwards.
+    // With the overlay off but its hotkey on, they are done once in the background a while after start, so the first switch-on is not the slow one.
+    bool prewarmed;
+
+    void Prewarm()
+    {
+        if (prewarmed) return;
+        prewarmed = true;
+        Thread t = new Thread(delegate ()
+        {
+            try
+            {
+                Thread.Sleep(20000);      // after start-up has settled
+                if (cur != null || paused) return;      // the overlay is already running and does its own look-ups
+                Stopwatch sw = Stopwatch.StartNew();
+                string[] cats = { "Thermal Zone Information", "GPU Adapter Memory", "GPU Engine", "Energy Meter" };
+                foreach (string c in cats)
+                {
+                    try
+                    {
+                        if (!PerformanceCounterCategory.Exists(c)) continue;
+                        string[] inst = new PerformanceCounterCategory(c).GetInstanceNames();
+                        if (inst.Length > 0 && c != "GPU Engine")      // one counter read, as a run does, so the counter data is loaded too
+                            using (PerformanceCounter pc = new PerformanceCounter(c, c == "Thermal Zone Information" ? "Temperature" : c == "GPU Adapter Memory" ? "Dedicated Usage" : "Power", inst[0])) pc.NextValue();
+                    }
+                    catch { }
+                }
+                try { Dxgi.Adapters(); } catch { }
+                log("Overlay: look-ups warmed up in the background (" + sw.ElapsedMilliseconds + " ms).");
+            }
+            catch { }
+        });
+        t.IsBackground = true;
+        t.Priority = ThreadPriority.BelowNormal;
+        t.Start();
+    }
 
     public void Shutdown()
     {
         paused = true;                  // from here on no hotkey press is acted on
+        p.Save();
+        try { RawPadSync(false); } catch { }
         try { if (pad != null) pad.Stop(); } catch { }
         try { if (hotkeyRegistered) { UnregisterHotKey(Handle, HotkeyId); hotkeyRegistered = false; } } catch { }
         Run run = cur;
         StopRun();
         // Close the FPS trace session right now: a Windows trace session outlives the program if it is left running.
         if (run != null) { try { DropFps(run); } catch { } }
+        try { if (dock != null) { dock.Close(); dock.Dispose(); dock = null; } } catch { }
         try { Close(); Dispose(); } catch { }
     }
 
@@ -7924,6 +9464,7 @@ class EgpuOverlay : Form
         Thread t = new Thread(delegate () { Loop(run); });
         t.IsBackground = true;
         t.Start();
+        ApplyControlsHotkey(true);      // the Controls shortcut is only live while the overlay is on
     }
 
     void StopRun()
@@ -7933,6 +9474,7 @@ class EgpuOverlay : Form
         if (run != null) { run.Dead = true; run.Stop.Set(); }
         last = null;
         HideNow();
+        ApplyControlsHotkey(false);
     }
 
     // ---- worker: once a second, read the eGPU and the foreground game's FPS ----
@@ -7986,9 +9528,13 @@ class EgpuOverlay : Form
         bool own = fgPid == 0 || fgPid == OwnPid;
 
         EtwFps f = run.Fps;
+        if (f != null && run.LsTick++ % 2 == 0) FindLosslessScaling(run, f);
+        bool lsFront = f != null && run.LsPid > 0 && fgPid == run.LsPid && f.TargetPid > 0;      // the scaled picture is in front: the game under it stays the one counted
+        int effPid = lsFront ? f.TargetPid : fgPid;
         if (f != null)
         {
-            if (!own && fgPid != run.LastFgPid)
+            if (lsFront) run.LastFgPid = fgPid;
+            if (!lsFront && !own && fgPid != run.LastFgPid)
             {
                 run.LastFgPid = fgPid;
                 run.CurFps = 0;
@@ -7998,7 +9544,11 @@ class EgpuOverlay : Form
                 if (!run.FgDesktop)
                 {
                     string nm = ProcName(fgPid);
-                    if (nm != run.LastTracked) { run.LastTracked = nm; log("Overlay FPS: counting frames of \"" + nm + "\" (pid " + fgPid + ")."); }
+                    if (nm != run.LastTracked)
+                    {
+                        run.LastTracked = nm;
+                        if (run.TrackLogs < 20) log("Overlay FPS: counting frames of \"" + nm + "\" (pid " + fgPid + ")." + (++run.TrackLogs == 20 ? " (Further program changes in this run are not logged.)" : ""));
+                    }
                 }
             }
             else
@@ -8007,8 +9557,8 @@ class EgpuOverlay : Form
                 if (!own && !run.FgDesktop)
                 {
                     if (run.CurFps > 0) run.ZeroTicks = 0;
-                    else if (++run.ZeroTicks == 20)
-                        log("Overlay FPS: no frames counted for \"" + ProcName(fgPid) + "\" in 20 s (exclusive fullscreen, a non-DirectX program, or not running as administrator).");
+                    else if (++run.ZeroTicks == 20 && run.ZeroLogs++ < 5)
+                        log("Overlay FPS: no frames counted for \"" + ProcName(effPid) + "\" in 20 s (exclusive fullscreen, a non-DirectX program, or not running as administrator).");
                 }
             }
         }
@@ -8019,8 +9569,8 @@ class EgpuOverlay : Form
             if (gamesOnly)
             {
                 run.GameTicks = (run.CurFps >= 6 && !run.FgDesktop) ? run.GameTicks + 1 : 0;
-                if (run.GameTicks >= 2) run.ShownPid = fgPid;
-                run.GamesVisible = fgPid == run.ShownPid;
+                if (run.GameTicks >= 2) run.ShownPid = effPid;
+                run.GamesVisible = effPid == run.ShownPid;
             }
         }
         bool show = !gamesOnly || run.GamesVisible;
@@ -8056,11 +9606,17 @@ class EgpuOverlay : Form
         {
             if (run.CurFps > 0 && f != null)
             {
+                if (run.LsPid > 0)
+                {
+                    int outFps = (int)Math.Round(f.SampleOutFps());
+                    if (outFps > run.CurFps + run.CurFps / 4) sn.GenFps = outFps;      // clearly more frames on the screen than the game draws: frame generation is on
+                }
                 sn.Low1 = f.SampleLow1(run.LowBuf, 10.0);
                 float[] fr = new float[GraphFrames];
                 sn.FrameCount = f.CopyFrameTimes(fr);
                 sn.Frames = fr;
             }
+            if (run.Updates == 0) Post(sn.Quick());      // the first picture at once; the CPU temperature, iGPU, other GPUs, power and battery are looked up after it (the first look-up of a run can take seconds)
             SampleCpu(run, sn);
             SampleIgpu(run, sn);
             SampleDiscrete(run, sn);
@@ -8556,6 +10112,27 @@ class EgpuOverlay : Form
         catch { return "pid " + pid; }
     }
 
+    // Lossless Scaling draws the picture you see (the scaled window and the frames it generates) from its own process.
+    // Its frames are counted next to the game's own, so the overlay can show both.
+    void FindLosslessScaling(Run run, EtwFps f)
+    {
+        int pid = 0;
+        try
+        {
+            Process[] ps = Process.GetProcessesByName("LosslessScaling");
+            foreach (Process pr in ps) { if (pid == 0) pid = pr.Id; pr.Dispose(); }
+        }
+        catch { }
+        if (pid == run.LsPid) return;
+        run.LsPid = pid;
+        f.OutPid = pid;
+        if (pid > 0 && !run.LsLogged)
+        {
+            run.LsLogged = true;
+            log("Overlay FPS: Lossless Scaling found (pid " + pid + "); the frames it puts on the screen are shown next to the game's own while frame generation is on.");
+        }
+    }
+
     static bool IsDesktopApp(int pid)
     {
         try
@@ -8611,10 +10188,16 @@ class EgpuOverlay : Form
         last = s;
         if (!s.Show) { HideNow(); return; }
         Render();
+        if (!s.Owner.FirstLogged)
+        {
+            s.Owner.FirstLogged = true;
+            log("Overlay: first picture " + (int)(DateTime.Now - s.Owner.Started).TotalMilliseconds + " ms after switching on.");
+        }
     }
 
     void HideNow()
     {
+        HideDock();
         if (!visible) return;
         visible = false;
         try { ShowWindow(Handle, SW_HIDE); } catch { }
@@ -8960,7 +10543,10 @@ class EgpuOverlay : Form
             d.Model = ShortName(CpuRaw());
             if (s.CpuPct >= 0) { d.Use = s.CpuPct.ToString(ci); d.UseU = "%"; d.UsePct = s.CpuPct; }
             if (s.CpuTemp > 0) { d.Tmp = s.CpuTemp.ToString(ci); d.TmpU = "\u00B0C"; }
-            SetWatts(d, s.CpuW);
+            // The Windows package counter is the whole chip, iGPU included, so the CPU row shows package minus iGPU (CPU + iGPU = package, which is what a TDP setting limits).
+            double cpuShown = s.CpuW;
+            if (s.CpuW > 0 && s.IgpuW > 0 && s.CpuW > s.IgpuW) cpuShown = s.CpuW - s.IgpuW;
+            SetWatts(d, cpuShown);
             if (s.RamTotalGb > 0 && s.RamUsedGb >= 0)
             {
                 d.Mem = MemText(s.RamUsedGb, s.RamTotalGb, out unit); d.MemU = unit;
@@ -9049,7 +10635,8 @@ class EgpuOverlay : Form
             float valRow = iconW + Px(sc, 6) + MW("100", font) + MW("%", unitFont) + unitGap;
             bw = (int)Math.Ceiling(Math.Max(capRow, valRow));
         }
-        float fpsBlock = MW("000", fpsFont) + Px(sc, 5) + MW("FPS", unitFont);
+        string fpsUnit = s.GenFps > 0 ? "FPS FG" : "FPS";
+        float fpsBlock = MW("000", fpsFont) + Px(sc, 5) + MW(fpsUnit, unitFont);
         bool headLeft = hasGame || hint.Length > 0;          // something besides the battery in the header
         int headNeed = 0;
         if (hasGame) headNeed = padX + (int)Math.Ceiling(fpsBlock) + gap + lw + (batt ? 2 * gap + bw : 0) + padX;
@@ -9089,11 +10676,11 @@ class EgpuOverlay : Form
                 float ly = padY + (headH - (capH + valH)) / 2f;
                 if (hasGame)
                 {
-                    string num = s.Fps > 0 ? s.Fps.ToString(ci) : "--";
+                    string num = s.GenFps > 0 ? s.GenFps.ToString(ci) : (s.Fps > 0 ? s.Fps.ToString(ci) : "--");
                     float numY = padY + (headH - fh) / 2f;
                     Glow(g, num, fpsFont, glow, padX, numY);
                     T(g, num, fpsFont, fb, padX, numY);
-                    T(g, "FPS", unitFont, fd, padX + MW(num, fpsFont) + Px(sc, 5), numY + AscentPx(fpsFont) - AscentPx(unitFont));
+                    T(g, fpsUnit, unitFont, fd, padX + MW(num, fpsFont) + Px(sc, 5), numY + AscentPx(fpsFont) - AscentPx(unitFont));
 
                     int lx = (batt ? bx - 2 * gap : w - padX) - lw;
                     string low = s.Low1 > 0 ? Math.Round(s.Low1).ToString("F0", ci) : "--";
@@ -9136,7 +10723,8 @@ class EgpuOverlay : Form
                     double sum = 0;
                     for (int i = 0; i < s.FrameCount; i++) sum += s.Frames[i];
                     string ms = s.FrameCount > 0 ? (sum / s.FrameCount).ToString("F1", ci) : "--";
-                    LabVal(g, "FRAME TIME", ms, s.FrameCount > 0 ? "ms" : "", fb, fd, padX, inner, fy);
+                    if (s.GenFps > 0) LabVal(g, "GAME FPS", s.Fps.ToString(ci), "FPS", fb, fd, padX, inner, fy);      // frame generation on: the game's own rate (the big number is what reaches the screen)
+                    else LabVal(g, "FRAME TIME", ms, s.FrameCount > 0 ? "ms" : "", fb, fd, padX, inner, fy);
                 }
                 FrameGraph(g, padX, fy + rowH + Px(sc, 3), inner, graphH, sc, s.Frames, s.FrameCount);
             }
@@ -9194,11 +10782,13 @@ class EgpuOverlay : Form
             int px = (p.Corner & 1) != 0 ? b.Right - bmp.Width - m : b.Left + m;
             int py = (p.Corner & 2) != 0 ? b.Bottom - bmp.Height - m : b.Top + m;
             Push(bmp, px, py);
+            try { PlaceDock(new Rectangle(px, py, bmp.Width, bmp.Height), b, sc, col); }      // the Controls tab against the panel
+            catch (Exception e) { Err("Overlay Controls tab error: " + e.GetType().Name + ": " + e.Message); }
         }
         finally { if (bmp != null) bmp.Dispose(); }
 
         if (!visible) { visible = true; ShowWindow(Handle, SW_SHOWNOACTIVATE); }
-        SetWindowPos(Handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);   // stay above a game that grabbed the top
+        if (!DialogGuard.Active) SetWindowPos(Handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);   // stay above a game that grabbed the top (not above the app's own prompts)
         drawMs += (Stopwatch.GetTimestamp() - t0) * 1000.0 / Stopwatch.Frequency;
         draws++;
     }
@@ -9258,6 +10848,1375 @@ class EgpuOverlay : Form
 }
 
 
+// ================================================================================================================
+// OVERLAY CONTROLS (1.15.0): a small panel that belongs to the overlay and sits against it.
+// Collapsed it is a "Controls" tab; tapped (or opened with the Controls hotkey) it unfolds into big rows for the same switches the
+// right-click menu has. It is a SECOND window because the overlay itself is click-through and must stay that way: the game keeps every
+// click and touch on the overlay's own area, and only this small window takes taps. It never takes focus (no-activate window, mouse
+// activation refused), so the game keeps the keyboard and the controller focus. Every row is built from a right-click menu item and
+// clicks that item (see TrayApp.DockMainRows), so every check, saved earlier value and read-back is the one the menu uses.
+// Nothing runs while it is collapsed: the timer below only runs while it is open, and it folds away by itself after a few idle seconds.
+// ================================================================================================================
+
+// Which of the two assignable shortcuts the "Set hotkey" window is editing.
+enum HotkeyTarget { Overlay, Controls }
+
+// One row of the Controls panel. TrayApp builds them from the right-click menu items.
+sealed class DockRow
+{
+    public string Name = "", State = "", Glyph = "";
+    public bool Enabled = true;      // false: drawn dim and ignores taps (for example while a change is running)
+    public bool Danger;              // drawn red (Eject)
+    public bool Primary;             // drawn in the accent colour (the highlighted button of a card)
+    public bool Centered;            // the name is centred in the row (the buttons of a card)
+    public bool Stay;                // choosing it does not go back one page (the switches of the Settings pages)
+    public bool Checked;             // check mark at the right (the current choice on the power-mode page)
+    public bool Opens;               // draws the chevron: the row opens a page of its own (see Sub)
+    public Func<List<DockRow>> Sub;  // the rows of that page, asked for again each time it is drawn
+    public string SubTitle = "";     // the page's title bar text
+    public bool Closes;              // the panel folds away before the action runs (Eject opens a prompt of its own)
+    public bool Back;                // the "Back" row at the top of a page (added by the panel itself)
+    public Action RecordDefault;                 // set with RecordKey: the record page also offers "Restore default" (its text in RecordDefaultText)
+    public string RecordDefaultText = "";
+    public Func<uint, uint, string> RecordKey;   // set: the page this row opens records a keyboard shortcut (modifiers, key); null = accepted, else the reason
+    public Func<uint, string> RecordTo;     // set: the page this row opens records a controller combination; the panel hands over what was held and gets null (accepted) or the reason
+    public Action<bool> RecordPause;        // true while that page is open (the shortcuts must not fire), false when it is left
+    public Action Activate;
+}
+
+sealed class OverlayDock : Form
+{
+    // ---- Win32 (a copy of what the overlay itself uses: the dock is a layered window drawn the same way) ----
+    [StructLayout(LayoutKind.Sequential)] struct POINT { public int x, y; }
+    [StructLayout(LayoutKind.Sequential)] struct SIZE { public int cx, cy; }
+    [StructLayout(LayoutKind.Sequential, Pack = 1)] struct BLENDFUNCTION { public byte BlendOp, BlendFlags, SourceConstantAlpha, AlphaFormat; }
+    [DllImport("user32.dll", SetLastError = true)]
+    static extern bool UpdateLayeredWindow(IntPtr hwnd, IntPtr hdcDst, ref POINT pptDst, ref SIZE psize, IntPtr hdcSrc, ref POINT pptSrc, int crKey, ref BLENDFUNCTION pblend, int dwFlags);
+    [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr hWnd);
+    [DllImport("user32.dll")] static extern int ReleaseDC(IntPtr hWnd, IntPtr hDC);
+    [DllImport("gdi32.dll")] static extern IntPtr CreateCompatibleDC(IntPtr hDC);
+    [DllImport("gdi32.dll")] static extern bool DeleteDC(IntPtr hDC);
+    [DllImport("gdi32.dll")] static extern IntPtr SelectObject(IntPtr hDC, IntPtr hObject);
+    [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr hObject);
+    [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr hWnd, int cmd);
+    [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int w, int h, uint flags);
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongW")] static extern int GetWindowLong(IntPtr hWnd, int index);
+    [DllImport("user32.dll", EntryPoint = "SetWindowLongW")] static extern int SetWindowLong(IntPtr hWnd, int index, int value);
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern void SwitchToThisWindow(IntPtr hWnd, bool altTab);
+    const int GWL_EXSTYLE = -20, WS_EX_NOACTIVATE = 0x08000000;
+    const uint SWP_NOZORDER = 0x4, SWP_FRAMECHANGED = 0x20;
+    const int SW_HIDE = 0, SW_SHOWNOACTIVATE = 4;
+    static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
+    const uint SWP_NOSIZE = 0x1, SWP_NOMOVE = 0x2, SWP_NOACTIVATE = 0x10;
+    const int WM_MOUSEACTIVATE = 0x0021, MA_NOACTIVATE = 3, WM_TABLET_QUERYSYSTEMGESTURESTATUS = 0x02CC;
+    // Touch: no press-and-hold (it turns a long tap into a right click), no pen feedback and no flicks, so a tap is only ever a tap.
+    const int TabletNoPressAndHold = 0x1, TabletNoPenTapFeedback = 0x8, TabletNoPenBarrelFeedback = 0x10, TabletNoFlicks = 0x10000;
+
+    const int HitNone = -1, HitClose = 1000, HitTab = 1001;
+
+    readonly Func<List<DockRow>> mainRows;
+    readonly Action refresh;                  // re-reads the menu items' state (what the right-click menu does when it opens)
+    readonly Action<string> log;
+    readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
+    readonly Stopwatch clock = Stopwatch.StartNew();
+    PadPoller poll;
+
+    // where it goes and how it looks, given by the overlay on every redraw
+    Rectangle panel = new Rectangle(0, 0, 300, 200), screen = new Rectangle(0, 0, 1920, 1080);
+    int corner;
+    float s = 1.5f;
+    Color accent = Color.FromArgb(255, 0, 255, 80);
+    int alpha = 120;
+
+    bool shown, expanded;
+    public int AutoFoldMs = 2000;            // how long a panel that the overlay hotkey opened (and nobody touched) stays up; set by the overlay from Settings
+    bool autoOpen, autoFold;                  // autoOpen: the next Expand comes from the controller shortcut; autoFold: this open panel has not been touched yet
+    // the pages opened so far (none = the main list): each is the row source and the title of a page, so Back and B go one step up
+    readonly List<Func<List<DockRow>>> pages = new List<Func<List<DockRow>>>();
+    readonly List<string> pageTitles = new List<string>();
+    bool hiddenForPrompt;                     // one of the app's own windows is open: the tab is out of its way
+    int pressed = HitNone, hot = HitNone, sel = -1;
+    bool navMode;                             // the last input came from the controller or keyboard (a tap or click turns it off): only then does a page start with a row selected
+    const int SelNone = -2, SelDefault = -3;
+    int selWant = SelNone;                    // set when a page opens or closes; Render turns it into the selected row once the rows are known
+    readonly List<int> pageSel = new List<int>();      // for every open page: the row of the page below that opened it, so Back lands on that row again
+    int rowGap = 6;                           // the gap between rows as last drawn: a tap in the gap counts for the nearest row
+    bool padArmed;
+    uint padPrev;
+    int ticks;
+    long lastTouch;
+    string lastKey = "", lastErr;
+    int errCount;
+    List<DockRow> drawn = new List<DockRow>();         // the rows as they were last drawn (a tap acts on what the person saw)
+    // the "record a controller shortcut" page: the buttons held now, the largest set held per controller, and the last refusal
+    Func<uint, string> recTo;
+    Func<uint, uint, string> recKey;
+    Action recDefault;
+    string recDefaultText = "";
+    Action<bool> recPause;
+    readonly uint[] recPeak = new uint[4];
+    uint recLive;
+    string recMsg = "";
+    readonly List<Rectangle> rowRects = new List<Rectangle>();
+    Rectangle closeRect = Rectangle.Empty, tabRect = Rectangle.Empty;
+    bool sideMode, onRight = true;            // the tab and the open panel sit BESIDE the overlay (right if there is room, else left); false = above / below it
+    int lastOpenW;                            // the width the open panel needed the last time it was drawn: the room the side must have
+
+    Font nameFont, titleFont, glyphFont, bodyFont;
+    float fontScale;
+
+    // ---- prompt card: a prompt drawn inside this window (see ShowCard) ----
+    const int CardIdleMs = 30000;             // a card nobody answers is dismissed (the same as Cancel)
+    bool cardActive, cardDone;
+    int cardPicked = -1;
+    // ---- focus: while the panel or a card is open it owns the keyboard and controller focus; it is given back when both are closed ----
+    IntPtr focusBack = IntPtr.Zero;
+    bool focusTaken;
+    long repeatAt;                            // when a held D-pad / stick direction repeats
+    static bool padSeenLogged, padMissLogged;
+    int padMissTicks;
+    string cardTitle = "", cardHeading = "", cardBody = "";
+    readonly StringFormat wrapSf;
+    Bitmap measBmp;
+    Graphics measG;
+    readonly StringFormat sf;
+
+    public OverlayDock(Func<List<DockRow>> mainRows, Action refresh, Action<string> log)
+    {
+        this.mainRows = mainRows;
+        this.refresh = refresh;
+        this.log = log;
+        sf = new StringFormat(StringFormat.GenericTypographic);
+        sf.FormatFlags |= StringFormatFlags.MeasureTrailingSpaces | StringFormatFlags.NoWrap;
+        sf.LineAlignment = StringAlignment.Center;
+        sf.Trimming = StringTrimming.EllipsisCharacter;
+        wrapSf = new StringFormat(StringFormat.GenericTypographic);
+        wrapSf.Alignment = StringAlignment.Near;
+        wrapSf.LineAlignment = StringAlignment.Near;
+        FormBorderStyle = FormBorderStyle.None;
+        ShowInTaskbar = false;
+        StartPosition = FormStartPosition.Manual;
+        AutoScaleMode = AutoScaleMode.None;
+        TopMost = true;
+        timer.Interval = 60;
+        timer.Tick += OnTick;
+        ModernDialog.CardHost = CardFor;
+    }
+
+    protected override CreateParams CreateParams
+    {
+        get
+        {
+            CreateParams cp = base.CreateParams;
+            // layered | topmost | tool window (no taskbar or Alt+Tab entry) | never takes focus. NOT click-through: this window takes the taps.
+            cp.ExStyle |= 0x80000 | 0x8 | 0x80 | 0x08000000;
+            return cp;
+        }
+    }
+
+    protected override bool ShowWithoutActivation { get { return true; } }
+
+    protected override void WndProc(ref Message m)
+    {
+        if (m.Msg == WM_MOUSEACTIVATE) { m.Result = (IntPtr)MA_NOACTIVATE; return; }      // a tap never moves the focus away from the game
+        if (m.Msg == WM_TABLET_QUERYSYSTEMGESTURESTATUS)
+        {
+            m.Result = (IntPtr)(TabletNoPressAndHold | TabletNoPenTapFeedback | TabletNoPenBarrelFeedback | TabletNoFlicks);
+            return;
+        }
+        base.WndProc(ref m);
+    }
+
+    void Err(string m)
+    {
+        if (m == lastErr) return;
+        lastErr = m;
+        if (++errCount > 5) return;
+        try { log(m); } catch { }
+    }
+
+    int U(float v) { return (int)Math.Round(v * s); }
+
+    // ---------------- what the overlay calls ----------------
+
+    // Called by the overlay every time it redraws (once a second): where the overlay panel is and how it looks. The dock sits against it.
+    public void Place(Rectangle panelRect, Rectangle screenRect, int cornerIndex, float scale, Color accentColor, int panelAlpha)
+    {
+        Configure(panelRect, screenRect, cornerIndex, scale, accentColor, panelAlpha);
+        if (!shown) { shown = true; lastKey = ""; }
+        IntPtr unused = Handle;                // create the window now (hidden) the first time
+        Render();
+        if (openSoon)
+        {
+            openSoon = false;
+            if (!expanded && !cardActive && clock.ElapsedMilliseconds - openSoonAt < 5000) { autoOpen = true; Expand(); }      // the overlay was just switched on with the controller
+        }
+    }
+
+    bool openSoon;
+    long openSoonAt;
+
+    // Opens the panel as soon as the overlay is on screen (called when the gamepad shortcut has just switched the overlay on).
+    public void OpenSoon()
+    {
+        openSoon = true;
+        openSoonAt = clock.ElapsedMilliseconds;
+        if (shown && IsHandleCreated && !expanded && !cardActive) { openSoon = false; autoOpen = true; Expand(); }
+    }
+
+    public void Configure(Rectangle panelRect, Rectangle screenRect, int cornerIndex, float scale, Color accentColor, int panelAlpha)
+    {
+        panel = panelRect;
+        screen = screenRect;
+        corner = cornerIndex;
+        s = Math.Max(1.5f, Math.Min(2.25f, scale));      // never smaller than the overlay at 100%: the rows are touch targets
+        accent = accentColor;
+        alpha = Math.Max(panelAlpha, 120);               // an interactive surface stays readable at any Background setting
+    }
+
+    public bool IsOpen { get { return expanded; } }
+
+    // The Controls hotkey. Does nothing while the overlay is not on screen.
+    public void Toggle()
+    {
+        if (!shown || cardActive) return;
+        if (expanded) Collapse(); else Expand();
+    }
+
+    // The overlay went away (switched off, or "only in games" outside a game): fold up and hide.
+    public void HideDock()
+    {
+        if (cardActive) { cardPicked = -1; cardDone = true; }      // the overlay went away: the card counts as Cancel
+        if (expanded) { expanded = false; timer.Stop(); poll = null; GoHome(); sel = -1; pressed = HitNone; hot = HitNone; }
+        ReleaseFocus();
+        if (!shown) return;
+        shown = false;
+        lastKey = "";
+        try { if (IsHandleCreated) ShowWindow(Handle, SW_HIDE); } catch { }
+    }
+
+    // ---------------- open / close ----------------
+
+    void Touch() { lastTouch = clock.ElapsedMilliseconds; autoFold = false; }
+
+    int IdleLimit() { return Math.Max(1000, AutoFoldMs); }      // only used while autoFold is set: a panel that has been touched stays open until it is closed
+
+    // The window is created with WS_EX_NOACTIVATE so that the tab never steals the focus from a game. Windows does not hand the foreground to
+    // such a window, so the mark is lifted while the panel is open (it then really gets the controller and keyboard input, and the Xbox app
+    // behind it stops highlighting things) and put back when the panel folds.
+    void SetNoActivate(bool on)
+    {
+        try
+        {
+            int ex = GetWindowLong(Handle, GWL_EXSTYLE);
+            int want = on ? (ex | WS_EX_NOACTIVATE) : (ex & ~WS_EX_NOACTIVATE);
+            if (want == ex) return;
+            SetWindowLong(Handle, GWL_EXSTYLE, want);
+            SetWindowPos(Handle, IntPtr.Zero, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+        }
+        catch { }
+    }
+
+    int focusLogs;
+
+    void TakeFocus()
+    {
+        if (focusTaken || !IsHandleCreated) return;
+        try
+        {
+            SetNoActivate(false);
+            focusBack = DialogGuard.TakeForeground(Handle);
+            focusTaken = true;
+            bool ok = GetForegroundWindow() == Handle;
+            if (!ok) { SwitchToThisWindow(Handle, true); ok = GetForegroundWindow() == Handle; }
+            if (focusLogs < 4)
+            {
+                focusLogs++;
+                log("Overlay controls: focus " + (ok ? "taken" : "NOT taken (Windows kept it with another window, so the Xbox app or the game may still react to the controller)") + ".");
+            }
+        }
+        catch (Exception e) { Err("Overlay controls: could not take the focus (" + e.Message + ")."); }
+    }
+
+    void ReleaseFocus()
+    {
+        if (!focusTaken || expanded || cardActive) return;
+        focusTaken = false;
+        IntPtr back = focusBack;
+        focusBack = IntPtr.Zero;
+        SetNoActivate(true);
+        DialogGuard.GiveForeground(back);
+    }
+
+    // Keyboard, for when the panel has the focus: Up / Down move, Enter taps, Esc goes back or closes.
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (recKey != null && expanded && !cardActive)
+        {
+            Touch();
+            navMode = true;
+            Keys rcode = keyData & Keys.KeyCode;
+            Keys rmods = keyData & Keys.Modifiers;
+            uint rvk = (uint)rcode;
+            if (rcode == Keys.Escape && rmods == Keys.None) { GoBack(); Render(); return true; }
+            if (rvk == 0x10 || rvk == 0x11 || rvk == 0x12 || rvk == 0x5B || rvk == 0x5C || (rvk >= 0xA0 && rvk <= 0xA5)) return true;      // a modifier on its own: wait for the key
+            RecordKeyTry(rmods, rvk);
+            return true;
+        }
+        if (cardActive || expanded)
+        {
+            Touch();
+            navMode = true;
+            if (keyData == Keys.Left && !cardActive && pages.Count > 0) { GoBack(); Render(); return true; }
+            if (keyData == Keys.Right && !cardActive && sel >= 0 && sel < drawn.Count && drawn[sel].Sub != null) { Activate(drawn[sel]); return true; }
+            if (keyData == Keys.Down) { Step(1, drawn); return true; }
+            if (keyData == Keys.Up) { Step(-1, drawn); return true; }
+            if (keyData == Keys.Enter) { if (sel >= 0 && sel < drawn.Count) Activate(drawn[sel]); return true; }
+            if (keyData == Keys.Escape)
+            {
+                if (cardActive) { cardPicked = -1; cardDone = true; }
+                else if (pages.Count > 0) { GoBack(); Render(); }
+                else Collapse();
+                return true;
+            }
+        }
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
+
+    void GoHome() { RecordEnd(); pages.Clear(); pageTitles.Clear(); pageSel.Clear(); selWant = SelNone; }
+
+    void RecordEnd()
+    {
+        if (recTo == null && recKey == null) return;
+        Action<bool> pause = recPause;
+        recTo = null; recKey = null; recPause = null; recDefault = null; recDefaultText = ""; recLive = 0; recMsg = "";
+        Array.Clear(recPeak, 0, recPeak.Length);
+        try { if (pause != null) pause(false); } catch (Exception e) { Err("Overlay controls: could not resume the shortcuts (" + e.Message + ")."); }
+    }
+
+    void GoBack()
+    {
+        if (pages.Count == 0) return;
+        RecordEnd();
+        pages.RemoveAt(pages.Count - 1);
+        pageTitles.RemoveAt(pageTitles.Count - 1);
+        int back = -1;
+        if (pageSel.Count > 0) { back = pageSel[pageSel.Count - 1]; pageSel.RemoveAt(pageSel.Count - 1); }
+        sel = -1;
+        selWant = (navMode && back >= 0) ? back : SelNone;      // with the controller or keyboard, Back lands on the row that opened the page
+    }
+
+    void Open(DockRow row)
+    {
+        pageSel.Add(drawn.IndexOf(row));
+        pages.Add(row.Sub);
+        pageTitles.Add(string.IsNullOrEmpty(row.SubTitle) ? row.Name : row.SubTitle);
+        if (row.RecordTo != null || row.RecordKey != null)
+        {
+            recTo = row.RecordTo; recKey = row.RecordKey; recPause = row.RecordPause; recLive = 0; recMsg = "";
+            recDefault = row.RecordDefault; recDefaultText = row.RecordDefaultText ?? "";
+            Array.Clear(recPeak, 0, recPeak.Length);
+            padArmed = false; padPrev = 0;        // the A that opened the page may still be held: nothing counts until every button is let go
+            try { if (recPause != null) recPause(true); } catch (Exception e) { Err("Overlay controls: could not pause the shortcuts (" + e.Message + ")."); }
+        }
+        sel = -1;
+        selWant = navMode ? SelDefault : SelNone;      // with the controller or keyboard a page opens on its current choice (or its first row)
+    }
+
+    void Expand()
+    {
+        if (expanded) return;
+        expanded = true;
+        GoHome(); sel = -1; pressed = HitNone; hot = HitNone;
+        padArmed = false;                     // the buttons that opened the panel may still be held: nothing counts until all are let go
+        padPrev = 0;
+        ticks = 0;
+        Touch();
+        if (autoOpen) navMode = true;
+        selWant = autoOpen ? SelDefault : SelNone;      // opened by the shortcut: the first row is already selected, so A works at once
+        autoFold = autoOpen; autoOpen = false;      // opened by the controller shortcut and not touched yet: it folds after the Auto-hide time instead of 12 s
+        try { if (refresh != null) refresh(); } catch (Exception e) { Err("Overlay controls: could not read the settings (" + e.Message + ")."); }
+        timer.Start();
+        Render();
+        TakeFocus();
+    }
+
+    void Collapse()
+    {
+        if (!expanded) return;
+        expanded = false;
+        autoFold = false;
+        if (!cardActive) { timer.Stop(); poll = null; }
+        GoHome(); sel = -1; pressed = HitNone; hot = HitNone;
+        Render();
+        ReleaseFocus();
+    }
+
+    // ---------------- while open: the controller, the idle timeout and the live state (only runs while the panel is open) ----------------
+
+    void OnTick(object sender, EventArgs e)
+    {
+        try
+        {
+            if (cardActive)
+            {
+                if (clock.ElapsedMilliseconds - lastTouch > CardIdleMs) { cardPicked = -1; cardDone = true; return; }
+                PadStep();
+                if (++ticks % 5 == 0) Render();
+                return;
+            }
+            if (!expanded) { timer.Stop(); return; }
+            if (autoFold && clock.ElapsedMilliseconds - lastTouch > IdleLimit()) { Collapse(); return; }      // only a panel nobody has touched folds by itself
+            PadStep();
+            if (++ticks % 2 == 0) Render();      // every 0.12 s: the countdown bar moves, and a change that finishes in the background ("Working" to the new value) shows up; nothing is redrawn if it is the same
+        }
+        catch (Exception ex) { Err("Overlay controls error: " + ex.GetType().Name + ": " + ex.Message); }
+    }
+
+    // D-pad up/down moves, A taps, B goes back or closes. The game still sees the buttons too (XInput is not tied to focus), so this is
+    // best-effort; touch and mouse are the sure way.
+    void PadStep()
+    {
+        if (!XInputNative.Available) return;
+        if (poll == null) poll = new PadPoller(true);
+        if (recTo != null) { RecordStep(); return; }
+        uint held = 0;
+        bool any = false;
+        for (int i = 0; i < 4; i++)
+        {
+            uint h;
+            if (poll.Poll(i, out h)) { held |= h; any = true; }
+        }
+        // one line in the log, once per run: whether the controller can be read here at all (it helps when a pad does nothing)
+        if (any && !padSeenLogged) { padSeenLogged = true; try { log("Controls pad: a controller is readable through XInput."); } catch { } }
+        else if (!any && !padMissLogged && ++padMissTicks >= 25) { padMissLogged = true; try { log("Controls pad: no controller is readable through XInput right now; touch, mouse and keyboard still work."); } catch { } }
+        uint fresh = held & ~padPrev;
+        padPrev = held;
+        if (!padArmed) { if (held == 0) padArmed = true; return; }
+        uint down = PadCombo.DDown | PadPoller.StickDown, up = PadCombo.DUp | PadPoller.StickUp;
+        uint dirs = held & (down | up);
+        long nowMs = clock.ElapsedMilliseconds;
+        if (dirs == 0) repeatAt = 0;
+        else if ((fresh & dirs) != 0) repeatAt = nowMs + 450;
+        else if (repeatAt != 0 && nowMs >= repeatAt)      // held: it keeps moving
+        {
+            repeatAt = nowMs + 140;
+            Step((dirs & down) != 0 ? 1 : -1, drawn);
+            return;
+        }
+        if (fresh == 0) return;
+        navMode = true;
+        List<DockRow> rows = drawn;
+        if ((fresh & down) != 0) { Step(1, rows); }
+        else if ((fresh & up) != 0) { Step(-1, rows); }
+        else if ((fresh & PadCombo.A) != 0)
+        {
+            Touch();
+            if (sel >= 0 && sel < rows.Count) Activate(rows[sel]);
+        }
+        else if ((fresh & PadCombo.DLeft) != 0 && !cardActive && pages.Count > 0) { Touch(); GoBack(); Render(); }      // left = one page back
+        else if ((fresh & PadCombo.DRight) != 0 && !cardActive && sel >= 0 && sel < rows.Count && rows[sel].Sub != null) { Touch(); Activate(rows[sel]); }      // right = into the page the row opens
+        else if ((fresh & PadCombo.B) != 0)
+        {
+            Touch();
+            if (cardActive) { cardPicked = -1; cardDone = true; }
+            else if (pages.Count > 0) { GoBack(); Render(); }
+            else Collapse();
+        }
+    }
+
+    [DllImport("user32.dll")] static extern short GetAsyncKeyState(int vKey);
+
+    // Keyboard record page: the rules are the Settings window's (the row's check, which also tries the shortcut against Windows).
+    void RecordKeyTry(Keys mods, uint vk)
+    {
+        uint m = 0;
+        if ((mods & Keys.Control) != 0) m |= KeyCombo.ModCtrl;
+        if ((mods & Keys.Alt) != 0) m |= KeyCombo.ModAlt;
+        if ((mods & Keys.Shift) != 0) m |= KeyCombo.ModShift;
+        string why = null;
+        if ((GetAsyncKeyState(0x5B) & 0x8000) != 0 || (GetAsyncKeyState(0x5C) & 0x8000) != 0) why = "Windows-key shortcuts are reserved by Windows. Use Ctrl, Alt and/or Shift.";
+        else
+        {
+            try { why = recKey(m, vk); }
+            catch (Exception e) { why = "error"; Err("Overlay controls: the shortcut could not be saved (" + e.GetType().Name + ": " + e.Message + ")."); }
+        }
+        if (why == null) { GoBack(); Render(); return; }
+        recMsg = "Not usable. Try again.";
+        Render();
+    }
+
+    // The record page: the buttons held are shown as they are held; when everything is let go the largest set held is the combination.
+    // B alone cancels. The rules are the ones of the Settings window (the same check, given by the row).
+    void RecordStep()
+    {
+        uint[] hs = new uint[4];
+        uint all = 0;
+        for (int i = 0; i < 4; i++)
+        {
+            uint h;
+            if (poll.Poll(i, out h)) { hs[i] = h & PadCombo.Valid; all |= hs[i]; }
+            else recPeak[i] = 0;
+        }
+        if (!padArmed) { if (all == 0) padArmed = true; return; }
+        for (int i = 0; i < 4; i++)
+        {
+            uint h = hs[i];
+            if (h != 0)
+            {
+                Touch();
+                if (PadCombo.Count(h) >= PadCombo.Count(recPeak[i])) recPeak[i] = h;
+                recMsg = "";
+                recLive = recPeak[i];
+            }
+            else if (recPeak[i] != 0)
+            {
+                uint got = recPeak[i];
+                recPeak[i] = 0;
+                recLive = 0;
+                Touch();
+                if (got == PadCombo.B) { GoBack(); Render(); return; }
+                string why = null;
+                try { why = recTo(got); }
+                catch (Exception e) { why = "error"; Err("Overlay controls: the shortcut could not be saved (" + e.GetType().Name + ": " + e.Message + ")."); }
+                if (why == null) { GoBack(); Render(); return; }
+                recMsg = "Not usable. Try again.";
+            }
+        }
+    }
+
+    List<DockRow> RecordRows()
+    {
+        List<DockRow> l = new List<DockRow>();
+        DockRow a = new DockRow();
+        if (recKey != null) { a.Name = "Press a shortcut"; a.State = "Ctrl, Alt, Shift + key"; }
+        else { a.Name = "Hold 2 to 4 buttons"; a.State = "then let go"; }
+        a.Enabled = false;
+        l.Add(a);
+        DockRow b = new DockRow();
+        if (recKey != null)
+        {
+            Keys held = Control.ModifierKeys;
+            string t = "";
+            if ((held & Keys.Control) != 0) t += "Ctrl + ";
+            if ((held & Keys.Alt) != 0) t += "Alt + ";
+            if ((held & Keys.Shift) != 0) t += "Shift + ";
+            b.Name = t.Length > 0 ? t + "\u2026" : "Waiting for keys";
+        }
+        else b.Name = recLive != 0 ? PadCombo.Describe(recLive) : "Waiting for buttons";
+        b.Enabled = false;
+        l.Add(b);
+        if (recMsg.Length > 0) { DockRow m = new DockRow(); m.Name = recMsg; m.Enabled = false; l.Add(m); }
+        if (recKey != null && recDefault != null)
+        {
+            DockRow d = new DockRow();
+            d.Name = "Restore default"; d.State = recDefaultText;
+            d.Activate = recDefault;
+            l.Add(d);
+        }
+        DockRow c = new DockRow();
+        c.Name = "Cancel"; c.State = recKey != null ? "or Esc" : "or B alone";
+        l.Add(c);
+        return l;
+    }
+
+    void Step(int dir, List<DockRow> rows)
+    {
+        Touch();
+        navMode = true;
+        hot = HitNone;
+        int n = rows.Count;
+        if (n == 0) return;
+        int at = sel;
+        for (int tries = 0; tries < n; tries++)
+        {
+            at = at < 0 ? (dir > 0 ? 0 : n - 1) : (at + dir + n) % n;
+            if (rows[at].Enabled || rows[at].Back) { sel = at; break; }
+        }
+        Render();
+    }
+
+    // ---------------- taps ----------------
+
+    int HitAt(Point p)
+    {
+        if (!expanded && !cardActive) return tabRect.Contains(p) ? HitTab : HitNone;
+        // a finger is not exact: the close button and every row also take a tap on the gap around them (drawing is unchanged)
+        Rectangle cr = closeRect;
+        cr.Inflate(U(3), U(2));
+        if (!closeRect.IsEmpty && cr.Contains(p)) return HitClose;
+        for (int i = 0; i < rowRects.Count; i++)
+        {
+            Rectangle hr = rowRects[i];
+            hr.Inflate(U(4), rowGap / 2 + 1);
+            if (hr.Contains(p)) return i;
+        }
+        return HitNone;
+    }
+
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        base.OnMouseDown(e);
+        if (e.Button != MouseButtons.Left) return;
+        Touch();
+        navMode = false;
+        sel = -1;
+        pressed = HitAt(e.Location);
+        Render();
+    }
+
+    protected override void OnMouseUp(MouseEventArgs e)
+    {
+        base.OnMouseUp(e);
+        if (e.Button != MouseButtons.Left) return;
+        int was = pressed;
+        pressed = HitNone;
+        int now = HitAt(e.Location);
+        Touch();
+        if (was != HitNone && was == now) Tapped(now);       // pressed and released on the same thing: a tap (sliding off cancels it)
+        else Render();
+    }
+
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        int h = HitAt(e.Location);
+        if (h != hot) { hot = h; Render(); }
+    }
+
+    protected override void OnMouseLeave(EventArgs e)
+    {
+        base.OnMouseLeave(e);
+        if (hot != HitNone) { hot = HitNone; Render(); }
+    }
+
+    protected override void OnMouseCaptureChanged(EventArgs e)
+    {
+        base.OnMouseCaptureChanged(e);
+        if (pressed != HitNone) { pressed = HitNone; Render(); }
+    }
+
+    void Tapped(int hit)
+    {
+        if (cardActive) { if (hit == HitClose) { cardPicked = -1; cardDone = true; } else if (hit >= 0 && hit < drawn.Count) Activate(drawn[hit]); else Render(); return; }
+        if (hit == HitTab) { Expand(); return; }
+        if (hit == HitClose) { Collapse(); return; }
+        if (hit >= 0 && hit < drawn.Count) Activate(drawn[hit]);
+        else Render();
+    }
+
+    void Activate(DockRow row)
+    {
+        Touch();
+        if (!row.Enabled && !row.Back) { Render(); return; }
+        if (cardActive) { Action pick = row.Activate; if (pick != null) pick(); return; }      // a card button: it only records the answer
+        if (row.Back) { GoBack(); Render(); return; }
+        if (row.Sub != null) { Open(row); Render(); return; }
+        if (pages.Count > 0 && !row.Stay) GoBack();          // choosing something on a page returns one step, where "Working" and then the new value show
+        if (row.Closes) Collapse();
+        Action act = row.Activate;
+        // Run it after this tap has finished (a prompt such as Eject's must not open from inside the mouse message).
+        try
+        {
+            BeginInvoke(new MethodInvoker(delegate
+            {
+                DialogGuard.Big = true;      // a prompt that this tap opens gets finger-sized buttons
+                try { if (act != null) act(); }
+                catch (Exception e) { Err("Overlay controls: an action failed (" + e.GetType().Name + ": " + e.Message + ")."); }
+                finally { DialogGuard.Big = false; }
+                if (expanded) Render();
+            }));
+        }
+        catch (InvalidOperationException) { }
+        if (!row.Closes) Render();
+    }
+
+    // ---------------- drawing ----------------
+
+    List<DockRow> Rows()
+    {
+        List<DockRow> list = new List<DockRow>();
+        try
+        {
+            if (pages.Count > 0)
+            {
+                DockRow back = new DockRow();
+                back.Name = "Back"; back.Back = true;
+                list.Add(back);
+                list.AddRange((recTo != null || recKey != null) ? RecordRows() : pages[pages.Count - 1]());
+            }
+            else list.AddRange(mainRows());
+        }
+        catch (Exception e) { Err("Overlay controls: the rows could not be read (" + e.GetType().Name + ": " + e.Message + ")."); }
+        return list;
+    }
+
+    string Signature(List<DockRow> rows)
+    {
+        StringBuilder b = new StringBuilder();
+        foreach (DockRow r in rows) b.Append(r.Name).Append('|').Append(r.State).Append('|').Append(r.Enabled ? 1 : 0).Append(r.Checked ? 1 : 0).Append(r.Opens ? 1 : 0).Append(';');
+        return b.ToString();
+    }
+
+    void EnsureFonts()
+    {
+        if (measG == null) { measBmp = new Bitmap(1, 1); measG = Graphics.FromImage(measBmp); }
+        if (nameFont != null && fontScale == s) return;
+        fontScale = s;
+        if (nameFont != null) nameFont.Dispose();
+        if (titleFont != null) titleFont.Dispose();
+        if (glyphFont != null) glyphFont.Dispose();
+        if (bodyFont != null) bodyFont.Dispose();
+        bodyFont = new Font("Segoe UI", 12.5f * s, FontStyle.Regular, GraphicsUnit.Pixel);
+        nameFont = new Font("Segoe UI", 14f * s, FontStyle.Bold, GraphicsUnit.Pixel);
+        titleFont = new Font("Segoe UI Semibold", 10.5f * s, FontStyle.Regular, GraphicsUnit.Pixel);
+        glyphFont = new Font("Segoe MDL2 Assets", 16f * s, FontStyle.Regular, GraphicsUnit.Pixel);
+    }
+
+    float MW(string t, Font f) { return measG.MeasureString(t, f, 10000, sf).Width; }
+
+    // The text cut with an ellipsis so it fits max pixels (an app name can be long; it must never run into the state or the close button).
+    string Fit(string text, Font f, float max)
+    {
+        if (string.IsNullOrEmpty(text) || max <= 0 || MW(text, f) <= max) return text;
+        string cut = text;
+        while (cut.Length > 1 && MW(cut + "\u2026", f) > max) cut = cut.Substring(0, cut.Length - 1);
+        return cut.TrimEnd() + "\u2026";
+    }
+
+    // The width the open panel needs: the overlay's own width at least, wide enough for the longest row of this page or the main list (long names are cut with an ellipsis).
+    int NeedWidth(List<DockRow> now)
+    {
+        int rowPad = U(10) + U(26) + U(8), tail = U(12) + U(14);
+        float best = 0f;
+        List<DockRow> all = new List<DockRow>(now);
+        try { all.AddRange(mainRows()); } catch { }
+        foreach (DockRow r in all)
+        {
+            float w = rowPad + MW(r.Name, nameFont) + (r.State.Length > 0 ? U(14) + MW(r.State, nameFont) : 0f) + tail;
+            if (w > best) best = w;
+        }
+        float floor = MW("Maximum performance", nameFont) + rowPad + tail;      // as wide as the widest fixed row, a little more at most for a long name (it is cut with an ellipsis)
+        return (int)Math.Ceiling(Math.Min(Math.Max(best, floor), floor + U(30)));
+    }
+
+    static GraphicsPath Rounded(Rectangle r, int radius)
+    {
+        int d = Math.Max(2, Math.Min(radius * 2, Math.Min(r.Width, r.Height)));
+        GraphicsPath gp = new GraphicsPath();
+        gp.AddArc(r.X, r.Y, d, d, 180, 90);
+        gp.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+        gp.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
+        gp.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+        gp.CloseFigure();
+        return gp;
+    }
+
+    void Words(Graphics g, string t, Font f, Color c, Rectangle box, StringAlignment h)
+    {
+        sf.Alignment = h;
+        RectangleF rf = new RectangleF(box.X, box.Y, box.Width, box.Height);
+        using (SolidBrush sh = new SolidBrush(Color.FromArgb(150, 0, 0, 0)))
+            g.DrawString(t, f, sh, new RectangleF(rf.X + 1f, rf.Y + 1f, rf.Width, rf.Height), sf);
+        using (SolidBrush b = new SolidBrush(c))
+            g.DrawString(t, f, b, rf, sf);
+    }
+
+    void Glass(Graphics g, int w, int h, int radius)
+    {
+        using (GraphicsPath gp = Rounded(new Rectangle(0, 0, w - 1, h - 1), radius))
+        {
+            using (LinearGradientBrush body = new LinearGradientBrush(new Rectangle(0, 0, w, h),
+                Color.FromArgb(Math.Min(255, alpha + 20), 28, 32, 42), Color.FromArgb(alpha, 8, 10, 14), 90f))
+                g.FillPath(body, gp);
+            using (Pen edge = new Pen(Color.FromArgb(70, 255, 255, 255), 1f))
+                g.DrawPath(edge, gp);
+        }
+    }
+
+    Pen LinePen(Color c, float width)
+    {
+        Pen p = new Pen(c, Math.Max(1.5f, width * s / 1.5f));
+        p.StartCap = LineCap.Round; p.EndCap = LineCap.Round; p.LineJoin = LineJoin.Round;
+        return p;
+    }
+
+    // chevron pointing right (dir 1), left (dir -1), down (dir 2) or up (dir -2), centred on (cx, cy); size = half its length
+    void Chevron(Graphics g, Color c, float cx, float cy, float size, int dir)
+    {
+        PointF[] pts;
+        if (dir == 1) pts = new PointF[] { new PointF(cx - size / 2f, cy - size), new PointF(cx + size / 2f, cy), new PointF(cx - size / 2f, cy + size) };
+        else if (dir == -1) pts = new PointF[] { new PointF(cx + size / 2f, cy - size), new PointF(cx - size / 2f, cy), new PointF(cx + size / 2f, cy + size) };
+        else if (dir == 2) pts = new PointF[] { new PointF(cx - size, cy - size / 2f), new PointF(cx, cy + size / 2f), new PointF(cx + size, cy - size / 2f) };
+        else pts = new PointF[] { new PointF(cx - size, cy + size / 2f), new PointF(cx, cy - size / 2f), new PointF(cx + size, cy + size / 2f) };
+        using (Pen p = LinePen(c, 2f)) g.DrawLines(p, pts);
+    }
+
+    // The closed panel: one tab, a rounded touch button centred under (or over) the stats. Gear in a tinted disc, the label and the chevron are
+    // centred as one group; the button is 40 px tall at 100 % (about 60 px at 150 %), well above the usual 44 px touch minimum.
+    Bitmap DrawTab()
+    {
+        if (sideMode) return DrawSideTab();
+        bool glyphs = UiTheme.HasGlyphs;
+        string label = "Controls";
+        int h = U(40);
+        int disc = glyphs ? U(28) : 0, gap = U(9), chev = U(12), padX = U(20);
+        int lw = (int)Math.Ceiling(MW(label, nameFont));
+        int gw = (glyphs ? disc + gap : 0) + lw + gap + chev;      // the group: [disc] label chevron
+        int w = Math.Max(U(172), gw + 2 * padX);
+        Bitmap bmp = new Bitmap(w, h, PixelFormat.Format32bppArgb);
+        using (Graphics g = Graphics.FromImage(bmp))
+        {
+            g.Clear(Color.Transparent);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = TextRenderingHint.AntiAlias;
+            g.PageUnit = GraphicsUnit.Pixel;
+            Glass(g, w, h, h / 2);
+            bool down = pressed == HitTab, over = hot == HitTab;
+            using (GraphicsPath gp = Rounded(new Rectangle(1, 1, w - 3, h - 3), h / 2))
+            {
+                // a soft accent wash from the top, stronger when hovered or pressed
+                using (LinearGradientBrush wash = new LinearGradientBrush(new Rectangle(0, 0, w, h),
+                    Color.FromArgb(down ? 120 : (over ? 70 : 38), accent), Color.FromArgb(down ? 70 : (over ? 34 : 8), accent), 90f))
+                    g.FillPath(wash, gp);
+            }
+            using (GraphicsPath gp = Rounded(new Rectangle(0, 0, w - 1, h - 1), h / 2))
+            using (Pen glow = new Pen(Color.FromArgb(over || down ? 90 : 46, accent), 3f))
+            using (Pen edge = new Pen(Color.FromArgb(over || down ? 235 : 190, accent), 1.25f))
+            {
+                g.DrawPath(glow, gp);
+                g.DrawPath(edge, gp);
+            }
+            Color ink = Color.FromArgb(255, 245, 245, 245);
+            int x = (w - gw) / 2;
+            if (glyphs)
+            {
+                Rectangle dr = new Rectangle(x, (h - disc) / 2, disc, disc);
+                using (SolidBrush db = new SolidBrush(Color.FromArgb(down ? 90 : 52, accent))) g.FillEllipse(db, dr);
+                using (Pen dp = new Pen(Color.FromArgb(120, accent), 1f)) g.DrawEllipse(dp, dr.X, dr.Y, dr.Width - 1, dr.Height - 1);
+                Words(g, "\uE713", glyphFont, accent, dr, StringAlignment.Center);
+                x += disc + gap;
+            }
+            Words(g, label, nameFont, ink, new Rectangle(x, 0, lw + U(4), h), StringAlignment.Near);
+            x += lw + gap;
+            // it opens away from the screen edge it is next to: down from a top corner, up from a bottom one
+            Chevron(g, accent, x + chev / 2f, h / 2f, U(4.5f), (corner & 2) != 0 ? -2 : 2);
+        }
+        tabRect = new Rectangle(0, 0, w, h);
+        rowRects.Clear();
+        closeRect = Rectangle.Empty;
+        drawn = new List<DockRow>();
+        return bmp;
+    }
+
+
+    // The closed panel when there is room beside the overlay: a slim upright arrow tab against the overlay's right edge (its left edge when the
+    // overlay is at the right of the screen), arrow only (no icon), centred on the overlay's height. 34 px wide at 100 %, 51 px at the 150 % minimum: a finger-sized strip.
+    Bitmap DrawSideTab()
+    {
+        int w = U(34);
+        int h = Math.Max(U(84), Math.Min(U(120), panel.Height / 2));
+        Bitmap bmp = new Bitmap(w, h, PixelFormat.Format32bppArgb);
+        using (Graphics g = Graphics.FromImage(bmp))
+        {
+            g.Clear(Color.Transparent);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = TextRenderingHint.AntiAlias;
+            g.PageUnit = GraphicsUnit.Pixel;
+            Glass(g, w, h, w / 2);
+            bool down = pressed == HitTab, over = hot == HitTab;
+            using (GraphicsPath gp = Rounded(new Rectangle(1, 1, w - 3, h - 3), w / 2))
+            using (LinearGradientBrush wash = new LinearGradientBrush(new Rectangle(0, 0, w, h),
+                Color.FromArgb(down ? 120 : (over ? 70 : 38), accent), Color.FromArgb(down ? 70 : (over ? 34 : 8), accent), 90f))
+                g.FillPath(wash, gp);
+            using (GraphicsPath gp = Rounded(new Rectangle(0, 0, w - 1, h - 1), w / 2))
+            using (Pen glow = new Pen(Color.FromArgb(over || down ? 90 : 46, accent), 3f))
+            using (Pen edge = new Pen(Color.FromArgb(over || down ? 235 : 190, accent), 1.25f))
+            {
+                g.DrawPath(glow, gp);
+                g.DrawPath(edge, gp);
+            }
+            // just an arrow, pointing the way the panel will open (the side that has the room), centred on the tab
+            Chevron(g, accent, w / 2f, h / 2f, U(7f), onRight ? 1 : -1);
+        }
+        tabRect = new Rectangle(0, 0, w, h);
+        rowRects.Clear();
+        closeRect = Rectangle.Empty;
+        drawn = new List<DockRow>();
+        return bmp;
+    }
+
+    // The open panel: a title bar with a close button, then one big row per switch.
+    Bitmap DrawOpen(List<DockRow> rows)
+    {
+        int pad = U(8), rowH = U(40), gap = U(5), headH;
+        // finger-sized rows when the screen has the height; a long page (the overlay settings) falls back, never below the old size, so every row stays on screen
+        int nRows = Math.Max(1, rows.Count), avail = Math.Max(U(200), screen.Height - U(12));
+        while (rowH > U(34) && 2 * pad + rowH + gap + nRows * rowH + (nRows - 1) * gap > avail) rowH--;
+        if (rowH <= U(34)) gap = U(4);
+        headH = rowH;
+        rowGap = gap;
+        int need = Math.Min(NeedWidth(rows) + 2 * pad, Math.Max(U(200), screen.Width - U(20)));
+        lastOpenW = need;
+        int w = sideMode ? Math.Min(need, Math.Max(U(180), SideRoom())) : Math.Max(panel.Width, need);      // beside the overlay it is as wide as its rows need; above / below it is at least the overlay's width
+        w = Math.Min(w, Math.Max(U(200), screen.Width - U(20)));
+        int n = Math.Max(1, rows.Count);
+        int h = pad + headH + gap + n * rowH + (n - 1) * gap + pad;
+        Bitmap bmp = new Bitmap(w, h, PixelFormat.Format32bppArgb);
+        rowRects.Clear();
+        using (Graphics g = Graphics.FromImage(bmp))
+        {
+            g.Clear(Color.Transparent);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = TextRenderingHint.AntiAlias;
+            g.PageUnit = GraphicsUnit.Pixel;
+            Glass(g, w, h, Math.Max(3, U(5)));
+            using (GraphicsPath clip = Rounded(new Rectangle(0, 0, w - 1, h - 1), Math.Max(3, U(5))))
+            {
+                g.SetClip(clip);
+                using (SolidBrush strip = new SolidBrush(Color.FromArgb(215, accent))) g.FillRectangle(strip, 0, 0, w, Math.Max(2, U(1.4f)));
+                g.ResetClip();
+            }
+            Color ink = Color.FromArgb(255, 238, 238, 238), dim = Color.FromArgb(170, 238, 238, 238);
+
+            // title bar
+            Words(g, Fit(pages.Count > 0 ? pageTitles[pageTitles.Count - 1].ToUpperInvariant() : "CONTROLS", titleFont, w - 2 * pad - headH - U(14)), titleFont, dim, new Rectangle(pad + U(6), pad, w - 2 * pad - headH, headH), StringAlignment.Near);
+            closeRect = new Rectangle(w - pad - headH, pad, headH, headH);
+            if (pressed == HitClose || hot == HitClose)
+                using (GraphicsPath gp = Rounded(closeRect, U(7)))
+                using (SolidBrush b = new SolidBrush(Color.FromArgb(pressed == HitClose ? 70 : 34, 255, 255, 255)))
+                    g.FillPath(b, gp);
+            float xc = closeRect.X + closeRect.Width / 2f, yc = closeRect.Y + closeRect.Height / 2f, xs = U(5);
+            using (Pen p = LinePen(ink, 2f))
+            {
+                g.DrawLine(p, xc - xs, yc - xs, xc + xs, yc + xs);
+                g.DrawLine(p, xc - xs, yc + xs, xc + xs, yc - xs);
+            }
+
+            // countdown: how long until the panel folds by itself. It refills with every tap or button press and turns amber for the last quarter.
+            float left = Math.Max(0f, Math.Min(1f, 1f - (float)(clock.ElapsedMilliseconds - lastTouch) / IdleLimit()));
+            if (autoFold)
+            {
+            int barH = Math.Max(3, U(2.5f)), bx = pad + U(6), bw = Math.Max(10, w - 2 * pad - U(12) - headH), by = pad + headH - barH - U(1);
+            using (GraphicsPath track = Rounded(new Rectangle(bx, by, bw, barH), barH / 2))
+            using (SolidBrush tb = new SolidBrush(Color.FromArgb(34, 255, 255, 255)))
+                g.FillPath(tb, track);
+            int fw = (int)Math.Round(bw * left);
+            if (fw >= 2)
+                using (GraphicsPath fill = Rounded(new Rectangle(bx, by, Math.Max(fw, barH), barH), barH / 2))
+                using (SolidBrush fb = new SolidBrush(left < 0.25f ? Color.FromArgb(255, 255, 190, 60) : Color.FromArgb(235, accent)))
+                    g.FillPath(fb, fill);
+            }
+
+            int y = pad + headH + gap;
+            if (rows.Count == 0)
+            {
+                Words(g, "Nothing to control right now", nameFont, dim, new Rectangle(pad + U(10), y, w - 2 * pad - U(20), rowH), StringAlignment.Near);
+            }
+            for (int i = 0; i < rows.Count; i++)
+            {
+                Rectangle r = new Rectangle(pad, y, w - 2 * pad, rowH);
+                rowRects.Add(r);
+                DrawRow(g, r, rows[i], pressed == i, hot == i, sel == i);
+                y += rowH + gap;
+            }
+        }
+        tabRect = Rectangle.Empty;
+        drawn = rows;
+        return bmp;
+    }
+
+    void DrawRow(Graphics g, Rectangle r, DockRow row, bool isDown, bool isOver, bool isSel)
+    {
+        bool live = row.Enabled || row.Back;
+        Color ink = live ? Color.FromArgb(255, 238, 238, 238) : Color.FromArgb(120, 238, 238, 238);
+        Color tint = row.Danger ? Color.FromArgb(255, 255, 90, 80) : accent;
+        int fillA = row.Danger ? (isDown ? 110 : (isSel ? 80 : (isOver ? 60 : 34))) : (isDown ? 90 : (isSel ? 60 : (isOver ? 38 : (row.Primary ? 70 : 20))));
+        Color baseC = (isDown || isSel || row.Danger || row.Primary) ? tint : Color.White;
+        using (GraphicsPath gp = Rounded(r, U(7)))
+        {
+            using (SolidBrush f = new SolidBrush(Color.FromArgb(live ? fillA : Math.Min(fillA, 16), baseC))) g.FillPath(f, gp);
+            if (isSel)
+                using (Pen p = new Pen(Color.FromArgb(230, tint), Math.Max(2f, U(1.6f)))) g.DrawPath(p, gp);
+            else
+                using (Pen p = new Pen(Color.FromArgb(row.Danger ? 110 : 38, row.Danger ? tint : Color.White), 1f)) g.DrawPath(p, gp);
+        }
+
+        if (row.Centered)
+        {
+            Words(g, Fit(row.Name, nameFont, r.Width - U(24)), nameFont, row.Danger ? tint : ink, new Rectangle(r.X + U(12), r.Y, r.Width - U(24), r.Height), StringAlignment.Center);
+            return;
+        }
+        int gx = r.X + U(10), gw = U(26);
+        if (row.Back) Chevron(g, ink, gx + gw / 2f, r.Y + r.Height / 2f, U(5), -1);
+        else if (row.Glyph.Length > 0 && UiTheme.HasGlyphs)
+            Words(g, row.Glyph, glyphFont, row.Danger ? tint : (live ? Color.FromArgb(255, 205, 210, 220) : ink), new Rectangle(gx, r.Y, gw, r.Height), StringAlignment.Center);
+        int x = gx + gw + U(8);
+
+        int right = r.Right - U(12);
+        if (row.Opens) { Chevron(g, live ? Color.FromArgb(200, 238, 238, 238) : ink, right - U(5), r.Y + r.Height / 2f, U(5), 1); right -= U(16); }
+        if (row.Checked)
+        {
+            float cx = right - U(9), cy = r.Y + r.Height / 2f, k = U(6);
+            using (Pen p = LinePen(accent, 2.4f))
+                g.DrawLines(p, new PointF[] { new PointF(cx - k, cy), new PointF(cx - k * 0.3f, cy + k * 0.7f), new PointF(cx + k, cy - k * 0.7f) });
+        }
+        if (row.State.Length > 0)
+        {
+            bool busy = row.State == "Working";
+            Color sc = busy ? Color.FromArgb(255, 255, 190, 60) : (live ? accent : Color.FromArgb(150, accent));
+            int sw = (int)Math.Ceiling(MW(row.State, nameFont));
+            Words(g, row.State, nameFont, sc, new Rectangle(right - sw - U(2), r.Y, sw + U(4), r.Height), StringAlignment.Far);
+            right -= sw + U(14);
+        }
+        Words(g, Fit(row.Name, nameFont, right - x - U(4)), nameFont, row.Danger ? tint : ink, new Rectangle(x, r.Y, Math.Max(10, right - x), r.Height), StringAlignment.Near);
+    }
+
+    // ---------------- prompt card ----------------
+    // A prompt (eject, restore, update ...) drawn in this window, in the middle of the screen, instead of a desktop window that the shell places.
+    // The buttons are big rows (touch, mouse, D-pad and A, B = Cancel). Answers like a dialog: the caller waits for it (ModernDialog.ShowDialog).
+
+    int CardFor(string title, string heading, string body, string[] buttons, int primary, int def, bool danger)
+    {
+        if (!shown || IsDisposed || cardActive || buttons == null || buttons.Length == 0) return int.MinValue;
+        return ShowCard(title, heading, body, buttons, primary, def, danger);
+    }
+
+    int ShowCard(string title, string heading, string body, string[] buttons, int primary, int def, bool danger)
+    {
+        cardActive = true; cardDone = false; cardPicked = -1;
+        cardTitle = title ?? ""; cardHeading = heading ?? ""; cardBody = body ?? "";
+        cardRows = new List<DockRow>();
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            int index = i;
+            DockRow r = new DockRow();
+            r.Name = buttons[i];
+            r.Centered = true;
+            r.Danger = danger && i == 0;
+            r.Primary = !danger && i == primary;
+            r.Activate = delegate { cardPicked = index; cardDone = true; };
+            cardRows.Add(r);
+        }
+        DialogGuard.Cards++;
+        pressed = HitNone; hot = HitNone;
+        sel = (def >= 0 && def < buttons.Length) ? def : -1;       // the button Enter would press in the window; A presses it
+        padArmed = false; padPrev = 0; ticks = 0; lastKey = "";
+        Touch();
+        timer.Start();
+        try
+        {
+            Render();
+            TakeFocus();
+            while (!cardDone && !IsDisposed && shown)
+            {
+                Application.DoEvents();
+                System.Threading.Thread.Sleep(15);
+            }
+        }
+        finally
+        {
+            cardActive = false;
+            DialogGuard.Cards = Math.Max(0, DialogGuard.Cards - 1);
+            cardRows = null;
+            pressed = HitNone; hot = HitNone; sel = -1; lastKey = "";
+            if (!expanded) { timer.Stop(); poll = null; }
+            if (!IsDisposed) { Touch(); Render(); }
+            ReleaseFocus();
+        }
+        return cardPicked;
+    }
+
+    List<DockRow> cardRows;
+
+    Point CardAt(int w, int h)
+    {
+        int x = screen.Left + (screen.Width - w) / 2, y = screen.Top + (screen.Height - h) / 2;
+        return new Point(Math.Max(screen.Left, x), Math.Max(screen.Top, y));
+    }
+
+    float TextH(string text, Font f, int width)
+    {
+        if (string.IsNullOrEmpty(text)) return 0f;
+        return measG.MeasureString(text, f, new SizeF(width, 100000f), wrapSf).Height;
+    }
+
+    void Block(Graphics g, string t, Font f, Color c, Rectangle box)
+    {
+        RectangleF rf = new RectangleF(box.X, box.Y, box.Width, box.Height);
+        using (SolidBrush sh = new SolidBrush(Color.FromArgb(150, 0, 0, 0)))
+            g.DrawString(t, f, sh, new RectangleF(rf.X + 1f, rf.Y + 1f, rf.Width, rf.Height), wrapSf);
+        using (SolidBrush b = new SolidBrush(c))
+            g.DrawString(t, f, b, rf, wrapSf);
+    }
+
+    Bitmap DrawCard()
+    {
+        int pad = U(8), rowH = U(40), gap = U(6), headH = U(40), inner = U(10);
+        rowGap = gap;
+        int maxW = Math.Max(U(200), screen.Width - U(20));
+        int w = Math.Min(U(310), maxW);
+        int tw = w - 2 * pad - 2 * inner;
+        wrapSf.Trimming = StringTrimming.EllipsisWord;
+        wrapSf.FormatFlags = StringFormatFlags.LineLimit;
+        int n = cardRows.Count;
+        int btnH = n * rowH + (n - 1) * gap;
+        int headTxtH = (int)Math.Ceiling(TextH(cardHeading, nameFont, tw));
+        int bodyTxtH = (int)Math.Ceiling(TextH(cardBody, bodyFont, tw));
+        int fixedH = pad + headH + gap + headTxtH + U(8) + U(12) + btnH + pad;
+        int room = Math.Max(U(40), screen.Height - U(24) - fixedH);
+        // A long text must not be cut or push the buttons off the screen: widen the card first, then make the text a little smaller.
+        Font bf = bodyFont;
+        bool ownFont = false;
+        if (bodyTxtH > room)
+        {
+            w = Math.Min(U(460), maxW);
+            tw = w - 2 * pad - 2 * inner;
+            headTxtH = (int)Math.Ceiling(TextH(cardHeading, nameFont, tw));
+            fixedH = pad + headH + gap + headTxtH + U(8) + U(12) + btnH + pad;
+            room = Math.Max(U(40), screen.Height - U(24) - fixedH);
+            bodyTxtH = (int)Math.Ceiling(TextH(cardBody, bf, tw));
+            for (float px = 12f; bodyTxtH > room && px >= 9f; px -= 0.5f)
+            {
+                if (ownFont) bf.Dispose();
+                bf = new Font("Segoe UI", px * s, FontStyle.Regular, GraphicsUnit.Pixel);
+                ownFont = true;
+                bodyTxtH = (int)Math.Ceiling(TextH(cardBody, bf, tw));
+            }
+        }
+        bool cut = bodyTxtH > room;                              // only a text that still does not fit at the smallest size is cut, and it says so
+        int cutH = cut ? (int)Math.Ceiling(TextH("Ag", bf, tw)) : 0;
+        int bodyH = Math.Min(bodyTxtH, room);
+        int h = fixedH + bodyH;
+        Bitmap bmp = new Bitmap(w, h, PixelFormat.Format32bppArgb);
+        rowRects.Clear();
+        using (Graphics g = Graphics.FromImage(bmp))
+        {
+            g.Clear(Color.Transparent);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = TextRenderingHint.AntiAlias;
+            g.PageUnit = GraphicsUnit.Pixel;
+            // a card is a prompt, so it is always drawn nearly solid, whatever the overlay Background is
+            int keep = alpha; alpha = Math.Max(alpha, 235);
+            Glass(g, w, h, Math.Max(3, U(5)));
+            alpha = keep;
+            Color stripC = cardRows.Count > 0 && cardRows[0].Danger ? Color.FromArgb(255, 255, 90, 80) : accent;
+            using (GraphicsPath clip = Rounded(new Rectangle(0, 0, w - 1, h - 1), Math.Max(3, U(5))))
+            {
+                g.SetClip(clip);
+                using (SolidBrush strip = new SolidBrush(Color.FromArgb(230, stripC))) g.FillRectangle(strip, 0, 0, w, Math.Max(2, U(1.8f)));
+                g.ResetClip();
+            }
+            Color ink = Color.FromArgb(255, 238, 238, 238), dim = Color.FromArgb(200, 238, 238, 238);
+
+            Words(g, Fit(cardTitle.ToUpperInvariant(), titleFont, w - 2 * pad - headH - U(14)), titleFont, Color.FromArgb(170, 238, 238, 238), new Rectangle(pad + U(6), pad, w - 2 * pad - headH, headH), StringAlignment.Near);
+            closeRect = new Rectangle(w - pad - headH, pad, headH, headH);
+            if (pressed == HitClose || hot == HitClose)
+                using (GraphicsPath gp = Rounded(closeRect, U(7)))
+                using (SolidBrush b = new SolidBrush(Color.FromArgb(pressed == HitClose ? 70 : 34, 255, 255, 255)))
+                    g.FillPath(b, gp);
+            float xc = closeRect.X + closeRect.Width / 2f, yc = closeRect.Y + closeRect.Height / 2f, xs = U(5);
+            using (Pen p = LinePen(ink, 2f))
+            {
+                g.DrawLine(p, xc - xs, yc - xs, xc + xs, yc + xs);
+                g.DrawLine(p, xc - xs, yc + xs, xc + xs, yc - xs);
+            }
+
+            int y = pad + headH + gap;
+            Block(g, cardHeading, nameFont, ink, new Rectangle(pad + inner, y, tw, headTxtH + 2));
+            y += headTxtH + U(8);
+            if (bodyH > 0) Block(g, cardBody, bf, dim, new Rectangle(pad + inner, y, tw, Math.Max(1, bodyH - cutH)));
+            if (cut) Block(g, "\u2026 (the rest does not fit on this screen)", bf, Color.FromArgb(255, 255, 190, 60), new Rectangle(pad + inner, y + bodyH - cutH, tw, cutH + 2));
+            y += bodyH + U(12);
+            for (int i = 0; i < n; i++)
+            {
+                Rectangle r = new Rectangle(pad, y, w - 2 * pad, rowH);
+                rowRects.Add(r);
+                DrawRow(g, r, cardRows[i], pressed == i, hot == i, sel == i);
+                y += rowH + gap;
+            }
+        }
+        if (ownFont) bf.Dispose();
+        tabRect = Rectangle.Empty;
+        drawn = cardRows;
+        return bmp;
+    }
+
+    // Draws a card into a bitmap without a window (used to check the layout without Windows).
+    public Bitmap SnapshotCard(string title, string heading, string body, string[] buttons, int primary, int def, bool danger, Rectangle screenRect)
+    {
+        EnsureFonts();
+        screen = screenRect;
+        cardTitle = title; cardHeading = heading; cardBody = body;
+        cardRows = new List<DockRow>();
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            DockRow r = new DockRow();
+            r.Name = buttons[i]; r.Centered = true; r.Danger = danger && i == 0; r.Primary = !danger && i == primary;
+            cardRows.Add(r);
+        }
+        sel = def;
+        Bitmap b = DrawCard();
+        cardRows = null;
+        return b;
+    }
+
+    // Decides where the tab and the open panel go: beside the overlay (right first, left if the right has no room) when the open panel fits there, so a large
+    // scale never makes them fight with the stats; if neither side has the room they sit below or above the overlay as before.
+    void Decide()
+    {
+        int gapX = U(4), edge = U(4);
+        int reserve = lastOpenW > 0 ? lastOpenW : U(260);
+        bool right = panel.Right + gapX + reserve <= screen.Right - edge;
+        bool left = panel.Left - gapX - reserve >= screen.Left + edge;
+        sideMode = right || left;
+        onRight = right;
+    }
+
+    int SideRoom()
+    {
+        int gapX = U(4), edge = U(4);
+        return onRight ? screen.Right - edge - (panel.Right + gapX) : panel.Left - gapX - (screen.Left + edge);
+    }
+
+    Point Where(int w, int h)
+    {
+        int gapY = U(6), edge = U(4);
+        int x, y;
+        if (sideMode)
+        {
+            x = onRight ? panel.Right + U(4) : panel.Left - U(4) - w;
+            if (expanded) y = (corner & 2) != 0 ? panel.Bottom - h : panel.Top;                // the open panel lines up with the overlay's top (bottom, in a bottom corner)
+            else y = panel.Top + (panel.Height - h) / 2;                                       // the closed tab is centred on the overlay's height
+        }
+        else
+        {
+            x = (corner & 1) != 0 ? panel.Right - w : panel.Left;
+            if (!expanded) x = panel.Left + (panel.Width - w) / 2;      // the closed tab is always centred on the stats overlay, whichever corner it is in
+            y = (corner & 2) != 0 ? panel.Top - h - gapY : panel.Bottom + gapY;
+        }
+        x = Math.Max(screen.Left + edge, Math.Min(x, screen.Right - w - edge));
+        y = Math.Max(screen.Top + edge, Math.Min(y, screen.Bottom - h - edge));
+        return new Point(x, y);
+    }
+
+    // Draws the panel as it is now into a bitmap (no window needed; also used to check the layout without Windows).
+    // path = the row numbers to open one after the other (on a page, row 0 is Back).
+    public Bitmap Snapshot(bool open, int[] path, int selected)
+    {
+        EnsureFonts();
+        Decide();
+        expanded = open;
+        GoHome();
+        if (path != null)
+            foreach (int i in path)
+            {
+                List<DockRow> now = Rows();
+                if (i >= 0 && i < now.Count && now[i].Sub != null) Open(now[i]);
+            }
+        sel = selected;
+        return open ? DrawOpen(Rows()) : DrawTab();
+    }
+
+    public Point SnapshotAt(Bitmap bmp) { return Where(bmp.Width, bmp.Height); }
+
+    // Which row is selected when a page opens or closes with the controller or keyboard: the row asked for, else the current choice of a page of choices, else the first row.
+    int PickSel(List<DockRow> rows, int want)
+    {
+        int n = rows.Count;
+        if (want >= 0 && want < n && (rows[want].Enabled || rows[want].Back)) return want;
+        for (int i = 0; i < n; i++) if (rows[i].Checked && rows[i].Enabled) return i;
+        for (int i = 0; i < n; i++) if (rows[i].Enabled && !rows[i].Back) return i;
+        return n > 0 ? 0 : -1;
+    }
+
+    void Render()
+    {
+        if (!shown || IsDisposed) return;
+        try
+        {
+            if (DialogGuard.WindowOpen)
+            {
+                // a prompt, Settings or another window of the app is open: it must not have the tab on top of it or taps going to the tab behind it
+                if (!hiddenForPrompt) { hiddenForPrompt = true; pressed = HitNone; hot = HitNone; if (IsHandleCreated) ShowWindow(Handle, SW_HIDE); }
+                return;
+            }
+            if (hiddenForPrompt) { hiddenForPrompt = false; lastKey = ""; }
+            EnsureFonts();
+            Decide();
+            List<DockRow> rows = (expanded && !cardActive) ? Rows() : null;
+            if (rows != null && selWant != SelNone) { sel = PickSel(rows, selWant); selWant = SelNone; }
+            string key = cardActive ? "k|" + cardTitle + "|" + cardHeading + "|" + cardBody.Length + "|" + screen + "|" + s + "|" + accent.ToArgb() + "|" + alpha + "|" + pressed + "|" + hot + "|" + sel
+                : (expanded ? "o" + pageTitles.Count + (pageTitles.Count > 0 ? pageTitles[pageTitles.Count - 1] : "") + "|" + Signature(rows) + "|" + (!autoFold ? 0 : (int)(Math.Max(0L, IdleLimit() - (clock.ElapsedMilliseconds - lastTouch)) / 100)) : "c") + "|" + panel + "|" + screen + "|" + corner + "|" + sideMode + onRight + "|" + s + "|" + accent.ToArgb() + "|" + alpha
+                + "|" + pressed + "|" + hot + "|" + sel;
+            if (key == lastKey)
+            {
+                SetWindowPos(Handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);      // stay above a game that grabbed the top (the prompt check is above)
+                return;
+            }
+            lastKey = key;
+            Bitmap bmp = null;
+            try
+            {
+                bmp = cardActive ? DrawCard() : (expanded ? DrawOpen(rows) : DrawTab());
+                Point at = cardActive ? CardAt(bmp.Width, bmp.Height) : Where(bmp.Width, bmp.Height);
+                Push(bmp, at.X, at.Y);
+                // the tap areas are in the window's own coordinates, which start at its top left: nothing to shift
+            }
+            finally { if (bmp != null) bmp.Dispose(); }
+            if (!Visible) ShowWindow(Handle, SW_SHOWNOACTIVATE);
+            SetWindowPos(Handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        }
+        catch (Exception e) { Err("Overlay controls draw error: " + e.GetType().Name + ": " + e.Message); }
+    }
+
+    void Push(Bitmap bmp, int x, int y)
+    {
+        IntPtr screenDc = GetDC(IntPtr.Zero);
+        IntPtr memDc = CreateCompatibleDC(screenDc);
+        IntPtr hBmp = IntPtr.Zero, old = IntPtr.Zero;
+        try
+        {
+            hBmp = bmp.GetHbitmap(Color.FromArgb(0));
+            old = SelectObject(memDc, hBmp);
+            POINT dst = new POINT(); dst.x = x; dst.y = y;
+            SIZE size = new SIZE(); size.cx = bmp.Width; size.cy = bmp.Height;
+            POINT src = new POINT();
+            BLENDFUNCTION bf = new BLENDFUNCTION();
+            bf.BlendOp = 0; bf.BlendFlags = 0; bf.SourceConstantAlpha = 255; bf.AlphaFormat = 1;     // AC_SRC_OVER, AC_SRC_ALPHA
+            if (!UpdateLayeredWindow(Handle, screenDc, ref dst, ref size, memDc, ref src, 0, ref bf, 2))   // ULW_ALPHA
+                Err("Overlay controls: UpdateLayeredWindow failed, Win32 error " + Marshal.GetLastWin32Error() + ".");
+        }
+        finally
+        {
+            if (hBmp != IntPtr.Zero) { SelectObject(memDc, old); DeleteObject(hBmp); }
+            DeleteDC(memDc);
+            ReleaseDC(IntPtr.Zero, screenDc);
+        }
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            try { timer.Stop(); timer.Dispose(); } catch { }
+            if (nameFont != null) nameFont.Dispose();
+            if (titleFont != null) titleFont.Dispose();
+            if (glyphFont != null) glyphFont.Dispose();
+            if (bodyFont != null) bodyFont.Dispose();
+            if (measG != null) measG.Dispose();
+            if (measBmp != null) measBmp.Dispose();
+            if (sf != null) sf.Dispose();
+            if (wrapSf != null) wrapSf.Dispose();
+            cardDone = true;
+            ModernDialog.CardHost = null;
+        }
+        base.Dispose(disposing);
+    }
+}
+
+
 // OverlayHotkey.cs - assignable overlay hotkey for eGPU-Status: a keyboard shortcut and/or a gamepad button combination.
 // Written for the .NET Framework C# 5 compiler used by build.bat (no newer syntax).
 //
@@ -9272,7 +12231,7 @@ class EgpuOverlay : Form
 static class KeyCombo
 {
     public const uint ModAlt = 0x1, ModCtrl = 0x2, ModShift = 0x4;          // same values as Windows' MOD_ALT / MOD_CONTROL / MOD_SHIFT
-    public const uint DefaultMods = ModCtrl | ModAlt | ModShift, DefaultVk = 0x45;      // Ctrl + Alt + Shift + E, the shortcut before it was assignable
+    public const uint DefaultMods = ModCtrl | ModAlt | ModShift, DefaultVk = 0x45, DefaultCtlVk = 0x43;      // Ctrl + Alt + Shift + E, the shortcut before it was assignable; and C for the Controls tab
 
     [DllImport("user32.dll")] static extern int GetKeyboardLayoutList(int nBuff, [Out] IntPtr[] lpList);
     [DllImport("user32.dll")] static extern uint MapVirtualKeyEx(uint uCode, uint uMapType, IntPtr dwhkl);
@@ -9407,6 +12366,7 @@ static class PadCombo
 {
     public const uint DUp = 0x1, DDown = 0x2, DLeft = 0x4, DRight = 0x8, Start = 0x10, Back = 0x20, L3 = 0x40, R3 = 0x80,
         LB = 0x100, RB = 0x200, A = 0x1000, B = 0x2000, X = 0x4000, Y = 0x8000, LT = 0x10000, RT = 0x20000;
+    public const uint DefaultOverlayPad = Back | X;      // View + X: the overlay's controller shortcut until it is changed (since 1.21.19)
     public const uint Valid = 0x3F3FF;           // every bit above; the Guide / Xbox button is not readable through XInput
     public const int MinButtons = 2, MaxButtons = 4;
     public const int DefaultHoldMs = 500, MinHoldMs = 200, MaxHoldMs = 3000;
@@ -9457,8 +12417,17 @@ struct XState
     public short LX, LY, RX, RY;
 }
 
+[StructLayout(LayoutKind.Sequential)]
+struct XVib
+{
+    public ushort Left, Right;
+}
+
 static class XInputNative
 {
+    [DllImport("xinput1_4.dll", EntryPoint = "XInputSetState")] static extern uint Set14(uint index, ref XVib v);
+    [DllImport("xinput9_1_0.dll", EntryPoint = "XInputSetState")] static extern uint Set910(uint index, ref XVib v);
+
     [DllImport("xinput1_4.dll", EntryPoint = "XInputGetState")] static extern uint Get14(uint index, out XState state);
     [DllImport("xinput9_1_0.dll", EntryPoint = "XInputGetState")] static extern uint Get910(uint index, out XState state);
 
@@ -9498,6 +12467,52 @@ static class XInputNative
         catch (Exception) { }
         return 1167;     // ERROR_DEVICE_NOT_CONNECTED
     }
+
+    public static uint SetVibration(uint index, ushort left, ushort right)
+    {
+        Detect();
+        XVib v = new XVib();
+        v.Left = left; v.Right = right;
+        try
+        {
+            if (api == 1) return Set14(index, ref v);
+            if (api == 2) return Set910(index, ref v);
+        }
+        catch (Exception) { }
+        return 1167;
+    }
+
+    static int pulsing;
+
+    // 1.21.10: a short double buzz in every connected controller, on a pool thread (a second call while it runs is ignored). done gets the number of controllers.
+    public static void Pulse(Action<int> done)
+    {
+        if (!Available) return;
+        if (Interlocked.Exchange(ref pulsing, 1) != 0) return;
+        ThreadPool.QueueUserWorkItem(delegate
+        {
+            int n = 0;
+            bool[] on = new bool[4];
+            try
+            {
+                for (uint i = 0; i < 4; i++) { XState st; if (GetState(i, out st) == 0) { on[i] = true; n++; } }
+                for (int rep = 0; rep < 2 && n > 0; rep++)
+                {
+                    for (uint i = 0; i < 4; i++) if (on[i]) SetVibration(i, 40000, 40000);
+                    Thread.Sleep(90);
+                    for (uint i = 0; i < 4; i++) if (on[i]) SetVibration(i, 0, 0);
+                    if (rep == 0) Thread.Sleep(70);
+                }
+            }
+            catch { }
+            finally
+            {
+                try { for (uint i = 0; i < 4; i++) if (on[i]) SetVibration(i, 0, 0); } catch { }
+                Interlocked.Exchange(ref pulsing, 0);
+                try { if (done != null) done(n); } catch { }
+            }
+        });
+    }
 }
 
 // ---- reads the four XInput slots. Slots without a controller are only looked at every 2 s (asking an empty slot is slow). ----
@@ -9508,6 +12523,12 @@ sealed class PadPoller
     readonly bool[] lt = new bool[Slots], rt = new bool[Slots];
     readonly long[] nextProbe = new long[Slots];
     readonly Stopwatch clock = Stopwatch.StartNew();
+    readonly bool nav;                                     // also report the left stick as up / down (the Controls panel; the gamepad shortcut does not)
+    readonly bool[] stickUp = new bool[Slots], stickDown = new bool[Slots];
+    public const uint StickUp = 0x40000, StickDown = 0x80000;       // above PadCombo.Valid: never part of a shortcut
+
+    public PadPoller() { }
+    public PadPoller(bool navigation) { nav = navigation; }
 
     // false = nothing connected in that slot (or not time to look yet). held = buttons held now (PadCombo bits).
     public bool Poll(int slot, out uint held)
@@ -9531,6 +12552,13 @@ sealed class PadPoller
         uint h = (uint)s.Buttons & 0xF3FF;           // the 14 digital buttons (bit 0x0400, the Guide button, is not reported by this call)
         if (lt[slot]) h |= PadCombo.LT;
         if (rt[slot]) h |= PadCombo.RT;
+        if (nav)
+        {
+            stickUp[slot] = stickUp[slot] ? s.LY > 9000 : s.LY > 20000;
+            stickDown[slot] = stickDown[slot] ? s.LY < -9000 : s.LY < -20000;
+            if (stickUp[slot]) h |= StickUp;
+            if (stickDown[slot]) h |= StickDown;
+        }
         held = h;
         return true;
     }
@@ -9549,6 +12577,12 @@ sealed class PadWatcher
     bool noXInputLogged;
 
     public PadWatcher(Action<string> log) { this.log = log; }
+
+    public const uint RawAvail = 0x40000000;           // set in what Extra returns while a background controller is being read (never part of a shortcut)
+    public Func<uint> Extra;                           // a second source of buttons (Raw Input), read as one more controller slot
+
+    int notes;
+    void Note(string m) { if (notes++ < 40) { try { log("Overlay gamepad hotkey: " + m); } catch { } } }      // a handful of lines per run, for log.txt
 
     public bool Running { get { lock (gate) { return thread != null && thread.IsAlive; } } }
 
@@ -9596,22 +12630,41 @@ sealed class PadWatcher
         {
             PadPoller poll = new PadPoller();
             Stopwatch sw = Stopwatch.StartNew();
-            long[] since = new long[4];          // when the exact combination was first seen on this controller (-1 = not held)
-            bool[] armed = new bool[4];          // false after firing, until the buttons change: holding it longer fires once, not repeatedly
-            for (int i = 0; i < 4; i++) { since[i] = -1; armed[i] = true; }
+            Func<uint> ex = Extra;
+            long[] since = new long[5];          // when the exact combination was first seen on this controller (-1 = not held); slot 4 = background Raw Input
+            bool[] seen = new bool[5];           // a controller was readable in that slot (only for the log)
+            uint[] lastHeld = new uint[5];
+            bool noPadNoted = false;
+            bool[] armed = new bool[5];          // false after firing, until the buttons change: holding it longer fires once, not repeatedly
+            for (int i = 0; i < 5; i++) { since[i] = -1; armed[i] = true; }
             int wait = 50;
             while (!ev.WaitOne(wait))
             {
                 uint want = chord;
                 if (want == 0) { wait = 200; continue; }
                 long now = sw.ElapsedMilliseconds;
-                bool any = false;
-                for (int i = 0; i < 4; i++)
+                bool any = false, anyHeld = false;
+                for (int i = 0; i < 5; i++)
                 {
                     uint held;
-                    if (!poll.Poll(i, out held)) { since[i] = -1; armed[i] = true; continue; }
+                    string label = i < 4 ? "the controller in slot " + i : "background controller input";
+                    bool got;
+                    if (i < 4) got = poll.Poll(i, out held);
+                    else { uint rv = ex == null ? 0u : ex(); got = (rv & RawAvail) != 0; held = rv & PadCombo.Valid; }
+                    if (!got) { since[i] = -1; if (seen[i]) { seen[i] = false; Note(label + " can no longer be read."); } continue; }      // not readable right now: whatever was armed stays as it was
+                    if (!seen[i]) { seen[i] = true; Note(i < 4 ? "a controller can be read through XInput in slot " + i + "." : "a controller is being read in the background (Raw Input)."); }
                     any = true;
-                    if (held != want) { since[i] = -1; armed[i] = true; continue; }        // exactly the chosen buttons, nothing more, nothing less
+                    if ((held & PadCombo.Valid) != 0) anyHeld = true;
+                    uint shown = held & PadCombo.Valid;
+                    if (shown != lastHeld[i])      // what the controller reports while buttons are held (the first few changes only): shows whether Xbox mode passes the buttons on at all
+                    {
+                        lastHeld[i] = shown;
+                        if (shown != 0) Note(label + " reads " + PadCombo.Describe(shown) + (shown == want ? " (the shortcut, holding it)." : " (the shortcut is " + PadCombo.Describe(want) + ")."));
+                    }
+                    // exactly the chosen buttons, nothing more, nothing less. After a firing the combination counts again only once ALL of its buttons
+                    // have been let go: a thumb that slips on the D-pad or a stick click that flickers while it is still held must not fire it a second time
+                    // (the overlay used to switch off and straight back on, which looked like the shortcut doing nothing).
+                    if (held != want) { since[i] = -1; if ((held & want) == 0) armed[i] = true; continue; }
                     if (!armed[i]) continue;
                     if (since[i] < 0) { since[i] = now; continue; }
                     if (now - since[i] >= holdMs)
@@ -9623,7 +12676,8 @@ sealed class PadWatcher
                         if (a != null) { try { a(); } catch { } }
                     }
                 }
-                wait = any ? 40 : 500;
+                if (!any && !noPadNoted && now > 15000) { noPadNoted = true; Note("no controller can be read through XInput in any of the 4 slots (Xbox mode may keep the controller to itself); still looking."); }
+                wait = !any ? 500 : (anyHeld ? 40 : 100);      // 10 reads a second while nothing is pressed (a hold lasts at least half a second), 25 while a button is down
             }
         }
         catch (Exception e)
@@ -9648,17 +12702,20 @@ sealed class HotkeyDialog : Form
     [DllImport("user32.dll")] static extern short GetAsyncKeyState(int vKey);
 
     readonly EgpuOverlay overlay;
+    readonly HotkeyTarget target;
     readonly Label live, status;
     readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
     readonly PadPoller poller = new PadPoller();
     readonly uint[] peak = new uint[4];                // the most buttons held together on each controller during the current press
     bool done;
 
-    public HotkeyDialog(EgpuOverlay ov)
+    public HotkeyDialog(EgpuOverlay ov, HotkeyTarget which)
     {
         overlay = ov;
+        target = which;
+        bool ctl = which == HotkeyTarget.Controls;
         UiTheme.Refresh();
-        Text = "Overlay hotkey";
+        Text = ctl ? "Controls hotkey" : "Overlay hotkey";
         Font = UiTheme.FBody;
         AutoScaleMode = AutoScaleMode.None;
         FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -9671,6 +12728,7 @@ sealed class HotkeyDialog : Form
         ForeColor = UiTheme.Text;
         HandleCreated += delegate { UiTheme.Polish(Handle, true); };
         Shown += delegate { Activate(); timer.Start(); };
+        DialogGuard.Track(this, null);
 
         int pad = UiTheme.S(24), gap = UiTheme.S(8), btnH = UiTheme.S(32);
         string[] labels = { "Clear keyboard", "Clear gamepad", "Reset to default", "Cancel" };
@@ -9687,9 +12745,9 @@ sealed class HotkeyDialog : Form
         int cw = clientW - 2 * pad;
 
         TextFormatFlags wf = TextFormatFlags.NoPadding | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix;
-        string headText = "Set the overlay hotkey";
-        string bodyText = "Press the keyboard shortcut you want, or hold two to four controller buttons together and let go.\nEsc cancels.";
-        string statusText = "Now: keyboard " + overlay.KeyboardText + ", gamepad " + overlay.PadText + "."
+        string headText = ctl ? "Set the Controls hotkey" : "Set the overlay hotkey";
+        string bodyText = (ctl ? "Press the keyboard shortcut that opens and closes the Controls tab, or hold two to four controller buttons together and let go." : "Press the keyboard shortcut you want, or hold two to four controller buttons together and let go.") + "\nEsc cancels.";
+        string statusText = "Now: keyboard " + overlay.KeyTextFor(which) + ", gamepad " + overlay.PadTextFor(which) + "."
             + (XInputNative.Available ? "" : "\nNo gamepad support (XInput) was found on this PC.");
         int headH = TextRenderer.MeasureText(headText, UiTheme.FHead, new Size(cw, int.MaxValue), wf).Height + UiTheme.S(4);
         int bodyH = TextRenderer.MeasureText(bodyText, UiTheme.FBody, new Size(cw, int.MaxValue), wf).Height + UiTheme.S(6);
@@ -9844,7 +12902,7 @@ sealed class HotkeyDialog : Form
             SetStatus("Windows-key shortcuts are reserved by Windows. Use Ctrl, Alt and/or Shift.", true);
             return;
         }
-        string why = overlay.CheckKeyboard(m, vk);
+        string why = overlay.CheckKeyboard(m, vk, target);
         if (why != null) { SetStatus(KeyCombo.Describe(m, vk) + " can't be used.\n" + why, true); return; }
         Choice = HotkeyAction.SetKeyboard;
         KeyMods = m;
@@ -9854,7 +12912,7 @@ sealed class HotkeyDialog : Form
 
     void TryPad(uint mask)
     {
-        string why = PadCombo.Validate(mask);
+        string why = overlay.CheckPad(mask, target);
         if (why != null) { SetStatus(PadCombo.Describe(mask) + " can't be used.\n" + why, true); return; }
         Choice = HotkeyAction.SetGamepad;
         PadMask = mask;
@@ -9906,6 +12964,16 @@ static class Program
         catch { }
     }
 
+    // 1.21.6: true when a copy is already running (checked before anything else, so the repeating startup trigger costs nothing). A copy that runs
+    // elevated owns the mutex with rights a normal copy does not have: "access denied" on opening it also means it exists.
+    static bool AlreadyRunning()
+    {
+        try { using (Mutex.OpenExisting("eGPU-Status-Tray")) return true; }
+        catch (WaitHandleCannotBeOpenedException) { return false; }
+        catch (UnauthorizedAccessException) { return true; }
+        catch { return false; }
+    }
+
     [STAThread]
     static void Main(string[] args)
     {
@@ -9919,6 +12987,7 @@ static class Program
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
         Application.ThreadException += delegate (object s, ThreadExceptionEventArgs e) { CrashLog(e.Exception.ToString()); };
 
+        if (Array.IndexOf(args, "--restart") < 0 && Array.IndexOf(args, "--elevated") < 0 && AlreadyRunning()) return;
         if (Array.IndexOf(args, "--restart") < 0 && Array.IndexOf(args, "--elevated") < 0 && TrayApp.HandOverToAdmin()) return;      // those two: never hand over twice
 
         bool created;
