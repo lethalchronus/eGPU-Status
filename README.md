@@ -1,5 +1,7 @@
 <div align="center">
 
+https://github.com/user-attachments/assets/f17ff7da-84b5-4fb0-bc0f-8427e2425124
+
 # eGPU Status
 
 **A small Windows tray app for people who run an external NVIDIA GPU.**
