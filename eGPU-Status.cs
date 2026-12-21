@@ -1,4 +1,4 @@
-// eGPU Status (tray app) v1.21.24 (Stable): shows the NVIDIA eGPU's name, temperature, fan speed, load, power and VRAM,
+// eGPU Status (tray app) v1.22.4 (Stable): shows the NVIDIA eGPU's name, temperature, fan speed, load, power and VRAM,
 // and can safely eject the eGPU (same Windows call as "Safely Remove Hardware").
 // Build with build.bat (64-bit Windows, .NET Framework 4.x, NVIDIA driver installed).
 //
@@ -31,6 +31,9 @@
 //  7. Keep the scope above: external NVIDIA eGPU only. Do not "fix" the internal-GPU check by removing it.
 //
 //  CHANGELOG (newest first)
+//   1.22.4 [Quiet Focus] Built on 1.22.3. The title tap no longer uses the mouse, so the pointer never moves. When the Controls panel opens because the overlay was switched on, 150 ms later: if the panel already has the foreground, nothing is sent; if not, one invisible key event (F24) is sent and the foreground is asked for again (the usual way past Windows' foreground lock); if the panel still has not got it 100 ms later, a short TOUCH contact is injected on the title bar (InjectTouchInput, no touch feedback, only if WindowFromPoint says the title point is the panel). The title is not a row, the panel ignores the tap's own messages, log.txt says which step worked. Removed: the mouse click and the pointer move of 1.22.3. NOT run on Windows.
+//   1.22.3 [Title Tap] Built on 1.22.2. Controls panel: when the overlay is switched ON (hotkey, keyboard or gamepad) and the panel opens by itself, the app now taps the panel's title bar with a real, short mouse click (SendInput, 150 ms after the panel is drawn), so Windows gives the panel the focus even where SetForegroundWindow is refused (for example with SimpleLauncher in front). Safety: the click is only sent when WindowFromPoint says the title point belongs to the panel (otherwise nothing is sent and the log says so); the title is not a row, so the tap activates nothing; the tap's own mouse messages are ignored by the panel (no change to the selected row, the controller mode or the Auto-hide countdown); the pointer is put back where it was 120 ms later. A tap on the closed tab does not do this. NOT compiled with the owner's compiler, not run on Windows.
+//   1.22.2 [Frame Gen Names] Built on 1.21.24. Overlay FPS: frame generation is labelled LSFG, DLSS FG, FSR FG, XeSS FG, or FG when the type is not certain, with the real frame rate as a small number above the label. Measured from PCLStats markers, frame-type tags and Lossless Scaling output; loaded libraries and a DLSS-to-FSR mod check help name it. The GAME FPS row is gone (frame time stays). Focus handling is as in 1.21.24. Not run on Windows.
 //   1.21.24 [Clear Disclaimer] The About page now says plainly what the app changes outside itself and which files it creates. The one dense "Changes on your PC" paragraph became short, bulleted paragraphs: Changes on your PC (startup task eGPU-Status, admin task eGPU-Status-Admin, Windows' graphics list, Game Mode, NVIDIA driver settings, power plan), Files it creates (every file beside the exe, what each is for, temporary files), How to undo everything (4 steps) and FPS counter (the temporary tracing session). Also corrected: the old text said Restore Windows defaults puts back every change; it does not remove the startup tasks or the per-app graphics choices, and the new text says which step undoes what. Internet now also names the update download and its checksum. Text only. NOT compiled, not run on Windows.
 //   1.21.23 [Header Buttons] The two header buttons added in 1.21.22 (Log file, About) were hidden behind the title label, which is almost as wide as the window; only a sliver beside the close button showed. They are now brought to the front (like the Fix button) and the title and version labels stop short of them. SettingsForm.HeaderAction only. NOT compiled, not run on Windows.
 //   1.21.22 [Fit Settings] In the two-column Settings window, Help (Log file, About) is now two buttons in the header instead of a card, so the tallest column has 9 rows instead of 10. The row height (52 px at 100%) is also lowered in steps (48, 44, 42) when the screen's working area is too short, so 125 / 150 / 175% scaling needs no scrollbar. A one-column window (narrow screen) is unchanged: Help card, 52 px rows, scrolls. SettingsForm: rowH, Wide, HeaderAction. If rows are added to ShowSettings, keep WideRows / WideSections in step. NOT compiled, not run on Windows.
@@ -126,14 +129,14 @@ using Microsoft.Win32;
 // Version info embedded in the .exe (Explorer > Properties > Details). Keep in step with AppInfo below.
 [assembly: System.Reflection.AssemblyTitle("eGPU Status")]
 [assembly: System.Reflection.AssemblyProduct("eGPU Status (Stable)")]
-[assembly: System.Reflection.AssemblyVersion("1.21.24.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.21.24.0")]
+[assembly: System.Reflection.AssemblyVersion("1.22.4.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.22.4.0")]
 [assembly: System.Reflection.AssemblyInformationalVersion("1.15.0 (Stable)")]
 
 // The ONE place to change the version. Shown in the log and as a dim line at the bottom of the right-click menu (no build date on the GUI).
 static class AppInfo
 {
-    public const string Version = "1.21.24";
+    public const string Version = "1.22.4";
     public const string Channel = "Stable";                       // the experimental build uses "Experimental"
     public const string Full = "v" + Version + " (" + Channel + ")";     // e.g. "v1.4.0 (Stable)"
 }
@@ -7926,6 +7929,12 @@ sealed class EtwFps : IDisposable
     struct EVENT_RECORD
     {
         public EVENT_HEADER EventHeader;
+        public uint BufferContext;
+        public ushort ExtendedDataCount;
+        public ushort UserDataLength;
+        public IntPtr ExtendedData;
+        public IntPtr UserData;
+        public IntPtr UserContext;
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -8033,6 +8042,7 @@ sealed class EtwFps : IDisposable
             frameHead = 0;
             framesFilled = 0;
             dxgiActiveForCurrentPid = false;
+            RealFrames.Clear(); OutOfBandPresents.Clear(); XessFrames.Clear(); FsrFrames.Clear();
             if (sessionHandle == 0) return;
             if (value == 0)
             {
@@ -8136,6 +8146,7 @@ sealed class EtwFps : IDisposable
         }
         if (hr != ERROR_SUCCESS)
             throw new InvalidOperationException("StartTrace failed: 0x" + hr.ToString("X") + (hr == 5 ? " (needs administrator)" : ""));
+        EnableFrameGenProviders();
 
         EnableProvider();
 
@@ -8206,8 +8217,93 @@ sealed class EtwFps : IDisposable
         try { OnEventRecordCore(ref record); } catch { }     // an exception must never travel back into the native trace thread
     }
 
+    // Frame generation signals, both sent by the game itself: NVIDIA's PCLStats markers (one "simulation start" per real frame,
+    // games with Reflex) and the Intel-PresentMon provider, which names generated frames (XeSS FG, some FSR FG).
+    static readonly Guid PclProviderId = new Guid("0D216F06-82A6-4D49-BC4F-8F38AE56EFAB");
+    static readonly Guid FrameTypeProviderId = new Guid("ECAA4712-4644-442F-B94C-A32F6CF8A499");
+    public readonly EventRate OutOfBandPresents = new EventRate(), RealFrames = new EventRate(), XessFrames = new EventRate(), FsrFrames = new EventRate();
+
+    public class EventRate
+    {
+        readonly long[] times = new long[1024];
+        volatile int head, filled;
+        public void Add(long t) { times[head] = t; head = (head + 1) % times.Length; if (filled < times.Length) filled++; }
+        public void Clear() { head = 0; filled = 0; }
+        public double Sample()      // events per second over the last second; 0 when none lately
+        {
+            int n = filled, h = head, len = times.Length;
+            if (n < 2) return 0;
+            long freq = Stopwatch.Frequency, newest = times[(h - 1 + len) % len], oldest = newest;
+            if (Stopwatch.GetTimestamp() - newest > 2 * freq) return 0;
+            int count = 1;
+            for (int i = 2; i <= n; i++)
+            {
+                long t = times[(h - i + len) % len];
+                if (t < newest - freq) break;
+                oldest = t; count++;
+            }
+            return newest > oldest ? (count - 1) * (double)freq / (newest - oldest) : 0;
+        }
+    }
+
+    void EnableFrameGenProviders()
+    {
+        Guid pcl = PclProviderId, types = FrameTypeProviderId;
+        uint a = EnableTraceEx2(sessionHandle, ref pcl, EVENT_CONTROL_CODE_ENABLE_PROVIDER, 5, 0, 0, 0, IntPtr.Zero);
+        uint b = EnableTraceEx2(sessionHandle, ref types, EVENT_CONTROL_CODE_ENABLE_PROVIDER, 5, 1, 0, 0, IntPtr.Zero);
+        if (a != ERROR_SUCCESS || b != ERROR_SUCCESS) Say("FPS: frame generation signals not available (0x" + a.ToString("X") + ", 0x" + b.ToString("X") + ").");
+    }
+
+    // The event name of a self-describing (TraceLogging) event, read from its schema block.
+    static string EventName(ref EVENT_RECORD record)
+    {
+        for (int i = 0; i < record.ExtendedDataCount; i++)
+        {
+            IntPtr item = new IntPtr(record.ExtendedData.ToInt64() + i * 16);
+            if (Marshal.ReadInt16(item, 2) != 11) continue;          // EVENT_SCHEMA_TL
+            int size = (ushort)Marshal.ReadInt16(item, 6);
+            IntPtr meta = new IntPtr(Marshal.ReadInt64(item, 8));
+            int at = 2;
+            while (at < size && (Marshal.ReadByte(meta, at) & 0x80) != 0) at++;
+            at++;
+            StringBuilder b = new StringBuilder();
+            for (; at < size && b.Length < 40; at++)
+            {
+                byte c = Marshal.ReadByte(meta, at);
+                if (c == 0) break;
+                b.Append((char)c);
+            }
+            return b.ToString();
+        }
+        return "";
+    }
+
+    bool FrameGenEvent(ref EVENT_RECORD record)
+    {
+        bool pcl = record.EventHeader.ProviderId == PclProviderId;
+        if (!pcl && record.EventHeader.ProviderId != FrameTypeProviderId) return false;
+        if (targetPid <= 0 || (int)record.EventHeader.ProcessId != targetPid) return true;
+        if (pcl)
+        {
+            int marker = record.UserDataLength >= 12 ? Marshal.ReadInt32(record.UserData) : -1;
+            if (marker == 0 || marker == 11)      // simulation start; out-of-band present start (sent by NVIDIA's frame generation presenter)
+            {
+                string n = EventName(ref record);
+                if (n == "PCLStatsEvent" || n == "ReflexStatsEvent") (marker == 0 ? RealFrames : OutOfBandPresents).Add(record.EventHeader.TimeStamp);
+            }
+        }
+        else if (record.EventHeader.Id == 1 && record.UserDataLength >= 5)      // PresentFrameType
+        {
+            byte type = Marshal.ReadByte(record.UserData, 4);
+            if (type == 50) XessFrames.Add(record.EventHeader.TimeStamp);
+            else if (type == 101) FsrFrames.Add(record.EventHeader.TimeStamp);
+        }
+        return true;
+    }
+
     void OnEventRecordCore(ref EVENT_RECORD record)
     {
+        if (FrameGenEvent(ref record)) return;
         bool flip = IsWin10 && record.EventHeader.ProviderId == FlipProviderId
             && record.EventHeader.Task == 14 && record.EventHeader.Opcode == 1;       // Flip_Start (Windows 10 only)
         if (!flip && (record.EventHeader.ProviderId != DxgKrnlProviderId
@@ -8501,6 +8597,9 @@ class EgpuOverlay : Form
         public int LastFgPid, ShownPid, GameTicks, CurFps;
         public int LsPid, LsTick;                // Lossless Scaling: its process id (0 = not running) and a counter that looks for it every other second
         public bool LsLogged;
+        public string FgName = "", FgLibName = "FG";
+        public int FgLogs, FgLibPid, FgLibAt;
+        public bool FgLibMod;
         public bool FgDesktop, GamesVisible;
         public Rectangle Bounds = Rectangle.Empty;
         public float[] LowBuf = new float[EtwFps.RollingWindowSize];
@@ -8557,7 +8656,9 @@ class EgpuOverlay : Form
         public bool Show;
         public int Fps;
         public double Low1 = 0;                 // 1% low FPS (0 = not enough frames yet)
-        public int GenFps;                      // frames per second that frame generation (Lossless Scaling) puts on the screen; 0 = none. Fps is then the game's own rate.
+        public int GenFps;                      // frames per second on screen while frame generation is on; 0 = off
+        public string GenName = "";             // "LSFG", "DLSS FG", "FSR FG", "XeSS FG" or "FG" (on, type not certain)
+        public int RealFps;                     // real frames per second while frame generation is on; 0 = not known
         public float[] Frames;                  // frame times in ms, oldest first
         public int FrameCount;
         public Reading R;                       // the eGPU, null when there is none
@@ -9606,11 +9707,7 @@ class EgpuOverlay : Form
         {
             if (run.CurFps > 0 && f != null)
             {
-                if (run.LsPid > 0)
-                {
-                    int outFps = (int)Math.Round(f.SampleOutFps());
-                    if (outFps > run.CurFps + run.CurFps / 4) sn.GenFps = outFps;      // clearly more frames on the screen than the game draws: frame generation is on
-                }
+                DetectFrameGen(run, f, sn);
                 sn.Low1 = f.SampleLow1(run.LowBuf, 10.0);
                 float[] fr = new float[GraphFrames];
                 sn.FrameCount = f.CopyFrameTimes(fr);
@@ -10114,6 +10211,78 @@ class EgpuOverlay : Form
 
     // Lossless Scaling draws the picture you see (the scaled window and the frames it generates) from its own process.
     // Its frames are counted next to the game's own, so the overlay can show both.
+    // Frame generation is only reported when it is measured: more frames shown than made. Which DLLs are loaded only
+    // picks the name for a measured case, because games ship and load these libraries with the option off.
+    void DetectFrameGen(Run run, EtwFps f, Snap sn)
+    {
+        int game = run.CurFps;
+        double real = f.RealFrames.Sample(), xess = f.XessFrames.Sample(), fsr = f.FsrFrames.Sample();
+        string name = ""; int shown = 0, made = 0;
+        if (xess >= 5 || fsr >= 5)
+        {
+            name = xess >= fsr ? "XeSS FG" : "FSR FG";
+            shown = game;
+            made = real >= 10 ? (int)Math.Round(real) : (int)Math.Round(Math.Max(0, game - Math.Max(xess, fsr)));
+        }
+        else if (real >= 10 && game >= real * 1.6)
+        {
+            name = FrameGenLibrary(run, run.LastFgPid == run.LsPid ? f.TargetPid : run.LastFgPid);
+            // out-of-band presents point to DLSS FG, unless a mod has swapped it for FSR
+            if (f.OutOfBandPresents.Sample() >= 5 && !run.FgLibMod) name = "DLSS FG";
+            shown = game;
+            made = (int)Math.Round(real);
+        }
+        if (run.LsPid > 0)
+        {
+            int outFps = (int)Math.Round(f.SampleOutFps());
+            if (outFps > game + game / 4)      // clearly more frames on the screen than the game presents: Lossless Scaling is generating
+            {
+                if (name.Length == 0) made = game;
+                name = "LSFG";
+                shown = outFps;
+            }
+        }
+        if (name.Length > 0) { sn.GenFps = shown; sn.GenName = name; sn.RealFps = made; }
+        if (name != run.FgName && run.FgLogs < 12)
+        {
+            run.FgLogs++;
+            log("Overlay FPS: frame generation " + (name.Length > 0 ? name : "off") + " (presented " + game + ", real-frame markers " + Math.Round(real)
+                + ", out-of-band " + Math.Round(f.OutOfBandPresents.Sample()) + ", library " + run.FgLibName + ", XeSS tags " + Math.Round(xess) + ", FSR tags " + Math.Round(fsr) + ", on screen " + (shown > 0 ? shown : game) + ").");
+        }
+        run.FgName = name;
+    }
+
+    // Names measured frame generation from what the game has loaded. Strong signs first: a DLSS-to-FSR mod, then the DLSS FG
+    // model itself (loaded when the feature is created), FSR's or XeSS's frame generation library. Streamline's DLSS FG plug-in
+    // and FSR's combined library load even when unused, so they only decide when nothing stronger is there.
+    string FrameGenLibrary(Run run, int pid)
+    {
+        if (pid == run.FgLibPid && run.Updates - run.FgLibAt < 5) return run.FgLibName;
+        bool dlss = false, fsr = false, xess = false, plugin = false, combined = false, mod = false;
+        try
+        {
+            using (Process p = Process.GetProcessById(pid))
+                foreach (ProcessModule m in p.Modules)
+                {
+                    string n = m.ModuleName.ToLowerInvariant();
+                    if (n.StartsWith("dlssg_to_fsr3")) mod = true;
+                    else if (n.StartsWith("nvngx_dlssg")) dlss = true;
+                    else if (n.StartsWith("sl.dlss_g")) plugin = true;
+                    else if (n.StartsWith("libxess_fg")) xess = true;
+                    else if (n.StartsWith("ffx_frameinterpolation") || n.StartsWith("amd_fidelityfx_framegeneration") || n.StartsWith("ffx_framegeneration")) fsr = true;
+                    else if (n.StartsWith("amd_fidelityfx_dx12") || n.StartsWith("amd_fidelityfx_vk")) combined = true;
+                }
+        }
+        catch { }      // protected games (anti-cheat) do not list their modules
+        int strong = (dlss ? 1 : 0) + (fsr ? 1 : 0) + (xess ? 1 : 0);
+        run.FgLibPid = pid;
+        run.FgLibAt = run.Updates;
+        run.FgLibMod = mod;
+        run.FgLibName = mod ? "FSR FG" : strong == 1 ? (dlss ? "DLSS FG" : fsr ? "FSR FG" : "XeSS FG")
+            : strong > 1 ? "FG" : plugin && !combined ? "DLSS FG" : combined && !plugin ? "FSR FG" : "FG";
+        return run.FgLibName;
+    }
+
     void FindLosslessScaling(Run run, EtwFps f)
     {
         int pid = 0;
@@ -10635,8 +10804,9 @@ class EgpuOverlay : Form
             float valRow = iconW + Px(sc, 6) + MW("100", font) + MW("%", unitFont) + unitGap;
             bw = (int)Math.Ceiling(Math.Max(capRow, valRow));
         }
-        string fpsUnit = s.GenFps > 0 ? "FPS FG" : "FPS";
-        float fpsBlock = MW("000", fpsFont) + Px(sc, 5) + MW(fpsUnit, unitFont);
+        string fpsUnit = s.GenFps > 0 ? s.GenName : "FPS";
+        string realText = s.GenFps > 0 && s.RealFps > 0 ? s.RealFps.ToString(ci) : "";
+        float fpsBlock = MW("000", fpsFont) + Px(sc, 5) + Math.Max(MW(fpsUnit, unitFont), realText.Length > 0 ? MW(realText, unitFont) : 0);
         bool headLeft = hasGame || hint.Length > 0;          // something besides the battery in the header
         int headNeed = 0;
         if (hasGame) headNeed = padX + (int)Math.Ceiling(fpsBlock) + gap + lw + (batt ? 2 * gap + bw : 0) + padX;
@@ -10680,7 +10850,9 @@ class EgpuOverlay : Form
                     float numY = padY + (headH - fh) / 2f;
                     Glow(g, num, fpsFont, glow, padX, numY);
                     T(g, num, fpsFont, fb, padX, numY);
-                    T(g, fpsUnit, unitFont, fd, padX + MW(num, fpsFont) + Px(sc, 5), numY + AscentPx(fpsFont) - AscentPx(unitFont));
+                    float unitX = padX + MW(num, fpsFont) + Px(sc, 5), unitY = numY + AscentPx(fpsFont) - AscentPx(unitFont);
+                    T(g, fpsUnit, unitFont, fd, unitX, unitY);
+                    if (realText.Length > 0) T(g, realText, unitFont, fd, unitX, unitY - AscentPx(unitFont) - Px(sc, 3));      // small, above the label
 
                     int lx = (batt ? bx - 2 * gap : w - padX) - lw;
                     string low = s.Low1 > 0 ? Math.Round(s.Low1).ToString("F0", ci) : "--";
@@ -10723,8 +10895,7 @@ class EgpuOverlay : Form
                     double sum = 0;
                     for (int i = 0; i < s.FrameCount; i++) sum += s.Frames[i];
                     string ms = s.FrameCount > 0 ? (sum / s.FrameCount).ToString("F1", ci) : "--";
-                    if (s.GenFps > 0) LabVal(g, "GAME FPS", s.Fps.ToString(ci), "FPS", fb, fd, padX, inner, fy);      // frame generation on: the game's own rate (the big number is what reaches the screen)
-                    else LabVal(g, "FRAME TIME", ms, s.FrameCount > 0 ? "ms" : "", fb, fd, padX, inner, fy);
+                    LabVal(g, "FRAME TIME", ms, s.FrameCount > 0 ? "ms" : "", fb, fd, padX, inner, fy);
                 }
                 FrameGraph(g, padX, fy + rowH + Px(sc, 3), inner, graphH, sc, s.Frames, s.FrameCount);
             }
@@ -10915,6 +11086,31 @@ sealed class OverlayDock : Form
 
     const int HitNone = -1, HitClose = 1000, HitTab = 1001;
 
+    // ---- focus nudge (1.22.4): get the foreground without moving the mouse (see NudgeFocus) ----
+    const int MA_ACTIVATE = 1;
+    const uint INPUT_KEYBOARD = 1, KEYEVENTF_KEYUP = 0x2;
+    const ushort VK_F24 = 0x87;
+    const uint PT_TOUCH = 2, TOUCH_FEEDBACK_NONE = 3, TOUCH_MASK_CONTACTAREA = 1, TOUCH_MASK_ORIENTATION = 2, TOUCH_MASK_PRESSURE = 4;
+    const uint PF_INRANGE = 0x2, PF_INCONTACT = 0x4, PF_DOWN = 0x10000, PF_UP = 0x40000;
+    [StructLayout(LayoutKind.Explicit, Size = 40)] struct KEYINPUT { [FieldOffset(0)] public uint type; [FieldOffset(8)] public ushort vk; [FieldOffset(10)] public ushort scan; [FieldOffset(12)] public uint flags; [FieldOffset(16)] public uint time; [FieldOffset(24)] public IntPtr extra; }
+    [StructLayout(LayoutKind.Sequential)] struct TRECT { public int left, top, right, bottom; }
+    [StructLayout(LayoutKind.Sequential)]
+    struct POINTER_INFO { public uint pointerType, pointerId, frameId, pointerFlags; public IntPtr sourceDevice, hwndTarget; public POINT ptPixelLocation, ptHimetricLocation, ptPixelLocationRaw, ptHimetricLocationRaw; public uint dwTime, historyCount; public int inputData; public uint dwKeyStates; public ulong performanceCount; public int buttonChangeType; }
+    [StructLayout(LayoutKind.Sequential)] struct POINTER_TOUCH_INFO { public POINTER_INFO pointerInfo; public uint touchFlags, touchMask; public TRECT rcContact, rcContactRaw; public uint orientation, pressure; }
+    [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(POINT p);
+    [DllImport("user32.dll", EntryPoint = "SendInput", SetLastError = true)] static extern uint SendKeyInput(uint n, KEYINPUT[] inputs, int size);
+    [DllImport("user32.dll", SetLastError = true)] static extern bool InitializeTouchInjection(uint maxCount, uint mode);
+    [DllImport("user32.dll", SetLastError = true)] static extern bool InjectTouchInput(uint count, POINTER_TOUCH_INFO[] contacts);
+    Rectangle titleRect = Rectangle.Empty;    // the title bar's text area of the open panel, in the window's own coordinates (set by DrawOpen)
+    Point dockAt;                             // where the window was last put on screen
+    long simUntil;                            // until then the mouse messages on the title are the app's own touch tap and are ignored
+    readonly System.Windows.Forms.Timer tapTimer = new System.Windows.Forms.Timer();       // steps of NudgeFocus
+    readonly System.Windows.Forms.Timer liftTimer = new System.Windows.Forms.Timer();      // lifts the injected finger
+    int nudgeStep;
+    bool touchReady, touchDown;
+    POINT touchAt;
+    int tapLogs;
+
     readonly Func<List<DockRow>> mainRows;
     readonly Action refresh;                  // re-reads the menu items' state (what the right-click menu does when it opens)
     readonly Action<string> log;
@@ -11001,6 +11197,10 @@ sealed class OverlayDock : Form
         TopMost = true;
         timer.Interval = 60;
         timer.Tick += OnTick;
+        tapTimer.Interval = 150;
+        tapTimer.Tick += delegate { tapTimer.Stop(); NudgeFocus(); };
+        liftTimer.Interval = 60;
+        liftTimer.Tick += delegate { liftTimer.Stop(); LiftFinger(); };
         ModernDialog.CardHost = CardFor;
     }
 
@@ -11019,7 +11219,7 @@ sealed class OverlayDock : Form
 
     protected override void WndProc(ref Message m)
     {
-        if (m.Msg == WM_MOUSEACTIVATE) { m.Result = (IntPtr)MA_NOACTIVATE; return; }      // a tap never moves the focus away from the game
+        if (m.Msg == WM_MOUSEACTIVATE) { m.Result = (IntPtr)(clock.ElapsedMilliseconds < simUntil ? MA_ACTIVATE : MA_NOACTIVATE); return; }      // a tap never moves the focus away from the game; only the app's own title tap (TapTitle) activates
         if (m.Msg == WM_TABLET_QUERYSYSTEMGESTURESTATUS)
         {
             m.Result = (IntPtr)(TabletNoPressAndHold | TabletNoPenTapFeedback | TabletNoPenBarrelFeedback | TabletNoFlicks);
@@ -11228,6 +11428,7 @@ sealed class OverlayDock : Form
     {
         if (expanded) return;
         expanded = true;
+        bool byToggle = autoOpen;             // opened because the overlay was just switched on (not by a tap on the tab)
         GoHome(); sel = -1; pressed = HitNone; hot = HitNone;
         padArmed = false;                     // the buttons that opened the panel may still be held: nothing counts until all are let go
         padPrev = 0;
@@ -11240,6 +11441,92 @@ sealed class OverlayDock : Form
         timer.Start();
         Render();
         TakeFocus();
+        if (byToggle) { tapTimer.Stop(); nudgeStep = 0; tapTimer.Interval = 150; tapTimer.Start(); }      // then check the focus once the panel is on screen (NudgeFocus)
+    }
+
+    // ---------------- title tap (1.22.3) ----------------
+
+    bool OwnTap(Point p) { return clock.ElapsedMilliseconds < simUntil && !titleRect.IsEmpty && titleRect.Contains(p); }
+
+    // Gets the foreground for the open panel without moving the mouse, one step at a time, and only as far as needed:
+    //  0 (150 ms after the panel is drawn): the panel already has it -> nothing is sent.
+    //    Otherwise one invisible key event (F24) and a new request for the foreground (a process that has just sent input is let through Windows' foreground lock).
+    //  1 (100 ms later): still not -> a short TOUCH contact on the title bar (a touch, not a mouse event: the pointer stays where it is).
+    //  2 (200 ms later): the result is logged.
+    // The title is not a row (HitAt gives none there), so the tap activates nothing.
+    void NudgeFocus()
+    {
+        try
+        {
+            if (!expanded || cardActive || !IsHandleCreated || DialogGuard.WindowOpen) { nudgeStep = 0; return; }
+            bool ours = GetForegroundWindow() == Handle;
+            if (nudgeStep == 0)
+            {
+                if (ours) { NudgeLog("focus is already the panel's, nothing sent."); return; }
+                SetNoActivate(false);
+                KEYINPUT[] k = new KEYINPUT[2];
+                k[0].type = INPUT_KEYBOARD; k[0].vk = VK_F24;
+                k[1].type = INPUT_KEYBOARD; k[1].vk = VK_F24; k[1].flags = KEYEVENTF_KEYUP;
+                uint sent = SendKeyInput(2, k, Marshal.SizeOf(typeof(KEYINPUT)));
+                DialogGuard.TakeForeground(Handle);
+                NudgeLog("key nudge sent (" + sent + " of 2 events).");
+                nudgeStep = 1; tapTimer.Interval = 100; tapTimer.Start();
+            }
+            else if (nudgeStep == 1)
+            {
+                if (ours) { NudgeLog("focus taken after the key nudge."); nudgeStep = 0; return; }
+                TouchTapTitle();
+                nudgeStep = 2; tapTimer.Interval = 200; tapTimer.Start();
+            }
+            else
+            {
+                NudgeLog(ours ? "focus taken after the touch tap." : "focus NOT taken (Windows kept it with another window).");
+                nudgeStep = 0;
+            }
+        }
+        catch (Exception e) { nudgeStep = 0; Err("Overlay controls: focus nudge failed (" + e.GetType().Name + ": " + e.Message + ")."); }
+    }
+
+    void NudgeLog(string m) { if (tapLogs < 6) { tapLogs++; log("Overlay controls: " + m); } }
+
+    void TouchTapTitle()
+    {
+        if (titleRect.IsEmpty) return;
+        POINT at = new POINT();
+        at.x = dockAt.X + titleRect.X + titleRect.Width / 2;
+        at.y = dockAt.Y + titleRect.Y + titleRect.Height / 2;
+        if (WindowFromPoint(at) != Handle) { NudgeLog("touch tap skipped (another window is over the title bar)."); return; }
+        if (!touchReady)
+        {
+            touchReady = InitializeTouchInjection(1, TOUCH_FEEDBACK_NONE);
+            if (!touchReady) { NudgeLog("touch tap not available (Windows error " + Marshal.GetLastWin32Error() + ")."); return; }
+        }
+        SetNoActivate(false);
+        simUntil = clock.ElapsedMilliseconds + 800;
+        if (!Contact(at, true)) { NudgeLog("touch tap failed (Windows error " + Marshal.GetLastWin32Error() + ")."); return; }
+        touchDown = true; touchAt = at;
+        liftTimer.Stop(); liftTimer.Start();
+    }
+
+    void LiftFinger()
+    {
+        if (!touchDown) return;
+        touchDown = false;
+        try { Contact(touchAt, false); } catch { }
+    }
+
+    bool Contact(POINT at, bool down)
+    {
+        POINTER_TOUCH_INFO[] c = new POINTER_TOUCH_INFO[1];
+        c[0].pointerInfo.pointerType = PT_TOUCH;
+        c[0].pointerInfo.pointerId = 0;
+        c[0].pointerInfo.pointerFlags = down ? (PF_DOWN | PF_INRANGE | PF_INCONTACT) : PF_UP;
+        c[0].pointerInfo.ptPixelLocation = at;
+        c[0].touchMask = TOUCH_MASK_CONTACTAREA | TOUCH_MASK_ORIENTATION | TOUCH_MASK_PRESSURE;
+        c[0].rcContact.left = at.x - 2; c[0].rcContact.right = at.x + 2; c[0].rcContact.top = at.y - 2; c[0].rcContact.bottom = at.y + 2;
+        c[0].orientation = 90;
+        c[0].pressure = 32;
+        return InjectTouchInput(1, c);
     }
 
     void Collapse()
@@ -11459,6 +11746,7 @@ sealed class OverlayDock : Form
     {
         base.OnMouseDown(e);
         if (e.Button != MouseButtons.Left) return;
+        if (OwnTap(e.Location)) return;      // the app's own title tap: it must not clear the selection or the Auto-hide countdown
         Touch();
         navMode = false;
         sel = -1;
@@ -11470,6 +11758,7 @@ sealed class OverlayDock : Form
     {
         base.OnMouseUp(e);
         if (e.Button != MouseButtons.Left) return;
+        if (OwnTap(e.Location)) return;
         int was = pressed;
         pressed = HitNone;
         int now = HitAt(e.Location);
@@ -11783,6 +12072,7 @@ sealed class OverlayDock : Form
             // title bar
             Words(g, Fit(pages.Count > 0 ? pageTitles[pageTitles.Count - 1].ToUpperInvariant() : "CONTROLS", titleFont, w - 2 * pad - headH - U(14)), titleFont, dim, new Rectangle(pad + U(6), pad, w - 2 * pad - headH, headH), StringAlignment.Near);
             closeRect = new Rectangle(w - pad - headH, pad, headH, headH);
+            titleRect = new Rectangle(pad, pad, Math.Max(1, w - 2 * pad - headH - U(8)), headH);
             if (pressed == HitClose || hot == HitClose)
                 using (GraphicsPath gp = Rounded(closeRect, U(7)))
                 using (SolidBrush b = new SolidBrush(Color.FromArgb(pressed == HitClose ? 70 : 34, 255, 255, 255)))
@@ -12162,6 +12452,7 @@ sealed class OverlayDock : Form
                 bmp = cardActive ? DrawCard() : (expanded ? DrawOpen(rows) : DrawTab());
                 Point at = cardActive ? CardAt(bmp.Width, bmp.Height) : Where(bmp.Width, bmp.Height);
                 Push(bmp, at.X, at.Y);
+                dockAt = at;
                 // the tap areas are in the window's own coordinates, which start at its top left: nothing to shift
             }
             finally { if (bmp != null) bmp.Dispose(); }
@@ -12201,6 +12492,7 @@ sealed class OverlayDock : Form
         if (disposing)
         {
             try { timer.Stop(); timer.Dispose(); } catch { }
+            try { tapTimer.Stop(); tapTimer.Dispose(); liftTimer.Stop(); liftTimer.Dispose(); LiftFinger(); } catch { }
             if (nameFont != null) nameFont.Dispose();
             if (titleFont != null) titleFont.Dispose();
             if (glyphFont != null) glyphFont.Dispose();
