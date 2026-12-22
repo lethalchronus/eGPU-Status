@@ -27,7 +27,7 @@ See what the card is doing, eject it safely, choose which apps use it, keep the 
 
 ---
 
-It was **built with AI assistance**. I guided the design, tested it on my own ROG Xbox Ally X with an RTX 5050 and decided what stays. If you find anything sloppy, unsafe or wrong, please open an [issue](https://github.com/lethalchronus/eGPU-Status/issues) or tell me on [Discord](https://discord.gg/tTUCbmvF8a).
+It was **built with AI assistance**. I guided the design, tested it on my own ROG Xbox Ally X with an RTX 5050 and decided what stays. If you find anything sloppy, unsafe or wrong, please open an [issue](https://github.com/lethalchronus/eGPU-Status/issues) or tell me on [Discord](https://discord.gg/DgfnGBkjCu).
 
 ## What it does
 
@@ -237,7 +237,7 @@ This repository is the Stable line. It aims to stay predictable, so changes are 
 
 Questions, bug reports or ideas? Join the Discord:
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20server-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/tTUCbmvF8a)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20server-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/DgfnGBkjCu)
 
 You can also open an [issue](https://github.com/lethalchronus/eGPU-Status/issues) on GitHub. If you attach `log.txt`, check it first, since it contains your PC model and file paths.
 
